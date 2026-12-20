@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIARY</title>
+
+    <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
+
+    <link rel="stylesheet" href="./css/diary.css">
+    <link rel="stylesheet" href="./css/effect.css">
+</head>
+
+<body>
+
+<div class="scene">
+
+    <div class="tray-area">
+        <div id="tray"></div>
+    </div>
+
+    <div id="pagination"></div>
+
+    <!-- 관리자 글쓰기 영역 -->
+    <div id="adminPanel" class="hidden">
+
+        <h2>새 일기</h2>
+
+        <input
+            type="text"
+            id="adminTitle"
+            placeholder="제목">
+
+        <textarea
+            id="adminContent"
+            placeholder="내용"></textarea>
+
+        <button id="writeBtn">
+            등록
+        </button>
+
+    </div>
+
+</div>
+
+
+<div id="modal" class="modal hidden">
+
+  <div class="mac-window">
+
+    <div class="mac-titlebar">
+      <div class="mac-buttons">
+        <span class="btn close"></span>
+        <span class="btn minimize"></span>
+        <span class="btn zoom"></span>
+      </div>
+
+      <div class="title">Diary</div>
+
+    </div>
+
+
+    <div class="mac-content" id="modalContent"></div>
+
+  </div>
+
+</div>
+
+
+<script type="module" src="./js/diary.js"></script>
+<script src="./js/effect.js"></script>
+
+</body>
+</html>

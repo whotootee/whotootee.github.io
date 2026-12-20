@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>방명록</title>
+    
+    <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
+    
+    <link rel="stylesheet" href="./css/guestbook.css">
+</head>
+
+<body>
+
+    <div class="guestbook">
+
+        <!-- 방명록 입력 -->
+        <div class="guestbook-form">
+
+            <input
+                type="text"
+                id="guestName"
+                placeholder="이름"
+                maxlength="20"
+            >
+
+            <textarea
+                id="guestContent"
+                placeholder="방명록을 남겨주세요..."
+                maxlength="500"
+            ></textarea>
+
+            <button id="guestSubmit" type="button">
+                등록
+            </button>
+
+        </div>
+
+
+        <!-- 방명록 목록 -->
+        <div class="guestbook-list" id="guestbookList">
+
+
+
+        </div>
+
+    </div>
+
+
+    <script type="module" src="./js/guestbook.js"></script>
+
+</body>
+</html>

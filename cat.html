@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
+
+    <title>Cat Escape</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/game.css">
+
+</head>
+
+
+<body>
+
+
+<main id="game">
+
+
+    <!-- 방 배경 -->
+    <div id="room">
+
+
+        <!-- 가장 아래 숨겨진 열쇠 -->
+        <img 
+            id="key"
+            src="./img/cat/key.webp"
+            alt="key"
+        >
+
+
+
+        <!-- 배경 오브젝트 -->
+
+        <img 
+            class="object"
+            id="closet"
+            src="./img/cat/closet.webp"
+            alt="closet"
+        >
+
+
+        <img 
+            class="object"
+            id="desk"
+            src="./img/cat/desk.webp"
+            alt="desk"
+        >
+
+
+
+        <!-- 중간 레이어 -->
+
+
+        <img
+            class="object"
+            id="plant1"
+            src="./img/cat/plant1.webp"
+            alt="plant"
+        >
+
+
+        <img
+            class="object"
+            id="sofa"
+            src="./img/cat/sofa.webp"
+            alt="sofa"
+        >
+
+
+        <img
+            class="object"
+            id="chair"
+            src="./img/cat/chair.webp"
+            alt="chair"
+        >
+
+
+
+        <!-- 위에 놓이는 물건 -->
+
+
+        <img
+            class="object"
+            id="rug"
+            src="./img/cat/rug.webp"
+            alt="rug"
+        >
+
+
+        <img
+            class="object"
+            id="book1"
+            src="./img/cat/book1.webp"
+            alt="book"
+        >
+
+
+        <img
+            class="object"
+            id="book2"
+            src="./img/cat/book2.webp"
+            alt="book"
+        >
+
+
+        <img
+            class="object"
+            id="trash"
+            src="./img/cat/trash.webp"
+            alt="trash"
+        >
+
+
+
+        <!-- 고양이 -->
+
+        <img
+            id="cat"
+            src="./img/cat/cat1.webp"
+            alt="sleeping cat"
+        >
+
+        <!-- GAME OVER CAT -->
+
+        <img
+            id="cat3"
+            src="./img/cat/cat3.webp"
+            alt="angry cat"
+        >
+
+
+        <img
+            id="cat4"
+            src="./img/cat/cat4.webp"
+            alt="game over cat"
+        >
+
+
+        <!-- 문 뒤 빛 -->
+        <div id="door-light"></div>
+
+
+        <!-- 문 -->
+
+        <img
+            id="door"
+            src="./img/cat/door.webp"
+            alt="door"
+        >
+
+
+
+    </div>
+
+        <!-- GAME OVER SCREEN -->
+
+    <div id="game-over">
+
+        <div id="game-over-text">
+            YOU DIE
+        </div>
+
+    </div>
+
+
+</main>
+
+<!-- 게임 시작 안내 -->
+
+    <div id="start-message">
+
+        <div class="start-box">
+
+            <p>
+                가구를 <strong>천천히</strong> 옮겨<br>
+            열쇠를 찾으세요.
+            </p>
+
+            <button id="start-button">
+                확인
+            </button>
+
+        </div>
+
+    </div>
+        
+<script src="./js/game.js"></script>
+
+</body>
+
+</html>

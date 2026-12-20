@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+        <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
+
+    <title>Work</title>
+
+    <link
+        rel="stylesheet"
+        href="./css/work.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         REVIEW PAGE
+         ========================= -->
+
+    <main class="review-page">
+
+
+        <!-- =========================
+             GOOSE FIELD
+             ========================= -->
+
+        <section class="goose-field">
+
+            <div id="goose-field">
+                <!-- 거위가 JS로 생성됩니다. -->
+            </div>
+
+            <button
+                id="goose-mute"
+                type="button"
+            >
+                거위 조용히 시키기
+            </button>
+
+            <div id="angry-goose-container" class="hidden">
+
+                <img
+                    id="angry-goose"
+                    src="./img/goose5.webp"
+                    alt="Angry goose"
+                >
+
+                <div id="angry-goose-bubble">
+                    넌 우리를 닥치게 할 수 없어.
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================
+             REVIEW WRITE
+             ========================= -->
+
+        <section
+            id="review-write"
+            class="review-write hidden"
+        >
+
+            <form id="review-form">
+
+
+                <!-- 장르 -->
+
+                <div class="form-row">
+
+                    <label for="review-category">
+                        분류
+                    </label>
+
+                    <select
+                        id="review-category"
+                        name="genre"
+                        required
+                    >
+
+                        <option value="">
+                            선택
+                        </option>
+
+                        <option value="novel">
+                            소설
+                        </option>
+
+                        <option value="poetry">
+                            시
+                        </option>
+
+                        <option value="nonfiction">
+                            비문학
+                        </option>
+
+                        <option value="etc">
+                            기타
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- 제목 -->
+
+                <div class="form-row">
+
+                    <label for="review-title">
+                        제목
+                    </label>
+
+                    <input
+                        type="text"
+                        id="review-title"
+                        name="title"
+                        required
+                    >
+
+                </div>
+
+
+
+                <!-- 내용 -->
+
+                <div class="form-row">
+
+                    <label for="review-content">
+                        내용
+                    </label>
+
+                    <textarea
+                        id="review-content"
+                        name="content"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+
+                <!-- 등록 -->
+
+                <button
+                    type="submit"
+                    id="review-submit"
+                >
+                    거위 풀어놓기
+                </button>
+
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- =========================
+         REVIEW MODAL
+         ========================= -->
+
+    <div
+        id="modal"
+        class="modal hidden"
+    >
+
+
+        <div
+            class="modal-window"
+            id="modal-window"
+        >
+
+
+            <!-- 맥북 창 상단 -->
+
+            <div class="modal-header">
+
+                <div class="window-buttons">
+
+                    <button
+                        type="button"
+                        class="window-close"
+                        id="close-modal"
+                        aria-label="닫기"
+                    ></button>
+
+                    <span class="window-button"></span>
+
+                    <span class="window-button"></span>
+
+                </div>
+
+
+                <div
+                    class="modal-title"
+                    id="modal-title"
+                >
+                    Review
+                </div>
+
+            </div>
+
+
+
+            <!-- 리뷰 내용 -->
+
+            <div
+                class="modal-content"
+                id="modal-content"
+            >
+
+                <!--
+                    JS에서 채워집니다.
+
+                    예:
+
+                    장르
+                    작품 제목
+                    감상 내용
+                    날짜와 시간
+                -->
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================
+         JAVASCRIPT
+         ========================= -->
+
+    <script
+        type="module"
+        src="./js/work.js"
+    ></script>
+
+    <audio
+    id="bgm"
+    src="./bgm/pool.mov"
+    autoplay
+    loop
+></audio>
+
+</body>
+
+</html>
