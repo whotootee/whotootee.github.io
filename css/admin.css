@@ -124,51 +124,2509 @@ textarea {
 
 
 /* =========================
-   로그인 화면
+   화면 전환 (부팅 · 1단계 · 2단계 · 대시보드)
    ========================= */
 
-.login-view {
+body[data-view="pending"],
+body[data-view="stage1"] {
+    background: #141414;
+    color: #f2f2f2;
+}
+
+body[data-view="stage2"] {
+    background: #ffffff;
+    color: #1b1b1b;
+}
+
+body[data-view="dashboard"] {
+    background: #f6f6f3;
+    color: #1b1b1b;
+}
+
+.boot {
+    display: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+}
+
+body[data-view="pending"] .boot {
+    display: flex;
+}
+
+.boot-brand {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #6f6f6f;
+}
+
+
+/* =========================
+   1단계 — 가짜 기계 확인 (Cloudflare 패러디)
+   ========================= */
+
+.cf-stage {
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
     justify-content: center;
-    align-items: center;
-    padding: 20px;
+    padding: 64px 24px 56px;
+    background: #141414;
+    color: #f2f2f2;
 }
 
-.login-card {
+.cf-inner {
     width: 100%;
-    max-width: 360px;
+    max-width: 620px;
+}
+
+.cf-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 48px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f0f0f0;
+}
+
+.cf-brand-cloud {
+    width: 36px;
+    height: 24px;
+    fill: #f38020;
+}
+
+.cf-title {
+    margin: 0 0 30px;
+    font-size: clamp(23px, 4.6vw, 31px);
+    line-height: 1.42;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #f2f2f2;
+    word-break: keep-all;
+}
+
+#targetWord {
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.cf-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 78px;
+    padding: 14px 20px;
+    background: #1e1e1e;
+    border: 1px solid #4d4d4d;
+    transition: border-color 0.2s ease;
+}
+
+.cf-box[data-state="rejected"] {
+    border-color: #7a2a2a;
+}
+
+.cf-box[data-state="ok"] {
+    border-color: #2f7d52;
+}
+
+.cf-box-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.cf-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    flex-shrink: 0;
+    border: 2px solid #767676;
+    border-radius: 4px;
+    background: #161616;
+    cursor: pointer;
+}
+
+.cf-check:hover {
+    border-color: #b5b5b5;
+}
+
+.cf-check:focus-visible {
+    outline: 2px solid #3ddc84;
+    outline-offset: 2px;
+}
+
+.cf-dots {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: none;
+}
+
+.cf-dots i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px;
+    border-radius: 50%;
+    background: #3ddc84;
+    transform: rotate(calc(var(--i) * 45deg)) translateY(-10px);
+    animation: cfPulse 0.9s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.1125s);
+}
+
+.cf-box[data-state="checking"] .cf-check,
+.cf-box[data-state="ok"] .cf-check,
+.cf-box[data-state="rejected"] .cf-check {
+    display: none;
+}
+
+.cf-box[data-state="checking"] .cf-dots,
+.cf-box[data-state="ok"] .cf-dots,
+.cf-box[data-state="rejected"] .cf-dots {
+    display: block;
+}
+
+.cf-box[data-state="rejected"] .cf-dots i {
+    background: #ff5a5a;
+}
+
+.cf-label {
+    font-size: 17px;
+    color: #efefef;
+}
+
+.cf-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.cf-badge-cloud {
+    width: 40px;
+    height: 26px;
+    fill: #f38020;
+}
+
+.cf-badge-text {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 28px 24px;
-    background: #ffffff;
-    border: 1px solid #e7e7e1;
-    border-radius: 18px;
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.08);
+    gap: 1px;
+    line-height: 1.1;
 }
 
-.login-card h1 {
+.cf-badge-text strong {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    color: #ffffff;
+}
+
+.cf-badge-text span {
+    font-size: 9.5px;
+    color: #a9a9a9;
+    letter-spacing: 0.02em;
+}
+
+.cf-result {
+    min-height: 44px;
+    margin: 20px 0 0;
+    font-size: clamp(28px, 7vw, 36px);
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: #ff3b30;
+    word-break: keep-all;
+}
+
+.cf-result.ok {
+    color: #3ddc84;
+}
+
+.cf-foot {
+    margin: 84px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid #2c2c2c;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #9b9b9b;
+}
+
+@keyframes cfPulse {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+}
+
+
+/* =========================
+   2단계 — 로그인 UI 20종 콜라주
+   ========================= */
+
+.prank-stage {
+    min-height: 100vh;
+}
+
+.login-collage {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 24px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 22px;
+    align-items: start;
+}
+
+.jcard {
+    min-width: 0;
+    margin: 0;
+}
+
+.jcard input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.jcard input:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--focus, #1b1b1b);
+}
+
+.jcard button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+
+/* ---------- 1. Windows 98 ---------- */
+
+.card-win98 {
+    --focus: #000080;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #dfdfdf #808080 #808080 #dfdfdf;
+    box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #404040;
+    border-radius: 0;
+    padding: 3px;
+    font-family: "MS Sans Serif", Tahoma, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-size: 12px;
+    color: #000000;
+}
+
+.w98-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 4px 4px 6px;
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.w98-title {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.w98-window-btns {
+    display: flex;
+    gap: 2px;
+}
+
+.w98-window-btns i {
+    width: 16px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    background: #c0c0c0;
+    color: #000000;
+    font-size: 9px;
+    font-style: normal;
+    box-shadow: inset -1px -1px 0 #404040, inset 1px 1px 0 #ffffff;
+}
+
+.w98-menu {
+    display: flex;
+    gap: 10px;
+    padding: 3px 8px;
+    font-size: 11px;
+}
+
+.w98-body {
+    padding: 8px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.w98-prompt {
+    margin: 4px 0 6px;
+    line-height: 1.5;
+    font-size: 12px;
+}
+
+.w98-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+}
+
+.w98-field input {
+    padding: 4px 6px;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    border-radius: 0;
+    background: #ffffff;
+    font-size: 13px;
+    font-family: inherit;
+    color: #000000;
+}
+
+.w98-field input:focus {
+    box-shadow: none;
+    border-color: #000080 #808080 #808080 #000080;
+}
+
+.w98-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.w98-btn {
+    min-width: 68px;
+    padding: 4px 10px;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    border-radius: 0;
+    box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080;
+    font-family: inherit;
+    font-size: 12px;
+    color: #000000;
+}
+
+.w98-btn:active {
+    border-color: #404040 #ffffff #ffffff #404040;
+}
+
+
+/* ---------- 2. Classic Mac OS ---------- */
+
+.card-mac {
+    --focus: #000000;
+    background: #f4f4f4;
+    border: 1px solid #000000;
+    border-radius: 0;
+    padding: 0;
+    font-family: "Chicago", Geneva, "Apple SD Gothic Neo", sans-serif;
+    color: #000000;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+}
+
+.mac-bar {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    border-bottom: 1px solid #000000;
+    background: repeating-linear-gradient(#000000 0 1px, #ffffff 1px 3px);
+}
+
+.mac-title {
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mac-close,
+.mac-zoom {
+    width: 16px;
+    height: 16px;
+    margin: 0 4px;
+    background: #ffffff;
+    border: 1px solid #000000;
+    display: grid;
+    place-items: center;
+    font-size: 8px;
+}
+
+.mac-body {
+    padding: 14px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mac-greeting {
+    margin: 0;
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.mac-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mac-field label {
+    width: 34px;
+    flex-shrink: 0;
+    font-size: 12px;
+    text-align: right;
+}
+
+.mac-field input {
+    padding: 3px 6px;
+    border: 1px solid #000000;
+    border-radius: 0;
+    background: #ffffff;
+    font-size: 13px;
+    font-family: inherit;
+    box-shadow: 1px 1px 0 #999999;
+}
+
+.mac-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.mac-btn {
+    padding: 4px 18px;
+    background: #ffffff;
+    border: 1px solid #000000;
+    border-radius: 5px;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #000000;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mac-btn:active {
+    background: #000000;
+    color: #ffffff;
+}
+
+
+/* ---------- 3. Cyber Neon ---------- */
+
+.card-neon {
+    --focus: #00f0ff;
+    background-color: #05060f;
+    background-image:
+        radial-gradient(circle at 80% 0%, rgba(255, 0, 200, 0.25), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.05) 0 1px, transparent 1px 4px);
+    border: 1px solid #00f0ff;
+    border-radius: 4px;
+    padding: 20px 18px;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.35), inset 0 0 24px rgba(255, 0, 200, 0.12);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color: #e8fbff;
+}
+
+.neon-tag {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: #ff4fd8;
+    margin-bottom: 10px;
+}
+
+.neon-title {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+    text-shadow: 0 0 6px #00f0ff, 0 0 18px #00f0ff, 0 0 32px #ff00c8;
+    animation: neonFlicker 3.2s infinite;
+}
+
+.neon-sub {
+    margin: 4px 0 18px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #7de9ff;
+}
+
+.neon-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.neon-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #00f0ff;
+    text-transform: uppercase;
+}
+
+.neon-field input {
+    padding: 9px 10px;
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    border-radius: 2px;
+    color: #eaffff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.neon-field input::placeholder {
+    color: rgba(125, 233, 255, 0.45);
+}
+
+.neon-field input:focus {
+    border-color: #ff4fd8;
+    box-shadow: 0 0 10px rgba(255, 79, 216, 0.7);
+}
+
+.neon-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 11px;
+    background: linear-gradient(90deg, #00f0ff, #ff00c8);
+    color: #04040c;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+}
+
+.neon-btn:hover {
+    filter: brightness(1.15);
+}
+
+@keyframes neonFlicker {
+    0%, 92%, 100% { opacity: 1; }
+    93% { opacity: 0.55; }
+    95% { opacity: 1; }
+    97% { opacity: 0.7; }
+}
+
+
+/* ---------- 4. DOS Terminal ---------- */
+
+.card-dos {
+    --focus: #33ff33;
+    background: #000000;
+    color: #33ff33;
+    border: 1px solid #1d5e1d;
+    border-radius: 0;
+    padding: 16px 16px 14px;
+    font-family: "Courier New", ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    box-shadow: inset 0 0 40px rgba(51, 255, 51, 0.08);
+}
+
+.dos-head {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+}
+
+.dos-line {
+    margin: 0 0 12px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #1fb81f;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dos-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.dos-prompt {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #33ff33;
+}
+
+.dos-field input {
+    padding: 4px 6px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed #33ff33;
+    border-radius: 0;
+    color: #33ff33;
+    font-family: inherit;
+    font-size: 13px;
+    caret-color: #33ff33;
+}
+
+.dos-field input::placeholder {
+    color: #1a7a1a;
+}
+
+.dos-field input:focus {
+    border-bottom: 1px solid #33ff33;
+    box-shadow: none;
+}
+
+.dos-btn {
+    margin-top: 6px;
+    padding: 6px 12px;
+    background: #33ff33;
+    color: #000000;
+    border: none;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.dos-btn:hover {
+    background: #000000;
+    color: #33ff33;
+    outline: 1px solid #33ff33;
+}
+
+.dos-blink {
+    margin: 10px 0 0;
+    font-size: 13px;
+    animation: dosBlink 1s steps(1) infinite;
+}
+
+@keyframes dosBlink {
+    50% { opacity: 0; }
+}
+
+
+/* ---------- 5. Pink Princess Diary ---------- */
+
+.card-princess {
+    --focus: #ff5fa2;
+    background: linear-gradient(160deg, #ffe3f0 0%, #fff3f8 55%, #ffe9f4 100%);
+    border: 2px dashed #ff9ec7;
+    border-radius: 22px;
+    padding: 22px 18px 18px;
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: #c2457f;
+    box-shadow: 0 10px 24px rgba(255, 143, 191, 0.25);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+.princess-crown {
+    font-size: 24px;
+    color: #ffb400;
+    line-height: 1;
+    margin-bottom: 2px;
+}
+
+.princess-title {
+    margin: 4px 0 2px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #e84f93;
+    letter-spacing: -0.01em;
+}
+
+.princess-sub {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: #ff8ab8;
+}
+
+.princess-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    margin-bottom: 10px;
+}
+
+.princess-field span {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e05b97;
+    padding-left: 6px;
+}
+
+.princess-field input {
+    padding: 10px 12px;
+    border: 2px solid #ffc3dc;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #a8336b;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.princess-field input::placeholder {
+    color: #f3a8c9;
+}
+
+.princess-field input:focus {
+    border-color: #ff6fa8;
+    box-shadow: 0 0 0 3px rgba(255, 143, 191, 0.25);
+}
+
+.princess-btn {
+    width: 100%;
+    margin-top: 4px;
+    padding: 11px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff8ab8, #ff5fa2);
+    color: #ffffff;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(255, 95, 162, 0.4);
+}
+
+.princess-sparkles {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #ffb7d5;
+    letter-spacing: 6px;
+}
+
+
+/* ---------- 6. Receipt / Thermal Paper ---------- */
+
+.card-receipt {
+    --focus: #111111;
+    position: relative;
+    background: #fffdf4;
+    color: #1b1b1b;
+    border: none;
+    border-radius: 0;
+    padding: 18px 18px 20px;
+    margin-bottom: 10px;
+    font-family: "Courier New", ui-monospace, "Nanum Gothic Coding", monospace;
+    font-size: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+}
+
+.card-receipt::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 10px;
+    background:
+        linear-gradient(135deg, #fffdf4 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+        linear-gradient(45deg, transparent 50%, #fffdf4 50%) 0 0 / 12px 10px repeat-x;
+}
+
+.receipt-head {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.receipt-store {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
+.receipt-sub {
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+.receipt-rule {
+    height: 1px;
+    margin: 8px 0;
+    background: repeating-linear-gradient(90deg, #222222 0 5px, transparent 5px 9px);
+}
+
+.receipt-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.receipt-row span {
+    flex-shrink: 0;
+    width: 62px;
+}
+
+.receipt-row input {
+    padding: 2px 2px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dotted #333333;
+    border-radius: 0;
+    color: #111111;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.receipt-row input:focus {
+    border-bottom: 1px solid #000000;
+    box-shadow: none;
+}
+
+.receipt-btn {
+    display: block;
+    width: 100%;
+    margin: 4px 0;
+    padding: 8px;
+    background: #fffdf4;
+    border: 1px solid #222222;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #111111;
+}
+
+.receipt-btn:hover {
+    background: #111111;
+    color: #fffdf4;
+}
+
+.receipt-thanks {
+    margin: 8px 0 10px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.receipt-barcode {
+    height: 26px;
+    background: repeating-linear-gradient(90deg, #111111 0 2px, transparent 2px 4px, #111111 4px 5px, transparent 5px 8px, #111111 8px 11px, transparent 11px 13px);
+}
+
+.receipt-no {
+    margin-top: 4px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+}
+
+
+/* ---------- 7. Government Form ---------- */
+
+.card-gov {
+    --focus: #1f3f8f;
+    background: #eef1f6;
+    border: 1px solid #7f8896;
+    border-radius: 0;
+    padding: 0;
+    font-family: "Batang", "Nanum Myeongjo", "AppleMyungjo", serif;
+    color: #172033;
+    box-shadow: 4px 4px 0 rgba(23, 32, 51, 0.15);
+}
+
+.gov-bar {
+    padding: 9px 12px;
+    background: #b3261e;
+    color: #ffffff;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-align: center;
+}
+
+.gov-body {
+    position: relative;
+    padding: 14px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gov-title {
+    margin: 2px 0 0;
+    font-size: 20px;
+    text-align: center;
+    letter-spacing: 0.35em;
+    font-weight: 700;
+}
+
+.gov-code {
+    margin: 0 0 4px;
+    font-size: 11px;
+    text-align: right;
+    color: #444444;
+}
+
+.gov-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.gov-table th,
+.gov-table td {
+    border: 1px solid #555555;
+    padding: 4px;
+}
+
+.gov-table th {
+    width: 74px;
+    background: #dfe4ec;
+    font-weight: 700;
+    line-height: 1.3;
+    font-size: 11px;
+}
+
+.gov-table td {
+    padding: 3px 4px;
+}
+
+.gov-table input {
+    width: 100%;
+    padding: 5px;
+    border: 1px solid #9aa4b5;
+    border-radius: 0;
+    background: #ffffff;
+    font-family: "Malgun Gothic", sans-serif;
+    font-size: 12px;
+}
+
+.gov-agree {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.gov-agree input {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    accent-color: #1f3f8f;
+}
+
+.gov-stamp {
+    position: absolute;
+    right: 12px;
+    bottom: 44px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #c0392b;
+    border-radius: 50%;
+    color: #c0392b;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transform: rotate(-14deg);
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+.gov-btn {
+    margin-top: 2px;
+    padding: 9px;
+    background: #1f3f8f;
+    color: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-family: "Malgun Gothic", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+}
+
+
+/* ---------- 8. Pixel RPG ---------- */
+
+.card-rpg {
+    --focus: #ffe14d;
+    background: linear-gradient(180deg, #1b1840 0%, #14122b 70%);
+    border: 4px solid #6c63ff;
+    box-shadow: inset 0 0 0 3px #14122b, inset 0 0 0 5px #a79cff, 8px 8px 0 #0a091a;
+    border-radius: 0;
+    padding: 16px 16px 14px;
+    color: #ffffff;
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 12px;
+}
+
+.rpg-hud {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #ffe14d;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+}
+
+.rpg-title {
     margin: 0;
     text-align: center;
-    font-size: 20px;
-    letter-spacing: 3px;
+    font-size: 18px;
+    color: #ffe14d;
+    letter-spacing: 0.04em;
+    text-shadow: 2px 2px 0 #6c63ff;
 }
 
-.login-sub {
-    margin: -10px 0 6px;
+.rpg-sub {
+    margin: 4px 0 12px;
     text-align: center;
+    font-size: 11px;
+    color: #a79cff;
+}
+
+.rpg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 9px;
+}
+
+.rpg-tag {
+    font-size: 10px;
+    color: #ffe14d;
+    letter-spacing: 0.08em;
+}
+
+.rpg-field input {
+    padding: 8px;
+    background: #0d0c1f;
+    border: 2px solid #6c63ff;
+    border-radius: 0;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.rpg-field input::placeholder {
+    color: #5d5896;
+}
+
+.rpg-field input:focus {
+    border-color: #ffe14d;
+    box-shadow: 3px 3px 0 #6c63ff;
+}
+
+.rpg-btn {
+    width: 100%;
+    padding: 10px;
+    background: #ffe14d;
+    color: #14122b;
+    border: none;
+    border-radius: 0;
+    font-family: inherit;
+    font-weight: 800;
     font-size: 13px;
+    letter-spacing: 0.08em;
+    box-shadow: 4px 4px 0 #6c63ff;
+}
+
+.rpg-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #6c63ff;
+}
+
+.rpg-floor {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 2px dashed #6c63ff;
+    text-align: center;
+    font-size: 10px;
+    color: #8d86c9;
+    letter-spacing: 0.12em;
+}
+
+
+/* ---------- 9. Minimalist Beige ---------- */
+
+.card-minimal {
+    --focus: #1b1b1b;
+    background: #f5f0e6;
+    border: 1px solid #dcd3c2;
+    border-radius: 2px;
+    padding: 30px 24px 24px;
+    color: #2a2620;
+    font-family: Georgia, "Nanum Myeongjo", serif;
+}
+
+.minimal-eyebrow {
+    display: block;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: #8b8172;
+    margin-bottom: 14px;
+}
+
+.minimal-title {
+    margin: 0 0 24px;
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.minimal-field {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.minimal-field span {
+    display: block;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8b8172;
+    margin-bottom: 2px;
+}
+
+.minimal-field input {
+    padding: 8px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #c9bfae;
+    border-radius: 0;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    color: #2a2620;
+}
+
+.minimal-field input::placeholder {
+    color: #b9af9d;
+}
+
+.minimal-field input:focus {
+    border-bottom: 1px solid #2a2620;
+    box-shadow: none;
+}
+
+.minimal-btn {
+    margin-top: 4px;
+    padding: 0 0 3px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #2a2620;
+    border-radius: 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #2a2620;
+}
+
+.minimal-btn:hover {
+    opacity: 0.6;
+}
+
+.minimal-note {
+    margin: 26px 0 0;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #a79d8c;
+}
+
+
+/* ---------- 10. Red Warning Stamp ---------- */
+
+.card-warning {
+    --focus: #c8102e;
+    background: #fff8e1;
+    border: 3px solid #c8102e;
+    border-radius: 2px;
+    padding: 0;
+    color: #2b0a0a;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 0 rgba(200, 16, 46, 0.2);
+}
+
+.warn-stripes {
+    height: 14px;
+    background: repeating-linear-gradient(-45deg, #111111 0 10px, #ffd400 10px 20px);
+}
+
+.warn-body {
+    position: relative;
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.warn-mark {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #c8102e;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 22px;
+}
+
+.warn-title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    color: #c8102e;
+    letter-spacing: 0.3em;
+}
+
+.warn-sub {
+    margin: -6px 0 4px;
+    font-size: 12px;
+    line-height: 1.55;
+    font-weight: 700;
+    color: #7d1a1a;
+}
+
+.warn-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.warn-field span {
+    font-size: 11px;
+    font-weight: 800;
+    color: #c8102e;
+}
+
+.warn-field input {
+    padding: 9px 10px;
+    border: 2px solid #c8102e;
+    border-radius: 0;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.warn-field input:focus {
+    background: #fff3f3;
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.2);
+}
+
+.warn-btn {
+    margin-top: 4px;
+    padding: 11px;
+    background: #c8102e;
+    color: #ffffff;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+}
+
+.warn-btn:hover {
+    background: #9e0c24;
+}
+
+.warn-stamp {
+    position: absolute;
+    right: 14px;
+    bottom: 86px;
+    padding: 3px 8px;
+    border: 2px solid #c8102e;
+    color: #c8102e;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    transform: rotate(-12deg);
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+
+/* ---------- 11. Retro Portal ---------- */
+
+.card-portal {
+    --focus: #000000;
+    background-color: #0e7c7b;
+    background-image:
+        radial-gradient(#1aa3a1 1.5px, transparent 1.5px),
+        radial-gradient(#1aa3a1 1.5px, #0e7c7b 1.5px);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+    border: 4px ridge #ffd400;
+    border-radius: 0;
+    padding: 12px 12px 8px;
+    color: #ffffff;
+    font-family: "Comic Sans MS", "Apple SD Gothic Neo", "Noto Sans KR", cursive, sans-serif;
+    font-size: 12px;
+}
+
+.portal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.portal-logo {
+    font-weight: 800;
+    font-size: 14px;
+    color: #ffe14d;
+    text-shadow: 1px 1px 0 #000000;
+    letter-spacing: 0.02em;
+}
+
+.portal-new {
+    padding: 1px 5px;
+    background: #ff0000;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 3px;
+    animation: portalBlink 0.8s steps(1) infinite;
+}
+
+.portal-welcome {
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    text-shadow: 1px 1px 0 #000000;
+}
+
+.portal-box {
+    background: #fffbe6;
+    border: 2px inset #ffffff;
+    padding: 10px;
+    color: #111111;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.portal-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.portal-field span {
+    flex-shrink: 0;
+    width: 64px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0b4f9c;
+}
+
+.portal-field input {
+    padding: 5px 6px;
+    border: 2px inset #b0b0b0;
+    border-radius: 0;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.portal-field input:focus {
+    border-color: #0033cc;
+    box-shadow: 0 0 0 2px rgba(0, 51, 204, 0.25);
+}
+
+.portal-btn {
+    padding: 9px;
+    background: linear-gradient(#ff6a00, #e63300);
+    color: #ffffff;
+    border: 2px outset #ff9a4d;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    text-shadow: 1px 1px 0 #7a1600;
+    letter-spacing: 0.02em;
+}
+
+.portal-btn:hover {
+    filter: brightness(1.08);
+}
+
+.portal-foot {
+    margin: 10px 0 2px;
+    text-align: center;
+    font-size: 10px;
+    color: #ffe14d;
+    text-shadow: 1px 1px 0 #000000;
+}
+
+@keyframes portalBlink {
+    50% { opacity: 0; }
+}
+
+
+/* ---------- 12. Newspaper Classifieds ---------- */
+
+.card-news {
+    --focus: #111111;
+    background-color: #f4efdf;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+    background-size: 100% 4px;
+    border: 1px solid #2b2b2b;
+    border-radius: 0;
+    padding: 14px 16px 16px;
+    color: #1a1a1a;
+    font-family: Georgia, "Nanum Myeongjo", "Batang", serif;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.news-masthead {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    padding-bottom: 4px;
+    border-bottom: 3px double #1a1a1a;
+}
+
+.news-date {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #1a1a1a;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #444444;
+}
+
+.news-headline {
+    margin: 6px 0;
+    text-align: center;
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+}
+
+.news-lead {
+    margin: 0 0 12px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    text-align: justify;
+    color: #333333;
+}
+
+.news-lead::first-letter {
+    font-size: 26px;
+    font-weight: 700;
+    float: left;
+    line-height: 0.9;
+    padding-right: 3px;
+}
+
+.news-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 9px;
+}
+
+.news-field label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.news-field input {
+    padding: 5px 2px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #1a1a1a;
+    border-radius: 0;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: #111111;
+}
+
+.news-field input:focus {
+    background: rgba(0, 0, 0, 0.04);
+    box-shadow: none;
+    border-bottom: 2px solid #000000;
+}
+
+.news-btn {
+    width: 100%;
+    margin-top: 4px;
+    padding: 9px;
+    background: #1a1a1a;
+    color: #f4efdf;
+    border: none;
+    border-radius: 0;
+    font-family: "Nanum Myeongjo", Georgia, serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+}
+
+.news-btn:hover {
+    background: #444444;
+}
+
+
+/* ---------- 13. Sticky Note (REAL LOGIN) ---------- */
+
+.card-sticky {
+    --focus: #5b3d00;
+    position: relative;
+    background: linear-gradient(180deg, #fff7a8 0%, #ffec6e 100%);
+    border: none;
+    border-radius: 1px;
+    padding: 28px 18px 18px;
+    font-family: "Nanum Pen Script", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: #3b2c00;
+    transform: rotate(-1.2deg);
+    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sticky-tape {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 78px;
+    height: 20px;
+    transform: translateX(-50%) rotate(1.5deg);
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.sticky-title {
+    margin: 0 0 4px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #2f2400;
+}
+
+.sticky-dot {
+    font-size: 26px;
+    line-height: 0;
+    vertical-align: -4px;
+    margin-left: 3px;
+    color: #2f2400;
+}
+
+.sticky-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sticky-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b5610;
+}
+
+.sticky-field input {
+    padding: 7px 4px;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid rgba(80, 60, 0, 0.55);
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 15px;
+    color: #2f2400;
+}
+
+.sticky-field input::placeholder {
+    color: rgba(80, 60, 0, 0.4);
+}
+
+.sticky-field input:focus {
+    border-bottom-color: #2f2400;
+    box-shadow: 0 5px 0 -3px rgba(80, 60, 0, 0.25);
+}
+
+.sticky-btn {
+    margin-top: 6px;
+    padding: 10px;
+    background: #3b2c00;
+    color: #ffe873;
+    border: none;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.sticky-btn:hover {
+    background: #000000;
+}
+
+.sticky-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.sticky-message {
+    min-height: 18px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #b3261e;
+}
+
+
+/* ---------- 14. Brutalist Black / White ---------- */
+
+.card-brutal {
+    --focus: #000000;
+    background: #ffffff;
+    border: 4px solid #000000;
+    border-radius: 0;
+    padding: 18px 18px 16px;
+    color: #000000;
+    font-family: "Arial Black", "Helvetica Neue", "Apple SD Gothic Neo", sans-serif;
+    box-shadow: 9px 9px 0 #000000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.brutal-title {
+    margin: 0;
+    font-size: 44px;
+    line-height: 0.9;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+}
+
+.brutal-sub {
+    margin: -4px 0 8px;
+    font-family: ui-monospace, "Courier New", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.brutal-input {
+    padding: 10px;
+    background: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 0;
+    color: #000000;
+    font-family: ui-monospace, "Courier New", monospace;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.brutal-input::placeholder {
+    color: #000000;
+    opacity: 0.45;
+}
+
+.brutal-input:focus {
+    background: #000000;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.brutal-input:focus::placeholder {
+    color: #ffffff;
+    opacity: 0.6;
+}
+
+.brutal-btn {
+    padding: 12px 14px;
+    background: #000000;
+    color: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+}
+
+.brutal-btn:hover {
+    background: #ffffff;
+    color: #000000;
+}
+
+.brutal-foot {
+    margin: 2px 0 0;
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+}
+
+
+/* ---------- 15. Blueprint ---------- */
+
+.card-blueprint {
+    --focus: #ffffff;
+    background-color: #12406e;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 0;
+    padding: 14px 16px 16px;
+    color: #eaf4ff;
+    font-family: ui-monospace, "Courier New", monospace;
+    position: relative;
+    box-shadow: inset 0 0 0 4px #12406e, inset 0 0 0 5px rgba(255, 255, 255, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.bp-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: #bcd7f5;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+    padding-bottom: 6px;
+}
+
+.bp-title {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+}
+
+.bp-title small {
+    display: block;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    color: #bcd7f5;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+.bp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.bp-field span {
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: #bcd7f5;
+}
+
+.bp-field input {
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px dashed rgba(255, 255, 255, 0.8);
+    border-radius: 0;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.bp-field input::placeholder {
+    color: rgba(234, 244, 255, 0.5);
+}
+
+.bp-field input:focus {
+    border-style: solid;
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.bp-btn {
+    padding: 9px;
+    background: transparent;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.bp-btn:hover {
+    background: #ffffff;
+    color: #12406e;
+}
+
+.bp-stamp {
+    position: absolute;
+    top: 46px;
+    right: 14px;
+    padding: 2px 6px;
+    border: 1.5px solid #ffd27a;
+    color: #ffd27a;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    transform: rotate(-8deg);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+
+/* ---------- 16. Chalkboard ---------- */
+
+.card-chalk {
+    --focus: #ffffff;
+    background-color: #234238;
+    background-image:
+        radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.07), transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(255, 255, 255, 0.05), transparent 55%);
+    border: 8px solid #7a5230;
+    border-radius: 3px;
+    padding: 16px 16px 14px;
+    color: #f3f3ea;
+    font-family: "Chalkboard SE", "Comic Sans MS", "Apple SD Gothic Neo", cursive, sans-serif;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 8px 16px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chalk-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.3);
+    letter-spacing: 0.04em;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.45);
+    padding-bottom: 6px;
+}
+
+.chalk-sub {
+    margin: -4px 0 4px;
+    font-size: 11.5px;
+    color: #d7e3d9;
+}
+
+.chalk-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.chalk-field span {
+    font-size: 11px;
+    color: #e8f0e9;
+}
+
+.chalk-field input {
+    padding: 7px 4px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.6);
+    border-radius: 0;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.chalk-field input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.chalk-field input:focus {
+    border-bottom: 2px solid #ffffff;
+    box-shadow: none;
+}
+
+.chalk-btn {
+    padding: 9px;
+    background: transparent;
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 12px 4px 14px 5px / 5px 13px 4px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.chalk-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.chalk-doodle {
+    text-align: right;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+
+/* ---------- 17. Cassette Tape ---------- */
+
+.card-cassette {
+    --focus: #1b1b1b;
+    background: #2b2a28;
+    border: 1px solid #000000;
+    border-radius: 8px;
+    padding: 10px;
+    color: #1b1b1b;
+    font-family: "Courier New", ui-monospace, monospace;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cass-window {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 54px;
+    background: #1a1918;
+    border-radius: 6px;
+    border: 1px solid #000000;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.cass-reel {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2b2a28 0 5px, #e9e2cf 5px 9px, #2b2a28 9px 13px);
+    border: 1px solid #000000;
+}
+
+.cass-tape {
+    width: 40px;
+    height: 14px;
+    background: #3d2f22;
+    border: 1px solid #000000;
+    border-radius: 2px;
+}
+
+.cass-label {
+    background-color: #efe6cf;
+    background-image: repeating-linear-gradient(#efe6cf 0 22px, #d9cdb0 22px 23px);
+    border: 1px solid #000000;
+    border-radius: 3px;
+    padding: 10px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cass-side {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #7a3b12;
+    border-bottom: 2px solid #c0392b;
+    padding-bottom: 4px;
+}
+
+.cass-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cass-field span {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    color: #5b4a2e;
+}
+
+.cass-field input {
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid #b9a98a;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: #222222;
+}
+
+.cass-field input:focus {
+    border-color: #7a3b12;
+    box-shadow: 0 0 0 2px rgba(122, 59, 18, 0.2);
+}
+
+.cass-btn {
+    padding: 8px;
+    background: #1b1b1b;
+    color: #efe6cf;
+    border: none;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+
+.cass-btn:hover {
+    background: #c0392b;
+}
+
+.cass-screws {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4px 2px;
+}
+
+.cass-screws i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6e6b64;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+
+/* ---------- 18. Spreadsheet ---------- */
+
+.card-sheet {
+    --focus: #107c41;
+    background: #ffffff;
+    border: 1px solid #b7b7b7;
+    border-radius: 4px;
+    padding: 0;
+    color: #1b1b1b;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.sheet-chrome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: #107c41;
+    color: #ffffff;
+}
+
+.sheet-dots {
+    font-size: 7px;
+    letter-spacing: 3px;
+    opacity: 0.85;
+}
+
+.sheet-name {
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.sheet-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-bottom: 1px solid #d6d6d6;
+    background: #f3f3f3;
+    font-size: 11px;
+    color: #555555;
+}
+
+.sheet-fx {
+    font-style: italic;
+    font-family: Georgia, serif;
     color: #888888;
 }
 
-.login-message {
-    min-height: 20px;
+.sheet-formula {
+    font-family: ui-monospace, monospace;
+}
+
+.sheet-grid {
+    border-left: 1px solid #d6d6d6;
+    margin: 8px 10px 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sheet-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid #d6d6d6;
+    border-right: 1px solid #d6d6d6;
+}
+
+.sheet-row-head {
+    background: #f0f0f0;
+    font-size: 10px;
+    color: #666666;
+}
+
+.sheet-rn {
+    flex-shrink: 0;
+    width: 22px;
+    display: grid;
+    place-items: center;
+    background: #f0f0f0;
+    border-right: 1px solid #d6d6d6;
+    font-size: 10px;
+    color: #666666;
+    padding: 4px 0;
+}
+
+.sheet-cell {
+    flex-shrink: 0;
+    width: 58px;
+    display: flex;
+    align-items: center;
+    padding: 5px 6px;
+    border-right: 1px solid #d6d6d6;
+    font-size: 11px;
+    background: #ffffff;
+}
+
+.sheet-row-head .sheet-cell {
+    justify-content: center;
+    font-weight: 700;
+    color: #666666;
+    background: #f0f0f0;
+}
+
+.sheet-row-head .sheet-cell:last-child {
+    flex: 1;
+    width: auto;
+}
+
+.sheet-h {
+    font-weight: 700;
+    color: #107c41;
+    background: #f6fbf8;
+}
+
+.sheet-input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    background: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 12px;
+    color: #111111;
+}
+
+.sheet-input:focus {
+    box-shadow: inset 0 0 0 2px #107c41;
+}
+
+.sheet-btn {
+    margin: 10px;
+    padding: 9px;
+    background: #107c41;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.sheet-btn:hover {
+    background: #0b5f32;
+}
+
+
+/* ---------- 19. Pop-up Ad ---------- */
+
+.card-popup {
+    --focus: #ff00aa;
+    background: linear-gradient(135deg, #ff00aa 0%, #ff5e00 55%, #ffcc00 100%);
+    border: 3px solid #ffffff;
+    border-radius: 6px;
+    padding: 0;
+    color: #1b1b1b;
+    font-family: "Comic Sans MS", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    box-shadow: 0 0 0 2px #ff00aa, 0 12px 26px rgba(255, 0, 170, 0.35);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.popup-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    background: #1b1b1b;
+    color: #ffd400;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.popup-x {
+    width: 18px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    background: #c0c0c0;
+    color: #000000;
+    border: 1px solid #ffffff;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.popup-body {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fff8d6;
+}
+
+.popup-flash {
     margin: 0;
     text-align: center;
     font-size: 13px;
-    color: #c94040;
+    font-weight: 900;
+    color: #e60000;
+    animation: popupFlash 0.9s steps(1) infinite;
+}
+
+.popup-title {
+    margin: 0 0 4px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 900;
+    color: #b0006e;
+}
+
+.popup-input {
+    padding: 9px 10px;
+    border: 2px solid #ff00aa;
+    border-radius: 3px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.popup-input:focus {
+    border-color: #e60000;
+    box-shadow: 0 0 0 3px rgba(255, 0, 170, 0.2);
+}
+
+.popup-btn {
+    padding: 12px;
+    background: #ff0000;
+    color: #ffd400;
+    border: 2px solid #ffffff;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-shadow: 1px 1px 0 #7a0000;
+    animation: popupFlash 1s steps(1) infinite;
+}
+
+.popup-fine {
+    margin: 2px 0 0;
+    text-align: center;
+    font-size: 9.5px;
+    color: #8a6d00;
+}
+
+@keyframes popupFlash {
+    50% { opacity: 0.35; }
+}
+
+
+/* ---------- 20. Pastel Café ---------- */
+
+.card-cafe {
+    --focus: #b07d4f;
+    background-color: #fff7ee;
+    background-image: radial-gradient(rgba(176, 125, 79, 0.14) 1px, transparent 1px);
+    background-size: 10px 10px;
+    border: 1px solid #ecd9c3;
+    border-radius: 22px;
+    padding: 22px 20px 20px;
+    color: #5a4030;
+    font-family: Georgia, "Apple SD Gothic Neo", serif;
+    box-shadow: 0 10px 22px rgba(176, 125, 79, 0.14);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cafe-cup {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    background: #e8f1e4;
+    border-radius: 50%;
+    border: 1px dashed #a9c4a0;
+}
+
+.cafe-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #6b4a32;
+}
+
+.cafe-sub {
+    margin: -6px 0 6px;
+    font-size: 11.5px;
+    color: #a6866b;
+}
+
+.cafe-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+}
+
+.cafe-field span {
+    font-size: 11px;
+    font-weight: 700;
+    color: #a6866b;
+    padding-left: 4px;
+}
+
+.cafe-field input {
+    padding: 10px 12px;
+    background: #fffdfa;
+    border: 1px solid #e3d2bd;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #5a4030;
+}
+
+.cafe-field input:focus {
+    border-color: #b07d4f;
+    box-shadow: 0 0 0 3px rgba(176, 125, 79, 0.15);
+}
+
+.cafe-btn {
+    margin-top: 4px;
+    padding: 11px;
+    background: #d9b38c;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.cafe-btn:hover {
+    background: #b07d4f;
+}
+
+
+@media (max-width: 640px) {
+
+    .cf-stage {
+        padding: 40px 20px 44px;
+    }
+
+    .cf-brand {
+        margin-bottom: 34px;
+    }
+
+    .cf-title {
+        margin-bottom: 24px;
+    }
+
+    .cf-box {
+        padding: 12px 14px;
+        gap: 10px;
+        min-height: 70px;
+    }
+
+    .cf-label {
+        font-size: 15px;
+    }
+
+    .cf-badge-cloud {
+        width: 32px;
+        height: 21px;
+    }
+
+    .cf-badge-text strong {
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
+    }
+
+    .cf-badge-text span {
+        font-size: 8.5px;
+    }
+
+    .cf-result {
+        min-height: 38px;
+    }
+
+    .cf-foot {
+        margin-top: 48px;
+    }
+
+    .login-collage {
+        grid-template-columns: 1fr;
+        padding: 14px 16px 64px;
+        gap: 20px;
+    }
+
+    .card-sticky {
+        transform: rotate(0deg);
+    }
+
 }
 
 

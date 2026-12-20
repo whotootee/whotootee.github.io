@@ -55,8 +55,20 @@ const ERROR_MESSAGES = {
 // DOM
 // ======================
 
-const loginView = document.getElementById("loginView");
-const loginForm = document.getElementById("loginForm");
+const boot = document.getElementById("boot");
+
+// 1단계 — 가짜 기계 확인
+const stage1 = document.getElementById("stage1");
+const targetWord = document.getElementById("targetWord");
+const cfBox = document.getElementById("cfBox");
+const cfCheck = document.getElementById("cfCheck");
+const cfLabel = document.getElementById("cfLabel");
+const cfResult = document.getElementById("cfResult");
+
+// 2단계 — 로그인 UI 20종
+const stage2 = document.getElementById("stage2");
+const loginCollage = document.getElementById("loginCollage");
+const realLoginForm = document.getElementById("realLoginForm");
 const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
 const loginBtn = document.getElementById("loginBtn");
@@ -162,10 +174,115 @@ function setBusy(button, busy, busyText, idleText) {
 
 
 // ======================
-// AUTH — LOGIN / LOGOUT
+// AUTH — 1단계 · 2단계 · 대시보드
 // ======================
 
-loginForm.addEventListener("submit", async (event) => {
+const PRANK = {
+    targetClicks: 5,
+    machineCheckMs: 1200,
+    humanCheckMs: 800,
+    rejectRedirectMs: 1200,
+    stage2DelayMs: 700
+};
+
+const prank = {
+    clicks: 0,
+    human: false,
+    checking: false
+};
+
+function showView(view) {
+    document.body.dataset.view = view;
+
+    if (boot) boot.classList.add("hidden");
+    stage1.classList.toggle("hidden", view !== "stage1");
+    stage2.classList.toggle("hidden", view !== "stage2");
+    dashboard.classList.toggle("hidden", view !== "dashboard");
+}
+
+function resetStage1() {
+    prank.clicks = 0;
+    prank.human = false;
+    prank.checking = false;
+
+    targetWord.textContent = "기계";
+    cfBox.dataset.state = "idle";
+    cfCheck.disabled = false;
+    cfCheck.checked = false;
+    cfLabel.textContent = "사람이 아닙니다";
+    cfResult.textContent = "";
+    cfResult.classList.remove("ok");
+}
+
+// 비밀 통과: 제목 속 ‘기계’를 5번 클릭하면 ‘사람’이 된다.
+targetWord.addEventListener("click", () => {
+    if (prank.checking || prank.human) return;
+
+    prank.clicks += 1;
+
+    if (prank.clicks >= PRANK.targetClicks) {
+        prank.human = true;
+        targetWord.textContent = "사람";
+        cfLabel.textContent = "사람입니다";
+    }
+});
+
+function runStage1Check() {
+    if (prank.checking) return;
+
+    prank.checking = true;
+    cfCheck.disabled = true;
+    cfCheck.checked = false;
+
+    cfBox.dataset.state = "checking";
+    cfLabel.textContent = "확인 중...";
+    cfResult.textContent = "";
+    cfResult.classList.remove("ok");
+
+    if (prank.human) {
+        window.setTimeout(() => {
+            cfBox.dataset.state = "ok";
+            cfLabel.textContent = "확인됨";
+            cfResult.textContent = "사람 확인 완료";
+            cfResult.classList.add("ok");
+
+            window.setTimeout(showStage2, PRANK.stage2DelayMs);
+        }, PRANK.humanCheckMs);
+    } else {
+        window.setTimeout(() => {
+            cfBox.dataset.state = "rejected";
+            cfLabel.textContent = "거부됨";
+            cfResult.textContent = "러다이트펀치!!!!";
+
+            window.setTimeout(() => {
+                window.location.href = "./index.html";
+            }, PRANK.rejectRedirectMs);
+        }, PRANK.machineCheckMs);
+    }
+}
+
+cfCheck.addEventListener("change", () => {
+    runStage1Check();
+});
+
+function showStage2() {
+    prank.checking = false;
+    showView("stage2");
+    window.scrollTo(0, 0);
+}
+
+// 19개 가짜 로그인: 제출하면 즉시 메인으로.
+loginCollage.addEventListener("submit", (event) => {
+    const card = event.target.closest(".jcard");
+
+    if (!card || card === realLoginForm) return;
+
+    event.preventDefault();
+    window.location.href = "./index.html";
+});
+
+// 진짜 로그인 (#13 스티키 노트)
+realLoginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     loginMessage.textContent = "";
@@ -182,7 +299,7 @@ loginForm.addEventListener("submit", async (event) => {
 
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        loginForm.reset();
+        realLoginForm.reset();
     } catch (error) {
         console.error("로그인 실패:", error);
         loginMessage.textContent = describeError(error);
@@ -208,18 +325,17 @@ onAuthStateChanged(auth, (user) => {
     signedIn = !!user;
 
     if (user) {
+        // 이미 로그인되어 있으면 두 단계를 건너뛰고 바로 대시보드
         userEmail.textContent = user.email || "";
-
-        loginView.classList.add("hidden");
-        dashboard.classList.remove("hidden");
         loginMessage.textContent = "";
+
+        showView("dashboard");
 
         loadAll();
     } else {
-        dashboard.classList.add("hidden");
-        loginView.classList.remove("hidden");
-
         resetState();
+        resetStage1();
+        showView("stage1");
     }
 });
 
