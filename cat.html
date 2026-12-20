@@ -1,197 +1,109 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 
 <head>
-
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <title>Cat Escape</title>
+    <title>채팅 메모</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('chatMemo.theme');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.dataset.theme = savedTheme;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (e) {}
+    </script>
 
-    <link rel="stylesheet" href="./css/game.css">
-
+    <link rel="stylesheet" href="./css/chat_memo.css">
 </head>
 
+<body class="auth-pending">
 
-<body>
-
-
-<main id="game">
-
-
-    <!-- 방 배경 -->
-    <div id="room">
-
-
-        <!-- 가장 아래 숨겨진 열쇠 -->
-        <img 
-            id="key"
-            src="./img/cat/key.webp"
-            alt="key"
-        >
-
-
-
-        <!-- 배경 오브젝트 -->
-
-        <img 
-            class="object"
-            id="closet"
-            src="./img/cat/closet.webp"
-            alt="closet"
-        >
-
-
-        <img 
-            class="object"
-            id="desk"
-            src="./img/cat/desk.webp"
-            alt="desk"
-        >
-
-
-
-        <!-- 중간 레이어 -->
-
-
-        <img
-            class="object"
-            id="plant1"
-            src="./img/cat/plant1.webp"
-            alt="plant"
-        >
-
-
-        <img
-            class="object"
-            id="sofa"
-            src="./img/cat/sofa.webp"
-            alt="sofa"
-        >
-
-
-        <img
-            class="object"
-            id="chair"
-            src="./img/cat/chair.webp"
-            alt="chair"
-        >
-
-
-
-        <!-- 위에 놓이는 물건 -->
-
-
-        <img
-            class="object"
-            id="rug"
-            src="./img/cat/rug.webp"
-            alt="rug"
-        >
-
-
-        <img
-            class="object"
-            id="book1"
-            src="./img/cat/book1.webp"
-            alt="book"
-        >
-
-
-        <img
-            class="object"
-            id="book2"
-            src="./img/cat/book2.webp"
-            alt="book"
-        >
-
-
-        <img
-            class="object"
-            id="trash"
-            src="./img/cat/trash.webp"
-            alt="trash"
-        >
-
-
-
-        <!-- 고양이 -->
-
-        <img
-            id="cat"
-            src="./img/cat/cat1.webp"
-            alt="sleeping cat"
-        >
-
-        <!-- GAME OVER CAT -->
-
-        <img
-            id="cat3"
-            src="./img/cat/cat3.webp"
-            alt="angry cat"
-        >
-
-
-        <img
-            id="cat4"
-            src="./img/cat/cat4.webp"
-            alt="game over cat"
-        >
-
-
-        <!-- 문 뒤 빛 -->
-        <div id="door-light"></div>
-
-
-        <!-- 문 -->
-
-        <img
-            id="door"
-            src="./img/cat/door.webp"
-            alt="door"
-        >
-
-
-
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="메모 방 목록">
+    <div class="side-top">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><rect x="2.5" y="3.5" width="12" height="9" rx="3.5" fill="currentColor" opacity=".92"/><rect x="9.5" y="10.5" width="12" height="9" rx="3.5" fill="var(--accent)"/></svg>
+        <span>채팅 메모</span>
+      </div>
+      <button class="icon-btn" id="collapseBtn" type="button" title="사이드바 접기" aria-label="사이드바 접기"></button>
     </div>
+    <button class="new-room-btn editor-only" id="newRoomBtn" type="button"></button>
+    <div class="room-list" id="roomList"></div>
+    <div class="side-foot" id="saveFoot"><span class="dot"></span><span id="saveState">불러오는 중…</span></div>
+    <div class="side-links">
+      <a href="./index.html">← 메인으로</a>
+      <a href="./admin.html" class="visitor-only">로그인</a>
+      <a href="./admin.html" class="editor-only">관리자</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="sidebarToggle" type="button" title="사이드바 열기·접기" aria-label="사이드바 열기·접기"></button>
+      <div class="room-head">
+        <div class="room-title" id="roomTitle"></div>
+        <div class="room-meta" id="roomMeta"></div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn editor-only" id="labelsBtn" type="button" title="화자 이름 바꾸기"></button>
+        <button class="icon-btn" id="themeBtn" type="button" title="다크 모드 전환" aria-label="테마 바꾸기"></button>
+        <div class="top-divider"></div>
+        <button class="ghost-btn" id="copyBtn" type="button" title="마크다운으로 복사"></button>
+        <button class="solid-btn" id="exportBtn" type="button" title=".md 파일로 저장"></button>
+      </div>
+    </header>
 
-        <!-- GAME OVER SCREEN -->
-
-    <div id="game-over">
-
-        <div id="game-over-text">
-            YOU DIE
+    <div class="notice-wrap" id="noticeWrap" hidden>
+      <div class="notice" role="alert">
+        <div class="notice-text">
+          <strong class="notice-title" id="noticeTitle"></strong>
+          <p class="notice-body" id="noticeBody"></p>
+          <pre class="notice-code" id="noticeCode"></pre>
         </div>
-
-    </div>
-
-
-</main>
-
-<!-- 게임 시작 안내 -->
-
-    <div id="start-message">
-
-        <div class="start-box">
-
-            <p>
-                가구를 <strong>천천히</strong> 옮겨<br>
-            열쇠를 찾으세요.
-            </p>
-
-            <button id="start-button">
-                확인
-            </button>
-
+        <div class="notice-actions">
+          <button class="edit-btn" id="noticeRetry" type="button">다시 시도</button>
+          <button class="edit-btn" id="noticeClose" type="button">닫기</button>
         </div>
-
+      </div>
     </div>
-        
-<script src="./js/game.js"></script>
+
+    <section class="messages" id="messages" aria-label="메모 목록">
+      <div class="messages-inner" id="messagesInner"></div>
+    </section>
+
+    <footer class="composer-wrap editor-only" id="composerWrap">
+      <div class="composer" id="composer" data-speaker="me">
+        <textarea id="input" rows="1" placeholder="나로 메모…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="메모 입력"></textarea>
+        <div class="composer-bar">
+          <div class="speaker-switch" role="tablist" aria-label="화자 전환">
+            <button class="spk me" id="spkMe" type="button" role="tab" aria-selected="true">나</button>
+            <button class="spk other" id="spkOther" type="button" role="tab" aria-selected="false">반문</button>
+          </div>
+          <div class="hint">Tab 화자 전환 · Enter 전송 · Shift+Enter 줄바꿈</div>
+          <button class="send-btn" id="sendBtn" type="button">나로 전송</button>
+        </div>
+      </div>
+    </footer>
+
+    <footer class="readonly-wrap visitor-only" id="readonlyWrap">
+      <div class="readonly-bar">
+        읽기 전용 화면이에요 · 메모는 <a href="./admin.html">로그인</a> 후에 쓸 수 있어요
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-layer" id="modalLayer" hidden></div>
+
+<script type="module" src="./js/chat_memo.js"></script>
 
 </body>
 
