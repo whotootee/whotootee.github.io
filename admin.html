@@ -9,7 +9,7 @@
 
     <title>관리자 페이지</title>
 
-    <link rel="stylesheet" href="./css/admin.css?v=20261220c">
+    <link rel="stylesheet" href="./css/admin.css?v=20261220d">
 </head>
 
 <body data-view="pending">
@@ -38,7 +38,7 @@
             <span>whotootee.xyz</span>
         </div>
 
-        <h1 id="cfTitle" class="cf-title"><span id="targetWord">기계</span>인지 확인하는 중입니다.<br>이 작업은 몇 초 정도 소요될 수 있습니다.</h1>
+        <h1 id="cfTitle" class="cf-title">사람인지 확인하는 중입니다.<br>이 작업은 몇 초 정도 소요될 수 있습니다.</h1>
 
         <div id="cfBox" class="cf-box" data-state="idle">
 
@@ -56,7 +56,7 @@
                     <i style="--i:7"></i>
                 </span>
 
-                <span id="cfLabel" class="cf-label">사람이 아닙니다</span>
+                <span id="cfLabel" class="cf-label"><span id="targetWord">기계</span>입니다</span>
             </div>
 
             <div class="cf-badge" aria-hidden="true">
@@ -93,8 +93,8 @@
 
         <!-- 1. 2010년대 초록 포털 박스형 로그인 -->
         <form class="jcard card-greenbox" data-card="1" novalidate>
-            <div class="gbox-head">
-                <h2 class="gbox-title"><span class="gbox-mark" aria-hidden="true"></span>포털 통합 로그인</h2>
+            <div class="gbox-head" aria-hidden="true">
+                <span class="gbox-mark"></span>
             </div>
             <div class="gbox-fields">
                 <input class="gbox-input" type="email" placeholder="아이디" aria-label="이메일">
@@ -110,9 +110,7 @@
 
         <!-- 2. 2010년대 네이비 헤더 SNS 로그인 -->
         <form class="jcard card-snsblue" data-card="2" novalidate>
-            <div class="sns-head">
-                <h2 class="sns-title">소셜 네트워크 로그인</h2>
-            </div>
+            <div class="sns-head" aria-hidden="true"></div>
             <div class="sns-body">
                 <input class="sns-input" type="email" placeholder="이메일 또는 전화번호" aria-label="이메일">
                 <input class="sns-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
@@ -129,7 +127,6 @@
                 <button type="button" class="mkt-tab" tabindex="-1">사업자회원</button>
             </div>
             <div class="mkt-body">
-                <h2 class="mkt-title">오픈마켓 로그인</h2>
                 <input class="mkt-input" type="email" placeholder="아이디" aria-label="이메일">
                 <input class="mkt-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
                 <label class="mkt-check"><input type="checkbox" tabindex="-1"><span>아이디 저장</span></label>
@@ -141,7 +138,6 @@
         <!-- 4. 구식 CMS 관리자 로그인 (회색 바탕 + 흰 카드 + 파란 둥근 버튼) -->
         <form class="jcard card-cmspage" data-card="4" novalidate>
             <div class="cms-box">
-                <h2 class="cms-title">사이트 로그인</h2>
                 <label class="cms-label"><span>아이디 또는 이메일</span><input class="cms-input" type="email" aria-label="이메일" placeholder="이메일"></label>
                 <label class="cms-label"><span>비밀번호</span><input class="cms-input" type="password" aria-label="비밀번호" placeholder="비밀번호"></label>
                 <label class="cms-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
@@ -180,7 +176,6 @@
                     <path d="M12 28h26a6.5 6.5 0 0 0 .7-12.95A10 10 0 0 0 19 9.6 8.5 8.5 0 0 0 6.5 17.8 5.8 5.8 0 0 0 12 28Z" fill="#0082d1"></path>
                 </svg>
             </div>
-            <h2 class="cld-title">클라우드 로그인</h2>
             <p class="cld-sub">파일에 접근하려면 계정으로 로그인하세요.</p>
             <input class="cld-input" type="email" placeholder="이메일" aria-label="이메일">
             <input class="cld-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
@@ -191,7 +186,6 @@
 
         <!-- 7. 2010년대 노트·문서 앱 로그인 -->
         <form class="jcard card-noteapp" data-card="7" novalidate>
-            <h2 class="note-title">문서 노트 로그인</h2>
             <p class="note-sub">노트를 동기화하려면 로그인하세요.</p>
             <hr class="note-rule">
             <input class="note-input" type="email" placeholder="이메일 주소" aria-label="이메일">
@@ -203,7 +197,6 @@
 
         <!-- 8. 2010년대 다크 스트리밍 서비스 로그인 -->
         <form class="jcard card-stream" data-card="8" novalidate>
-            <h2 class="str-title">스트리밍 로그인</h2>
             <p class="str-sub">지금 바로 감상하세요.</p>
             <input class="str-input" type="email" placeholder="이메일" aria-label="이메일">
             <input class="str-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
@@ -215,7 +208,6 @@
         <!-- 9. 구식 국내 커뮤니티·카페 로그인 -->
         <form class="jcard card-oldcafe" data-card="9" novalidate>
             <div class="oc-head">
-                <h2 class="oc-title">커뮤니티 로그인</h2>
                 <span class="oc-tag" aria-hidden="true">카페</span>
             </div>
             <div class="oc-body">
@@ -231,9 +223,7 @@
 
         <!-- 10. 2010년대 기본 패널형 로그인 -->
         <form class="jcard card-panel" data-card="10" novalidate>
-            <div class="pn-head">
-                <h2 class="pn-title">Please Sign In</h2>
-            </div>
+            <div class="pn-head" aria-hidden="true"></div>
             <div class="pn-body">
                 <input class="pn-input" type="email" placeholder="아이디" aria-label="이메일">
                 <input class="pn-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
@@ -249,7 +239,6 @@
                     <rect x="1" y="7" width="14" height="10" rx="1" fill="#0b2e66"></rect>
                     <path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="#0b2e66" stroke-width="2"></path>
                 </svg>
-                <h2 class="bk-title">인터넷뱅킹 로그인</h2>
             </div>
             <div class="bk-body">
                 <label class="bk-check"><input type="checkbox" tabindex="-1" checked><span>키보드 보안 적용</span></label>
@@ -262,9 +251,7 @@
 
         <!-- 12. 2010년대 해외 포럼 로그인 -->
         <form class="jcard card-forum" data-card="12" novalidate>
-            <div class="fr-head">
-                <h2 class="fr-title">포럼 로그인</h2>
-            </div>
+            <div class="fr-head" aria-hidden="true"></div>
             <div class="fr-body">
                 <label class="fr-field"><span>Username</span><input class="fr-input" type="email" aria-label="이메일" placeholder="username"></label>
                 <label class="fr-field"><span>Password</span><input class="fr-input" type="password" aria-label="비밀번호" placeholder="password"></label>
@@ -273,10 +260,9 @@
             </div>
         </form>
 
-        <!-- 13. 구식 국내 블로그 관리자 로그인 — REAL LOGIN -->
+        <!-- 13. 구식 국내 블로그 로그인 — REAL LOGIN -->
         <form id="realLoginForm" class="jcard card-blog" data-card="13" data-real="true" novalidate>
             <div class="blog-head">
-                <h2 class="blog-title">블로그 관리자<span class="blog-dot" aria-hidden="true">·</span></h2>
                 <span class="blog-sub">LOGIN</span>
             </div>
             <div class="blog-body">
@@ -296,7 +282,6 @@
 
         <!-- 14. 2010년대 마이크로블로그·SNS 로그인 -->
         <form class="jcard card-micro" data-card="14" novalidate>
-            <h2 class="mi-title">마이크로블로그</h2>
             <p class="mi-sub">지금 세상에서 일어나는 일</p>
             <input class="mi-input" type="email" placeholder="이메일" aria-label="이메일">
             <input class="mi-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
@@ -309,7 +294,6 @@
         <form class="jcard card-webmail" data-card="15" novalidate>
             <div class="wm-head">
                 <span class="wm-mark" aria-hidden="true">✉</span>
-                <h2 class="wm-title">웹메일 로그인</h2>
             </div>
             <div class="wm-body">
                 <label class="wm-row"><span>계정</span><input class="wm-input" type="email" aria-label="이메일" placeholder="name@mail.kr"></label>
@@ -322,7 +306,6 @@
 
         <!-- 16. 2010년대 모바일 웹(m.) 로그인 -->
         <form class="jcard card-mobileweb" data-card="16" novalidate>
-            <h2 class="mw-title">모바일 웹 로그인</h2>
             <p class="mw-sub">m.whotootee.xyz</p>
             <input class="mw-input" type="email" placeholder="아이디 또는 이메일" aria-label="이메일">
             <input class="mw-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
@@ -372,7 +355,6 @@
         <!-- 19. 구식 사내 그룹웨어·인사포털 로그인 -->
         <form class="jcard card-groupware" data-card="19" novalidate>
             <div class="gw-head">
-                <h2 class="gw-title">사내 그룹웨어</h2>
                 <span class="gw-sub">인사포털</span>
             </div>
             <div class="gw-body">
@@ -386,7 +368,6 @@
         <!-- 20. 2010년대 미니멀 디자인 에이전시·포트폴리오 로그인 -->
         <form class="jcard card-minimalist" data-card="20" novalidate>
             <span class="mn-eyebrow">ADMINISTRATION</span>
-            <h2 class="mn-title">관리자 인증</h2>
             <label class="mn-field"><span>E-mail</span><input class="mn-input" type="email" aria-label="이메일" placeholder="name@studio.kr"></label>
             <label class="mn-field"><span>Password</span><input class="mn-input" type="password" aria-label="비밀번호" placeholder="••••••••"></label>
             <button class="mn-btn" type="submit">SIGN IN</button>
@@ -551,7 +532,7 @@
 
 </div>
 
-<script type="module" src="./js/admin.js?v=20261220c"></script>
+<script type="module" src="./js/admin.js?v=20261220d"></script>
 
 </body>
 

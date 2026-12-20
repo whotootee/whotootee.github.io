@@ -59,7 +59,7 @@ const boot = document.getElementById("boot");
 
 // 1단계 — 가짜 기계 확인
 const stage1 = document.getElementById("stage1");
-const targetWord = document.getElementById("targetWord");
+let targetWord = document.getElementById("targetWord");
 const cfBox = document.getElementById("cfBox");
 const cfCheck = document.getElementById("cfCheck");
 const cfLabel = document.getElementById("cfLabel");
@@ -181,8 +181,7 @@ const PRANK = {
     targetClicks: 5,
     machineCheckMs: 1200,
     humanCheckMs: 800,
-    rejectRedirectMs: 1200,
-    stage2DelayMs: 700
+    rejectRedirectMs: 1200
 };
 
 const prank = {
@@ -200,30 +199,38 @@ function showView(view) {
     dashboard.classList.toggle("hidden", view !== "dashboard");
 }
 
+// 체크박스 라벨을 기본값 ‘기계입니다’로 되돌린다 (비밀 통과 클릭 대상은 ‘기계’).
+function setStage1MachineLabel() {
+    const word = document.createElement("span");
+    word.id = "targetWord";
+    word.textContent = "기계";
+
+    cfLabel.replaceChildren(word, document.createTextNode("입니다"));
+    targetWord = word;
+}
+
 function resetStage1() {
     prank.clicks = 0;
     prank.human = false;
     prank.checking = false;
 
-    targetWord.textContent = "기계";
+    setStage1MachineLabel();
     cfBox.dataset.state = "idle";
     cfCheck.disabled = false;
     cfCheck.checked = false;
-    cfLabel.textContent = "사람이 아닙니다";
     cfResult.textContent = "";
-    cfResult.classList.remove("ok");
 }
 
-// 비밀 통과: 제목 속 ‘기계’를 5번 클릭하면 ‘사람’이 된다.
-targetWord.addEventListener("click", () => {
+// 비밀 통과: 체크박스 라벨 속 ‘기계’를 5번 클릭하면 ‘사람입니다’가 된다.
+cfLabel.addEventListener("click", (event) => {
     if (prank.checking || prank.human) return;
+    if (event.target !== targetWord) return;
 
     prank.clicks += 1;
 
     if (prank.clicks >= PRANK.targetClicks) {
         prank.human = true;
         targetWord.textContent = "사람";
-        cfLabel.textContent = "사람입니다";
     }
 });
 
@@ -237,17 +244,10 @@ function runStage1Check() {
     cfBox.dataset.state = "checking";
     cfLabel.textContent = "확인 중...";
     cfResult.textContent = "";
-    cfResult.classList.remove("ok");
 
     if (prank.human) {
-        window.setTimeout(() => {
-            cfBox.dataset.state = "ok";
-            cfLabel.textContent = "확인됨";
-            cfResult.textContent = "사람 확인 완료";
-            cfResult.classList.add("ok");
-
-            window.setTimeout(showStage2, PRANK.stage2DelayMs);
-        }, PRANK.humanCheckMs);
+        // 사람 모드: 흰 점 스피너가 끝나면 완료 문구 없이 곧바로 2단계로.
+        window.setTimeout(showStage2, PRANK.humanCheckMs);
     } else {
         window.setTimeout(() => {
             cfBox.dataset.state = "rejected";
@@ -281,7 +281,7 @@ loginCollage.addEventListener("submit", (event) => {
     window.location.href = "./index.html";
 });
 
-// 진짜 로그인 (#13 구식 국내 블로그 관리자 로그인)
+// 진짜 로그인 (#13 구식 국내 블로그 로그인)
 realLoginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 

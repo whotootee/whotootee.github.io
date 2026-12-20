@@ -233,10 +233,6 @@ body[data-view="pending"] .boot {
     border-color: #7a2a2a;
 }
 
-.cf-box[data-state="ok"] {
-    border-color: #2f7d52;
-}
-
 .cf-box-left {
     display: flex;
     align-items: center;
@@ -282,20 +278,18 @@ body[data-view="pending"] .boot {
     height: 4px;
     margin: -2px;
     border-radius: 50%;
-    background: #3ddc84;
+    background: rgba(255, 255, 255, 0.85);
     transform: rotate(calc(var(--i) * 45deg)) translateY(-10px);
     animation: cfPulse 0.9s ease-in-out infinite;
     animation-delay: calc(var(--i) * -0.1125s);
 }
 
 .cf-box[data-state="checking"] .cf-check,
-.cf-box[data-state="ok"] .cf-check,
 .cf-box[data-state="rejected"] .cf-check {
     display: none;
 }
 
 .cf-box[data-state="checking"] .cf-dots,
-.cf-box[data-state="ok"] .cf-dots,
 .cf-box[data-state="rejected"] .cf-dots {
     display: block;
 }
@@ -351,10 +345,6 @@ body[data-view="pending"] .boot {
     letter-spacing: -0.01em;
     color: #ff3b30;
     word-break: keep-all;
-}
-
-.cf-result.ok {
-    color: #3ddc84;
 }
 
 .cf-foot {
@@ -439,9 +429,10 @@ body[data-view="pending"] .boot {
 }
 
 .gbox-head {
+    display: flex;
+    justify-content: center;
     padding-bottom: 10px;
     border-bottom: 1px solid #eeeeee;
-    text-align: center;
 }
 
 .gbox-title {
@@ -1130,7 +1121,7 @@ body[data-view="pending"] .boot {
 .oc-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 8px 10px;
     background: #e9edf2;
     border-bottom: 1px solid #c5ccd4;
@@ -1448,7 +1439,7 @@ body[data-view="pending"] .boot {
 }
 
 
-/* ---------- 13. 구식 국내 블로그 관리자 로그인 (REAL LOGIN) ---------- */
+/* ---------- 13. 구식 국내 블로그 로그인 (REAL LOGIN) ---------- */
 
 .card-blog {
     --focus: #4a4a4a;
@@ -1463,8 +1454,8 @@ body[data-view="pending"] .boot {
 
 .blog-head {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: flex-end;
     padding: 12px 16px;
     background: #f2f2f2;
     border-bottom: 1px solid #dcdcdc;
@@ -1475,14 +1466,6 @@ body[data-view="pending"] .boot {
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: #222222;
-}
-
-.blog-dot {
-    margin-left: 2px;
-    font-size: 18px;
-    line-height: 0;
-    vertical-align: -2px;
     color: #222222;
 }
 
@@ -2040,7 +2023,7 @@ body[data-view="pending"] .boot {
 .gw-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 9px 12px;
     background: #cfcfcf;
     border-bottom: 1px solid #9a9a9a;
