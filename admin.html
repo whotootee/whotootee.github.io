@@ -1,158 +1,216 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>관계자 외 출입금지</title>
 
-    <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #f5f5f5;
-            font-family: sans-serif;
-        }
+    <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-        .login-box {
-            width: 300px;
-            padding: 30px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
+    <title>관리자 페이지</title>
 
-        h2 {
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 10px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 6px;
-            background: #222;
-            color: white;
-            cursor: pointer;
-        }
-
-        button:hover {
-            opacity: 0.8;
-        }
-
-        #message {
-            margin-top: 15px;
-            text-align: center;
-            font-size: 14px;
-        }
-    </style>
+    <link rel="stylesheet" href="./css/admin.css">
 </head>
 
 <body>
 
-<div class="login-box">
+<!-- =========================
+     로그인 화면
+     ========================= -->
 
-    <h2>ADMIN</h2>
+<main id="loginView" class="login-view">
 
-    <input 
-        id="email"
-        type="email"
-        placeholder="이메일">
+    <form id="loginForm" class="login-card" novalidate>
 
-    <input 
-        id="password"
-        type="password"
-        placeholder="비밀번호">
+        <h1>ADMIN</h1>
+        <p class="login-sub">관리자 로그인</p>
 
-    <button id="loginBtn">
-        로그인
-    </button>
+        <div class="field">
+            <label for="loginEmail">이메일</label>
+            <input
+                id="loginEmail"
+                type="email"
+                autocomplete="username"
+                placeholder="이메일"
+                required
+            >
+        </div>
 
-    <div id="message"></div>
+        <div class="field">
+            <label for="loginPassword">비밀번호</label>
+            <input
+                id="loginPassword"
+                type="password"
+                autocomplete="current-password"
+                placeholder="비밀번호"
+                required
+            >
+        </div>
+
+        <button id="loginBtn" class="btn primary" type="submit">로그인</button>
+
+        <p id="loginMessage" class="login-message" role="alert"></p>
+
+    </form>
+
+</main>
+
+
+<!-- =========================
+     관리자 대시보드
+     ========================= -->
+
+<div id="dashboard" class="dashboard hidden">
+
+    <header class="admin-header">
+
+        <div class="header-inner">
+
+            <div class="header-title">
+                <span class="admin-badge">ADMIN</span>
+                <span id="userEmail" class="user-email"></span>
+            </div>
+
+            <div class="header-actions">
+
+                <nav class="quick-links" aria-label="사이트 바로가기">
+                    <a href="./index.html" target="_blank" rel="noopener">메인</a>
+                    <a href="./work.html" target="_blank" rel="noopener">작품</a>
+                    <a href="./diary.html" target="_blank" rel="noopener">일기</a>
+                </nav>
+
+                <button id="logoutBtn" type="button" class="btn ghost small">로그아웃</button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <main class="admin-main">
+
+        <!-- 탭 -->
+
+        <div class="tabs" role="tablist" aria-label="관리 항목">
+
+            <button
+                id="tabWork"
+                class="tab active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panelWork"
+                data-tab="work"
+            >
+                작품
+            </button>
+
+            <button
+                id="tabDiary"
+                class="tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panelDiary"
+                data-tab="diary"
+            >
+                일기
+            </button>
+
+        </div>
+
+
+        <!-- =========================
+             작품 탭
+             ========================= -->
+
+        <section id="panelWork" class="panel" role="tabpanel" aria-labelledby="tabWork">
+
+            <form id="workForm" class="write-form" novalidate>
+
+                <h2>새 작품</h2>
+
+                <div class="field">
+                    <label for="workGenre">분류</label>
+                    <select id="workGenre" required>
+                        <option value="">선택</option>
+                        <option value="novel">소설</option>
+                        <option value="poetry">시</option>
+                        <option value="nonfiction">비문학</option>
+                        <option value="etc">기타</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="workTitle">제목</label>
+                    <input id="workTitle" type="text" required>
+                </div>
+
+                <div class="field">
+                    <label for="workContent">내용</label>
+                    <textarea id="workContent" rows="6" required></textarea>
+                </div>
+
+                <button id="workSubmit" class="btn primary" type="submit">등록</button>
+
+            </form>
+
+            <div class="list-head">
+                <h2>작품 목록</h2>
+                <span id="workCount" class="count"></span>
+            </div>
+
+            <div id="workList" class="item-list">
+                <p class="empty">불러오는 중…</p>
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             일기 탭
+             ========================= -->
+
+        <section id="panelDiary" class="panel hidden" role="tabpanel" aria-labelledby="tabDiary">
+
+            <form id="diaryForm" class="write-form" novalidate>
+
+                <h2>새 일기</h2>
+
+                <div class="field">
+                    <label for="diaryTitle">제목</label>
+                    <input id="diaryTitle" type="text" required>
+                </div>
+
+                <div class="field">
+                    <label for="diaryContent">내용</label>
+                    <textarea id="diaryContent" rows="8" required></textarea>
+                </div>
+
+                <button id="diarySubmit" class="btn primary" type="submit">등록</button>
+
+            </form>
+
+            <div class="list-head">
+                <h2>일기 목록</h2>
+                <span id="diaryCount" class="count"></span>
+            </div>
+
+            <div id="diaryList" class="item-list">
+                <p class="empty">불러오는 중…</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 </div>
 
-
-<script type="module">
-
-import { auth } from "./js/firebase.js";
-
-import {
-    signInWithEmailAndPassword,
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const loginBtn = document.getElementById("loginBtn");
-const message = document.getElementById("message");
-
-
-// 이미 로그인 상태라면 바로 이동
-onAuthStateChanged(auth, (user)=>{
-
-    if(user){
-        message.innerHTML = "로그인 상태입니다.";
-        
-        setTimeout(()=>{
-            location.href = "diary.html";
-        },800);
-    }
-
-});
-
-
-
-// 로그인
-loginBtn.addEventListener("click", async ()=>{
-
-    const email = emailInput.value;
-    const password = passwordInput.value;
-
-
-    try {
-
-        await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-
-        message.innerHTML = "로그인 성공";
-
-
-        setTimeout(()=>{
-            location.href = "diary.html";
-        },800);
-
-
-    } catch(error){
-
-    console.log("code:", error.code);
-    console.log("message:", error.message);
-
-    message.innerHTML = error.code;
-
-    }
-
-});
-
-
-</script>
+<script type="module" src="./js/admin.js"></script>
 
 </body>
+
 </html>

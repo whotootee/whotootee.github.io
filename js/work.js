@@ -1,17 +1,11 @@
-import { db, auth } from "./firebase.js";
+import { db } from "./firebase.js";
 
 import {
     collection,
     getDocs,
     orderBy,
-    query,
-    addDoc,
-    serverTimestamp
+    query
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-import {
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 
 // ======================
@@ -20,12 +14,6 @@ import {
 
 const field =
     document.getElementById("goose-field");
-
-const reviewWrite =
-    document.getElementById("review-write");
-
-const reviewForm =
-    document.getElementById("review-form");
 
 
 // 팝업
@@ -180,27 +168,6 @@ const categoryNames = {
     etc: "기타"
 
 };
-
-
-// ======================
-// AUTH
-// ======================
-
-onAuthStateChanged(auth, (user) => {
-
-    if (!reviewWrite) return;
-
-    if (user) {
-
-        reviewWrite.classList.remove("hidden");
-
-    } else {
-
-        reviewWrite.classList.add("hidden");
-
-    }
-
-});
 
 
 // ======================
@@ -552,111 +519,6 @@ function moveGoose(goose) {
         moveGoose(goose);
 
     }, duration + randomNumber(100, 800));
-
-}
-
-
-// ======================
-// WRITE REVIEW
-// ======================
-
-if (reviewForm) {
-
-    reviewForm.addEventListener(
-        "submit",
-        async (event) => {
-
-            event.preventDefault();
-
-
-            const user =
-                auth.currentUser;
-
-
-            if (!user) {
-
-                alert("로그인이 필요합니다.");
-
-                return;
-
-            }
-
-
-            const genre =
-                document
-                    .getElementById("review-category")
-                    .value;
-
-
-            const title =
-                document
-                    .getElementById("review-title")
-                    .value
-                    .trim();
-
-
-            const content =
-                document
-                    .getElementById("review-content")
-                    .value
-                    .trim();
-
-
-            if (!genre || !title || !content) {
-
-                alert(
-                    "분류, 제목, 내용을 입력하세요."
-                );
-
-                return;
-
-            }
-
-
-            try {
-
-                await addDoc(
-
-                    collection(db, "review"),
-
-                    {
-
-                        genre: genre,
-
-                        title: title,
-
-                        content: content,
-
-                        createdAt:
-                            serverTimestamp()
-
-                    }
-
-                );
-
-
-                reviewForm.reset();
-
-
-                // 다시 불러오기
-                await loadReviews();
-
-
-            } catch (error) {
-
-                console.error(
-                    "리뷰 등록 실패:",
-                    error
-                );
-
-                alert(
-                    "리뷰 등록에 실패했습니다."
-                );
-
-            }
-
-        }
-    );
 
 }
 

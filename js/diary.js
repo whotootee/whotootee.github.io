@@ -1,17 +1,11 @@
-import { db, auth } from "./firebase.js";
+import { db } from "./firebase.js";
 
 import {
   collection,
   getDocs,
   orderBy,
-  query,
-  addDoc,
-  serverTimestamp
+  query
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-import {
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 
 // ======================
@@ -24,27 +18,6 @@ const pagination = document.getElementById("pagination");
 const modal = document.getElementById("modal");
 const modalContent = document.getElementById("modalContent");
 const closeBtn = document.querySelector(".close");
-
-
-// 관리자 영역
-const adminPanel = document.getElementById("adminPanel");
-
-const adminTitle = document.getElementById("adminTitle");
-const adminContent = document.getElementById("adminContent");
-const writeBtn = document.getElementById("writeBtn");
-
-
-// ======================
-// AUTH
-// ======================
-
-onAuthStateChanged(auth, (user)=>{
-
-  if(user && adminPanel){
-    adminPanel.classList.remove("hidden");
-  }
-
-});
 
 
 // ======================
@@ -307,60 +280,6 @@ function renderPagination(){
 
 }
 
-
-
-// ======================
-// WRITE DIARY
-// ======================
-
-if(writeBtn){
-
-  writeBtn.onclick = async ()=>{
-
-
-    const title =
-      adminTitle.value.trim();
-
-
-    const content =
-      adminContent.value.trim();
-
-
-
-    if(!title || !content){
-
-      alert("내용을 입력하세요.");
-
-      return;
-
-    }
-
-
-
-    await addDoc(collection(db,"diary"),{
-
-
-      title:title,
-
-      content:content,
-
-      createdAt:serverTimestamp()
-
-
-    });
-
-
-
-    alert("등록 완료");
-
-
-
-    location.reload();
-
-
-  };
-
-}
 
 
 loadDiary();

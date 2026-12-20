@@ -1,0 +1,500 @@
+/* =========================
+   기본 설정
+   ========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: #f6f6f3;
+    color: #1b1b1b;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+        "Pretendard", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* =========================
+   공통 요소
+   ========================= */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #dcdcd6;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1b1b1b;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #222222;
+    box-shadow: 0 0 0 3px rgba(34, 34, 34, 0.08);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+    opacity: 0.82;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.btn.primary {
+    background: #222222;
+    color: #ffffff;
+}
+
+.btn.ghost {
+    background: #ffffff;
+    border-color: #dcdcd6;
+    color: #333333;
+}
+
+.btn.danger {
+    background: #c94040;
+    color: #ffffff;
+}
+
+.btn.danger-text {
+    color: #c94040;
+}
+
+.btn.small {
+    padding: 8px 13px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+
+/* =========================
+   로그인 화면
+   ========================= */
+
+.login-view {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px 24px;
+    background: #ffffff;
+    border: 1px solid #e7e7e1;
+    border-radius: 18px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.08);
+}
+
+.login-card h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: 3px;
+}
+
+.login-sub {
+    margin: -10px 0 6px;
+    text-align: center;
+    font-size: 13px;
+    color: #888888;
+}
+
+.login-message {
+    min-height: 20px;
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    color: #c94040;
+}
+
+
+/* =========================
+   헤더
+   ========================= */
+
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom: 1px solid #e5e5e0;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.header-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-badge {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #222222;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.user-email {
+    font-size: 13px;
+    color: #666666;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.quick-links {
+    display: flex;
+    gap: 2px;
+}
+
+.quick-links a {
+    padding: 7px 9px;
+    border-radius: 8px;
+    color: #333333;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.quick-links a:hover {
+    background: #efefea;
+}
+
+
+/* =========================
+   본문
+   ========================= */
+
+.admin-main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 22px 16px 90px;
+}
+
+
+/* =========================
+   탭
+   ========================= */
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 20px;
+    background: #eaeae4;
+    border-radius: 12px;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #666666;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #ffffff;
+    color: #111111;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+
+/* =========================
+   글쓰기 폼
+   ========================= */
+
+.write-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    margin-bottom: 28px;
+    background: #ffffff;
+    border: 1px solid #e6e6e0;
+    border-radius: 16px;
+}
+
+.write-form h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 2px 10px;
+}
+
+.list-head h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.count {
+    font-size: 13px;
+    color: #888888;
+}
+
+
+/* =========================
+   목록
+   ========================= */
+
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.item-card {
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e6e6e0;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.item-card.editing {
+    border-color: #222222;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f0efe9;
+    color: #444444;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.item-date {
+    font-size: 12px;
+    color: #999999;
+}
+
+.item-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.item-content {
+    max-height: 220px;
+    overflow-y: auto;
+    color: #444444;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.item-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.item-actions .confirm-text {
+    margin-right: auto;
+    color: #c94040;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.empty {
+    margin: 0;
+    padding: 28px 0;
+    text-align: center;
+    color: #999999;
+    font-size: 14px;
+}
+
+.empty.error-text {
+    color: #c94040;
+}
+
+
+/* =========================
+   토스트
+   ========================= */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 100;
+    max-width: calc(100% - 32px);
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: #222222;
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 16px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.toast.error {
+    background: #c94040;
+}
+
+
+/* =========================
+   모바일
+   ========================= */
+
+@media (max-width: 600px) {
+
+    .header-inner {
+        padding: 10px 12px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .admin-main {
+        padding: 16px 12px 80px;
+    }
+
+    .write-form {
+        padding: 16px;
+    }
+
+    .item-card {
+        padding: 14px;
+    }
+
+    .item-content {
+        max-height: 180px;
+    }
+
+}
