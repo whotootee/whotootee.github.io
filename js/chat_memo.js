@@ -239,7 +239,6 @@ function handleLoadError(error) {
       body: "네트워크 연결을 확인하거나 잠시 후 다시 시도해 주세요."
     });
   }
-  updateSaveState();
 }
 
 function describeWriteError(error, fallback) {
@@ -397,17 +396,6 @@ function setSidebarCollapsed(value, opts) {
   if (opts.persist !== false) writeStorage(SIDEBAR_KEY, String(sidebarCollapsed));
 }
 
-function updateSaveState() {
-  const foot = $("saveFoot");
-  const label = $("saveState");
-  foot.classList.toggle("error", !!state.loadError);
-  if (!state.roomsLoaded) label.textContent = "불러오는 중…";
-  else if (state.loadError) label.textContent = isPermissionDenied(state.loadError) ? "읽기 권한 필요" : "연결 오류";
-  else if (!state.authResolved) label.textContent = "불러오는 중…";
-  else if (state.editor) label.textContent = "자동 저장됨";
-  else label.textContent = "읽기 전용";
-}
-
 /* ---------- 인증 ---------- */
 function handleAuth(user) {
   const nextEditor = !!user;
@@ -434,7 +422,6 @@ function render(opts) {
   renderMessages(opts);
   renderComposer();
   updateSendDisabled();
-  updateSaveState();
 }
 
 function renderSidebar() {
@@ -1387,151 +1374,6 @@ function openLabelsModal() {
   setTimeout(() => { i1.focus(); i1.select(); }, 30);
 }
 
-/* ---------- 한글 97 메뉴 막대 ---------- */
-const HWP_MENUS = {
-  file: [
-    { label: "새 메모", editorOnly: true, run: () => createRoom() },
-    { label: "JSON 불러오기", editorOnly: true, run: () => $("importJsonInput").click() },
-    { sep: true },
-    { label: ".md 저장", run: () => exportMarkdown() },
-    { label: "마크다운 복사", run: () => copyMarkdown() },
-    { sep: true },
-    { label: "메인으로", href: "./index.html" }
-  ],
-  edit: [
-    { label: "마크다운 복사", run: () => copyMarkdown() },
-    { label: "화자 이름…", editorOnly: true, run: () => openLabelsModal() },
-    { label: "방 이름 바꾸기", editorOnly: true, run: () => beginTitleEdit() }
-  ],
-  view: [
-    { label: "테마 전환", run: () => toggleTheme() },
-    { label: "방 목록 접기·열기", run: () => setSidebarCollapsed(!sidebarCollapsed) }
-  ],
-  insert: [
-    { label: "메모 입력창으로", editorOnly: true, run: () => focusInput() },
-    { label: "화자 전환", key: "Tab", editorOnly: true, run: () => toggleSpeaker() }
-  ],
-  shape: [
-    { label: "라이트 모드", run: () => setThemeMode("light") },
-    { label: "다크 모드", run: () => setThemeMode("dark") }
-  ],
-  tools: [
-    { label: "JSON 불러오기", editorOnly: true, run: () => $("importJsonInput").click() },
-    { label: "테마 전환", run: () => toggleTheme() }
-  ],
-  table: [
-    { label: "표 만들기", disabled: true },
-    { label: "표 속성…", disabled: true }
-  ],
-  window: [
-    { label: "방 목록 접기·열기", run: () => setSidebarCollapsed(!sidebarCollapsed) },
-    { label: "창 닫고 메인으로", href: "./index.html" }
-  ],
-  help: [
-    { label: "채팅 메모 정보", run: () => showToast("채팅 메모 · 한글 97 스타일 화면") }
-  ]
-};
-
-let openMenuKey = null;
-function closeHwpMenu() {
-  const pop = $("hwpMenuPop");
-  if (!pop || pop.hidden) return;
-  pop.hidden = true;
-  pop.textContent = "";
-  document.querySelectorAll(".menu-item.open").forEach((b) => {
-    b.classList.remove("open");
-    b.setAttribute("aria-expanded", "false");
-  });
-  openMenuKey = null;
-}
-function openHwpMenu(btn) {
-  const key = btn.dataset.menu;
-  const pop = $("hwpMenuPop");
-  const items = HWP_MENUS[key] || [];
-  pop.textContent = "";
-  for (const it of items) {
-    if (it.sep) {
-      const sep = document.createElement("div");
-      sep.className = "menu-sep";
-      sep.setAttribute("role", "separator");
-      pop.appendChild(sep);
-      continue;
-    }
-    const disabled = !!it.disabled || (it.editorOnly && !canEdit());
-    let row;
-    if (it.href) {
-      row = document.createElement("a");
-      row.href = it.href;
-    } else {
-      row = document.createElement("button");
-      row.type = "button";
-    }
-    row.className = "menu-row";
-    row.setAttribute("role", "menuitem");
-    const label = document.createElement("span");
-    label.textContent = it.label;
-    row.appendChild(label);
-    if (it.key) {
-      const k = document.createElement("span");
-      k.className = "menu-key";
-      k.textContent = it.key;
-      row.appendChild(k);
-    }
-    if (disabled) {
-      row.setAttribute("aria-disabled", "true");
-      if (row.tagName === "BUTTON") row.disabled = true;
-      row.addEventListener("click", (e) => e.preventDefault());
-    } else if (it.run) {
-      row.addEventListener("click", () => { closeHwpMenu(); it.run(); });
-    } else {
-      row.addEventListener("click", () => closeHwpMenu());
-    }
-    pop.appendChild(row);
-  }
-  pop.hidden = false;
-  // 메뉴 버튼 바로 아래에 열되, 창 밖으로 넘치지 않게 왼쪽 위치를 맞춘다.
-  const winRect = document.querySelector(".window").getBoundingClientRect();
-  const btnRect = btn.getBoundingClientRect();
-  const popW = pop.offsetWidth || 160;
-  const left = Math.max(2, Math.min(btnRect.left - winRect.left, winRect.width - popW - 2));
-  pop.style.left = left + "px";
-  pop.style.top = (btnRect.bottom - winRect.top) + "px";
-  document.querySelectorAll(".menu-item.open").forEach((b) => {
-    b.classList.remove("open");
-    b.setAttribute("aria-expanded", "false");
-  });
-  btn.classList.add("open");
-  btn.setAttribute("aria-expanded", "true");
-  openMenuKey = key;
-}
-function toggleHwpMenu(btn) {
-  if (openMenuKey === btn.dataset.menu) { closeHwpMenu(); return; }
-  openHwpMenu(btn);
-}
-function initHwpMenu() {
-  const bar = $("hwpMenubar");
-  if (!bar) return;
-  bar.querySelectorAll(".menu-item").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleHwpMenu(btn);
-    });
-    btn.addEventListener("mouseenter", () => {
-      if (openMenuKey && openMenuKey !== btn.dataset.menu) openHwpMenu(btn);
-    });
-    btn.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeHwpMenu();
-    });
-  });
-  document.addEventListener("click", (e) => {
-    const pop = $("hwpMenuPop");
-    if (pop && !pop.hidden && !pop.contains(e.target)) closeHwpMenu();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && openMenuKey) closeHwpMenu();
-  });
-}
-
 /* ---------- 이벤트 연결 ---------- */
 function bindEvents() {
   // 화면 요소 하나가 없거나 오래된 캐시와 섞여도 전체 초기화가 멈추지 않도록
@@ -1554,7 +1396,6 @@ function bindEvents() {
     if (input) input.click();
   };
   on("importDocBtn", "click", pickImportFile);
-  initHwpMenu();
   on("importJsonInput", "change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) importJsonFile(file);
