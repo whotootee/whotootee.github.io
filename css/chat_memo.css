@@ -132,6 +132,12 @@ body:not(.visitor) .visitor-only { display: none !important; }
 }
 .new-room-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .new-room-btn svg { width: 15px; height: 15px; display: block; }
+.new-room-btn.import-btn {
+  margin-top: -4px; background: transparent; border-color: transparent;
+  color: var(--muted); font-weight: 550;
+}
+.new-room-btn.import-btn:hover { background: var(--hover); border-color: transparent; color: var(--text); }
+.new-room-btn.import-btn:disabled { opacity: .5; cursor: default; }
 .room-list { flex: 1; overflow-y: auto; padding: 2px 8px 12px; }
 .room-item {
   display: flex; align-items: center; gap: 6px;

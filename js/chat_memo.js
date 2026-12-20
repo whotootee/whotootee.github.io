@@ -21,7 +21,8 @@ import {
   deleteDoc,
   writeBatch,
   serverTimestamp,
-  increment
+  increment,
+  Timestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
@@ -46,6 +47,7 @@ const ICONS = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>',
   users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>'
 };
@@ -71,6 +73,7 @@ let editingRoomId = null;
 let editingTitle = false;
 let editingTitleDraft = "";
 let sending = false;
+let importingJson = false;
 let toastTimer = null;
 let modalCancel = null;
 let unsubRooms = null;
@@ -1102,6 +1105,144 @@ async function exportMarkdown() {
   }
 }
 
+/* ---------- JSON 불러오기 (chat_memo_data.json) ---------- */
+function importDate(value) {
+  if (value == null || value === "") return null;
+  if (value instanceof Date) return isNaN(value.getTime()) ? null : value;
+  if (typeof value === "object") {
+    if (typeof value.toDate === "function") {
+      try {
+        const d = value.toDate();
+        return isNaN(d.getTime()) ? null : d;
+      } catch (e) { return null; }
+    }
+    if (typeof value.seconds === "number") {
+      const d = new Date(value.seconds * 1000);
+      return isNaN(d.getTime()) ? null : d;
+    }
+    return null;
+  }
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function importDocId(value) {
+  if (typeof value !== "string" && typeof value !== "number") return "";
+  const id = String(value).trim();
+  if (!id || id === "." || id === ".." || id.includes("/") || id.length > 1500) return "";
+  return id;
+}
+
+// 파일 내용을 Firestore에 쓸 문서 목록으로 바꾼다. 원본 id를 그대로 써서 다시 불러와도 같은 문서를 덮어쓴다.
+function buildImportPlan(payload) {
+  const roomsIn = payload && Array.isArray(payload.rooms) ? payload.rooms : null;
+  if (!roomsIn) return null;
+  const plans = [];
+  const seenRoomIds = new Set();
+  let skippedRooms = 0;
+  let skippedMessages = 0;
+  for (const rawRoom of roomsIn) {
+    if (!rawRoom || typeof rawRoom !== "object") { skippedRooms += 1; continue; }
+    const roomId = importDocId(rawRoom.id);
+    if (!roomId || seenRoomIds.has(roomId)) { skippedRooms += 1; continue; }
+    seenRoomIds.add(roomId);
+
+    const lbl = labelsOf({ labels: rawRoom.labels });
+    const labels = {
+      me: lbl.me.slice(0, MAX_LABEL_LEN) || DEFAULT_LABELS.me,
+      other: lbl.other.slice(0, MAX_LABEL_LEN) || DEFAULT_LABELS.other
+    };
+    const name = ((typeof rawRoom.name === "string" ? rawRoom.name.trim() : "") || "새 메모").slice(0, MAX_NAME_LEN);
+
+    const rawMessages = Array.isArray(rawRoom.messages) ? rawRoom.messages : [];
+    const seenMsgIds = new Set();
+    const messages = [];
+    let lastDate = importDate(rawRoom.created_at);
+    for (const rawMsg of rawMessages) {
+      if (!rawMsg || typeof rawMsg !== "object") { skippedMessages += 1; continue; }
+      const msgId = importDocId(rawMsg.id);
+      if (!msgId || seenMsgIds.has(msgId)) { skippedMessages += 1; continue; }
+      seenMsgIds.add(msgId);
+      const text = typeof rawMsg.text === "string" ? rawMsg.text : String(rawMsg.text == null ? "" : rawMsg.text);
+      const speaker = rawMsg.speaker === "me" ? "me" : "other";
+      const date = importDate(rawMsg.created_at) || lastDate || new Date();
+      lastDate = date;
+      messages.push({
+        id: msgId,
+        doc: {
+          speaker,
+          text: text.slice(0, MAX_MESSAGE_LEN),
+          createdAt: Timestamp.fromDate(date)
+        },
+        date
+      });
+    }
+
+    const firstDate = messages.length ? messages[0].date : null;
+    const lastMsgDate = messages.length ? messages[messages.length - 1].date : null;
+    const createdAt = importDate(rawRoom.created_at) || firstDate || lastDate || new Date();
+    const updatedAt = importDate(rawRoom.updated_at) || lastMsgDate || createdAt;
+
+    plans.push({
+      id: roomId,
+      doc: {
+        name,
+        labels,
+        messageCount: messages.length,
+        createdAt: Timestamp.fromDate(createdAt),
+        updatedAt: Timestamp.fromDate(updatedAt)
+      },
+      messages
+    });
+  }
+  return { plans, skippedRooms, skippedMessages };
+}
+
+async function importJsonFile(file) {
+  if (!canEdit() || importingJson || !file) return;
+  importingJson = true;
+  const btn = $("importJsonBtn");
+  btn.disabled = true;
+  try {
+    let payload;
+    try {
+      payload = JSON.parse(await file.text());
+    } catch (e) {
+      showToast("JSON 파일을 읽지 못했어요");
+      return;
+    }
+    const built = buildImportPlan(payload);
+    if (!built) { showToast("chat_memo JSON 형식이 아니에요"); return; }
+    const plans = built.plans;
+    if (!plans.length) { showToast("불러올 방이 없어요"); return; }
+    const totalMsgs = plans.reduce((n, p) => n + p.messages.length, 0);
+    let doneMsgs = 0;
+    if (totalMsgs > 20) showToast("JSON 불러오는 중… (0/" + totalMsgs + ")");
+    for (const plan of plans) {
+      await setDoc(doc(db, ROOMS_COLLECTION, plan.id), plan.doc);
+      for (const m of plan.messages) {
+        await setDoc(doc(db, ROOMS_COLLECTION, plan.id, "messages", m.id), m.doc);
+        doneMsgs += 1;
+        if (totalMsgs > 20 && doneMsgs % 5 === 0 && doneMsgs < totalMsgs) {
+          showToast("JSON 불러오는 중… (" + doneMsgs + "/" + totalMsgs + ")");
+        }
+      }
+    }
+    switchToRoom(plans[0].id, { closeDrawer: true });
+    let msg = "방 " + plans.length + "개, 메시지 " + doneMsgs + "개 불러왔어요";
+    if (built.skippedRooms || built.skippedMessages) msg += " (건너뜀 " + (built.skippedRooms + built.skippedMessages) + ")";
+    showToast(msg);
+  } catch (error) {
+    console.error("JSON 불러오기 실패:", error);
+    showToast(describeWriteError(error, "JSON을 불러오지 못했어요"));
+  } finally {
+    importingJson = false;
+    btn.disabled = false;
+    const input = $("importJsonInput");
+    if (input) input.value = "";
+  }
+}
+
 /* ---------- 모달 ---------- */
 function openModal(contentEl) {
   modalLayer.textContent = "";
@@ -1183,12 +1324,21 @@ function bindEvents() {
   $("sidebarToggle").innerHTML = ICONS.panel;
   $("collapseBtn").innerHTML = ICONS.chevronLeft;
   $("newRoomBtn").innerHTML = ICONS.plus + "<span>새 메모</span>";
+  $("importJsonBtn").innerHTML = ICONS.upload + "<span>JSON 불러오기</span>";
   $("labelsBtn").innerHTML = ICONS.users + '<span class="btn-label">화자 이름</span>';
   $("copyBtn").innerHTML = ICONS.copy + '<span class="btn-label">마크다운 복사</span>';
   $("exportBtn").innerHTML = ICONS.download + '<span class="btn-label">.md 저장</span>';
   updateThemeButton();
 
   $("newRoomBtn").addEventListener("click", createRoom);
+  $("importJsonBtn").addEventListener("click", () => {
+    if (!canEdit()) return;
+    $("importJsonInput").click();
+  });
+  $("importJsonInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importJsonFile(file);
+  });
   $("sidebarToggle").addEventListener("click", () => setSidebarCollapsed(!sidebarCollapsed));
   $("collapseBtn").addEventListener("click", () => setSidebarCollapsed(true));
   $("backdrop").addEventListener("click", () => setSidebarCollapsed(true));
