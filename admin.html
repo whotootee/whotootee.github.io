@@ -9,7 +9,7 @@
 
     <title>관리자 페이지</title>
 
-    <link rel="stylesheet" href="./css/admin.css?v=20261220b">
+    <link rel="stylesheet" href="./css/admin.css?v=20261220c">
 </head>
 
 <body data-view="pending">
@@ -90,281 +90,307 @@
 
     <div id="loginCollage" class="login-collage">
 
-        <!-- 1. Windows 98 -->
-        <form class="jcard card-win98" data-card="1" novalidate>
-            <div class="w98-bar">
-                <span class="w98-title">관리자 로그인</span>
-                <span class="w98-window-btns" aria-hidden="true"><i>─</i><i>□</i><i>✕</i></span>
+
+        <!-- 1. 2010년대 초록 포털 박스형 로그인 -->
+        <form class="jcard card-greenbox" data-card="1" novalidate>
+            <div class="gbox-head">
+                <h2 class="gbox-title"><span class="gbox-mark" aria-hidden="true"></span>포털 통합 로그인</h2>
             </div>
-            <div class="w98-menu" aria-hidden="true"><span>파일(F)</span><span>편집(E)</span><span>보기(V)</span><span>도움말(H)</span></div>
-            <div class="w98-body">
-                <p class="w98-prompt">관리자 권한이 필요한 작업입니다.<br>계속하려면 로그인하십시오.</p>
-                <label class="w98-field">
-                    <span>아이디</span>
-                    <input type="email" placeholder="이메일" aria-label="이메일">
-                </label>
-                <label class="w98-field">
-                    <span>비밀번호</span>
-                    <input type="password" placeholder="비밀번호" aria-label="비밀번호">
-                </label>
-                <div class="w98-actions">
-                    <button type="submit" class="w98-btn">확인</button>
-                    <button type="button" class="w98-btn" tabindex="-1">취소</button>
+            <div class="gbox-fields">
+                <input class="gbox-input" type="email" placeholder="아이디" aria-label="이메일">
+                <input class="gbox-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+            </div>
+            <div class="gbox-opts">
+                <label class="gbox-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
+                <span class="gbox-ip">IP보안 <b>ON</b></span>
+            </div>
+            <button class="gbox-btn" type="submit">로그인</button>
+            <p class="gbox-links"><span>아이디·비밀번호 찾기</span><i aria-hidden="true">|</i><span>회원가입</span></p>
+        </form>
+
+        <!-- 2. 2010년대 네이비 헤더 SNS 로그인 -->
+        <form class="jcard card-snsblue" data-card="2" novalidate>
+            <div class="sns-head">
+                <h2 class="sns-title">소셜 네트워크 로그인</h2>
+            </div>
+            <div class="sns-body">
+                <input class="sns-input" type="email" placeholder="이메일 또는 전화번호" aria-label="이메일">
+                <input class="sns-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+                <label class="sns-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
+                <button class="sns-btn" type="submit">로그인</button>
+                <p class="sns-links"><span>계정을 잊으셨나요?</span><i aria-hidden="true">·</i><span>새 계정 만들기</span></p>
+            </div>
+        </form>
+
+        <!-- 3. 2010년대 회색·주황 오픈마켓 탭 로그인 -->
+        <form class="jcard card-market" data-card="3" novalidate>
+            <div class="mkt-tabs" role="tablist">
+                <button type="button" class="mkt-tab active" tabindex="-1">일반회원</button>
+                <button type="button" class="mkt-tab" tabindex="-1">사업자회원</button>
+            </div>
+            <div class="mkt-body">
+                <h2 class="mkt-title">오픈마켓 로그인</h2>
+                <input class="mkt-input" type="email" placeholder="아이디" aria-label="이메일">
+                <input class="mkt-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+                <label class="mkt-check"><input type="checkbox" tabindex="-1"><span>아이디 저장</span></label>
+                <button class="mkt-btn" type="submit">로그인</button>
+                <p class="mkt-links"><span>회원가입</span><i aria-hidden="true">|</i><span>아이디 찾기</span><i aria-hidden="true">|</i><span>비밀번호 찾기</span></p>
+            </div>
+        </form>
+
+        <!-- 4. 구식 CMS 관리자 로그인 (회색 바탕 + 흰 카드 + 파란 둥근 버튼) -->
+        <form class="jcard card-cmspage" data-card="4" novalidate>
+            <div class="cms-box">
+                <h2 class="cms-title">사이트 로그인</h2>
+                <label class="cms-label"><span>아이디 또는 이메일</span><input class="cms-input" type="email" aria-label="이메일" placeholder="이메일"></label>
+                <label class="cms-label"><span>비밀번호</span><input class="cms-input" type="password" aria-label="비밀번호" placeholder="비밀번호"></label>
+                <label class="cms-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
+                <button class="cms-btn" type="submit">Log In</button>
+                <p class="cms-back">← 사이트로 돌아가기</p>
+            </div>
+        </form>
+
+        <!-- 5. 대학교 학사정보시스템 표 로그인 -->
+        <form class="jcard card-haksa" data-card="5" novalidate>
+            <div class="hks-head">
+                <span class="hks-emblem" aria-hidden="true">◆</span>
+                <h2 class="hks-title">학사정보시스템</h2>
+            </div>
+            <table class="hks-table">
+                <tbody>
+                    <tr>
+                        <th scope="row">학번(ID)</th>
+                        <td><input type="email" aria-label="이메일" placeholder="학번 입력"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">비밀번호</th>
+                        <td><input type="password" aria-label="비밀번호" placeholder="비밀번호 입력"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="hks-notice">※ 보안프로그램 설치 안내<br>로그인이 안 될 경우 보안프로그램을 설치하세요.</p>
+            <button class="hks-btn" type="submit">로그인</button>
+            <p class="hks-foot">학사지원팀 · 평일 09:00–18:00</p>
+        </form>
+
+        <!-- 6. 2010년대 클라우드 스토리지 로그인 -->
+        <form class="jcard card-cloud" data-card="6" novalidate>
+            <div class="cld-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 30" width="46" height="29">
+                    <path d="M12 28h26a6.5 6.5 0 0 0 .7-12.95A10 10 0 0 0 19 9.6 8.5 8.5 0 0 0 6.5 17.8 5.8 5.8 0 0 0 12 28Z" fill="#0082d1"></path>
+                </svg>
+            </div>
+            <h2 class="cld-title">클라우드 로그인</h2>
+            <p class="cld-sub">파일에 접근하려면 계정으로 로그인하세요.</p>
+            <input class="cld-input" type="email" placeholder="이메일" aria-label="이메일">
+            <input class="cld-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+            <label class="cld-check"><input type="checkbox" tabindex="-1"><span>Remember me</span></label>
+            <button class="cld-btn" type="submit">Sign in</button>
+            <p class="cld-link">비밀번호를 잊으셨나요?</p>
+        </form>
+
+        <!-- 7. 2010년대 노트·문서 앱 로그인 -->
+        <form class="jcard card-noteapp" data-card="7" novalidate>
+            <h2 class="note-title">문서 노트 로그인</h2>
+            <p class="note-sub">노트를 동기화하려면 로그인하세요.</p>
+            <hr class="note-rule">
+            <input class="note-input" type="email" placeholder="이메일 주소" aria-label="이메일">
+            <input class="note-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+            <button class="note-btn" type="submit">Sign in</button>
+            <hr class="note-rule">
+            <p class="note-foot">계정이 없으신가요? <b>가입하기</b></p>
+        </form>
+
+        <!-- 8. 2010년대 다크 스트리밍 서비스 로그인 -->
+        <form class="jcard card-stream" data-card="8" novalidate>
+            <h2 class="str-title">스트리밍 로그인</h2>
+            <p class="str-sub">지금 바로 감상하세요.</p>
+            <input class="str-input" type="email" placeholder="이메일" aria-label="이메일">
+            <input class="str-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+            <button class="str-btn" type="submit">로그인</button>
+            <label class="str-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
+            <p class="str-help">도움이 필요하신가요?</p>
+        </form>
+
+        <!-- 9. 구식 국내 커뮤니티·카페 로그인 -->
+        <form class="jcard card-oldcafe" data-card="9" novalidate>
+            <div class="oc-head">
+                <h2 class="oc-title">커뮤니티 로그인</h2>
+                <span class="oc-tag" aria-hidden="true">카페</span>
+            </div>
+            <div class="oc-body">
+                <label class="oc-row"><span class="oc-label">아이디</span><input class="oc-input" type="email" aria-label="이메일" placeholder="아이디"></label>
+                <label class="oc-row"><span class="oc-label">비밀번호</span><input class="oc-input" type="password" aria-label="비밀번호" placeholder="비밀번호"></label>
+                <div class="oc-opts">
+                    <label class="oc-check"><input type="checkbox" tabindex="-1"><span>자동로그인</span></label>
+                    <button class="oc-btn" type="submit">로그인</button>
                 </div>
+                <p class="oc-links"><span>회원가입</span><i aria-hidden="true">|</i><span>아이디 찾기</span><i aria-hidden="true">|</i><span>비밀번호 찾기</span></p>
             </div>
         </form>
 
-        <!-- 2. Classic Mac OS -->
-        <form class="jcard card-mac" data-card="2" novalidate>
-            <div class="mac-bar">
-                <span class="mac-close" aria-hidden="true">□</span>
-                <span class="mac-title">관리자 로그인</span>
-                <span class="mac-zoom" aria-hidden="true">□</span>
+        <!-- 10. 2010년대 기본 패널형 로그인 -->
+        <form class="jcard card-panel" data-card="10" novalidate>
+            <div class="pn-head">
+                <h2 class="pn-title">Please Sign In</h2>
             </div>
-            <div class="mac-body">
-                <p class="mac-greeting">관리자만 사용할 수 있습니다.</p>
-                <div class="mac-field"><label>이름</label><input type="email" placeholder="이메일" aria-label="이메일"></div>
-                <div class="mac-field"><label>암호</label><input type="password" placeholder="비밀번호" aria-label="비밀번호"></div>
-                <div class="mac-actions">
-                    <button type="submit" class="mac-btn">승인</button>
+            <div class="pn-body">
+                <input class="pn-input" type="email" placeholder="아이디" aria-label="이메일">
+                <input class="pn-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+                <label class="pn-check"><input type="checkbox" tabindex="-1"><span>Remember Me</span></label>
+                <button class="pn-btn" type="submit">Sign in</button>
+            </div>
+        </form>
+
+        <!-- 11. 구식 인터넷뱅킹·공공기관 보안 로그인 -->
+        <form class="jcard card-bank" data-card="11" novalidate>
+            <div class="bk-head">
+                <svg class="bk-lock" viewBox="0 0 16 18" width="14" height="16" aria-hidden="true">
+                    <rect x="1" y="7" width="14" height="10" rx="1" fill="#0b2e66"></rect>
+                    <path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="#0b2e66" stroke-width="2"></path>
+                </svg>
+                <h2 class="bk-title">인터넷뱅킹 로그인</h2>
+            </div>
+            <div class="bk-body">
+                <label class="bk-check"><input type="checkbox" tabindex="-1" checked><span>키보드 보안 적용</span></label>
+                <input class="bk-input" type="email" placeholder="아이디" aria-label="이메일">
+                <input class="bk-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+                <button class="bk-btn" type="submit">확인</button>
+                <p class="bk-notice">이용 중인 PC에 보안 프로그램이 설치되어 있어야 안전하게 이용할 수 있습니다.</p>
+            </div>
+        </form>
+
+        <!-- 12. 2010년대 해외 포럼 로그인 -->
+        <form class="jcard card-forum" data-card="12" novalidate>
+            <div class="fr-head">
+                <h2 class="fr-title">포럼 로그인</h2>
+            </div>
+            <div class="fr-body">
+                <label class="fr-field"><span>Username</span><input class="fr-input" type="email" aria-label="이메일" placeholder="username"></label>
+                <label class="fr-field"><span>Password</span><input class="fr-input" type="password" aria-label="비밀번호" placeholder="password"></label>
+                <label class="fr-check"><input type="checkbox" tabindex="-1"><span>Log me on automatically each visit</span></label>
+                <button class="fr-btn" type="submit">Log in</button>
+            </div>
+        </form>
+
+        <!-- 13. 구식 국내 블로그 관리자 로그인 — REAL LOGIN -->
+        <form id="realLoginForm" class="jcard card-blog" data-card="13" data-real="true" novalidate>
+            <div class="blog-head">
+                <h2 class="blog-title">블로그 관리자<span class="blog-dot" aria-hidden="true">·</span></h2>
+                <span class="blog-sub">LOGIN</span>
+            </div>
+            <div class="blog-body">
+                <div class="blog-field">
+                    <label for="loginEmail">이메일</label>
+                    <input id="loginEmail" type="email" autocomplete="username" placeholder="이메일을 입력하세요" aria-label="이메일" required>
                 </div>
+                <div class="blog-field">
+                    <label for="loginPassword">비밀번호</label>
+                    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" aria-label="비밀번호" required>
+                </div>
+                <label class="blog-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
+                <button id="loginBtn" class="blog-btn" type="submit">로그인</button>
+                <p id="loginMessage" class="blog-message" role="alert"></p>
             </div>
         </form>
 
-        <!-- 3. Cyber Neon -->
-        <form class="jcard card-neon" data-card="3" novalidate>
-            <div class="neon-tag">SYS.AUTH // 2077</div>
-            <h2 class="neon-title">ACCESS</h2>
-            <p class="neon-sub">:: 관리자 신원 확인 ::</p>
-            <div class="neon-field">
-                <span class="neon-label">이메일</span>
-                <input type="email" placeholder="user@whotootee.xyz" aria-label="이메일">
+        <!-- 14. 2010년대 마이크로블로그·SNS 로그인 -->
+        <form class="jcard card-micro" data-card="14" novalidate>
+            <h2 class="mi-title">마이크로블로그</h2>
+            <p class="mi-sub">지금 세상에서 일어나는 일</p>
+            <input class="mi-input" type="email" placeholder="이메일" aria-label="이메일">
+            <input class="mi-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+            <label class="mi-check"><input type="checkbox" tabindex="-1"><span>로그인 상태 유지</span></label>
+            <button class="mi-btn" type="submit">Log in</button>
+            <p class="mi-foot">계정이 없으신가요? <b>가입하기</b></p>
+        </form>
+
+        <!-- 15. 구식 웹메일 로그인 -->
+        <form class="jcard card-webmail" data-card="15" novalidate>
+            <div class="wm-head">
+                <span class="wm-mark" aria-hidden="true">✉</span>
+                <h2 class="wm-title">웹메일 로그인</h2>
             </div>
-            <div class="neon-field">
-                <span class="neon-label">비밀번호</span>
-                <input type="password" placeholder="••••••••" aria-label="비밀번호">
-            </div>
-            <button type="submit" class="neon-btn">INITIATE ▶</button>
-        </form>
-
-        <!-- 4. DOS Terminal -->
-        <form class="jcard card-dos" data-card="4" novalidate>
-            <div class="dos-head">C:\WHOTOOTEE\ADMIN&gt; LOGIN</div>
-            <p class="dos-line">WHOTOOTEE ADMIN TERMINAL v0.97<br>────────────────────────────</p>
-            <label class="dos-field"><span class="dos-prompt">EMAIL&gt;</span><input type="email" placeholder="id@domain" aria-label="이메일"></label>
-            <label class="dos-field"><span class="dos-prompt">PASS&gt;</span><input type="password" placeholder="********" aria-label="비밀번호"></label>
-            <button type="submit" class="dos-btn">[ ENTER ]</button>
-            <p class="dos-blink" aria-hidden="true">█</p>
-        </form>
-
-        <!-- 5. Pink Princess Diary -->
-        <form class="jcard card-princess" data-card="5" novalidate>
-            <div class="princess-crown" aria-hidden="true">♛</div>
-            <h2 class="princess-title">공주님의 비밀 일기장</h2>
-            <p class="princess-sub">♥ 오늘도 반짝반짝 ♥</p>
-            <label class="princess-field"><span>이메일</span><input type="email" placeholder="공주님의 이메일 ♡" aria-label="이메일"></label>
-            <label class="princess-field"><span>비밀번호</span><input type="password" placeholder="비밀의 열쇠 ♡" aria-label="비밀번호"></label>
-            <button type="submit" class="princess-btn">열어보기 ♥</button>
-            <div class="princess-sparkles" aria-hidden="true">✧ ♡ ✧</div>
-        </form>
-
-        <!-- 6. Receipt / Thermal Paper -->
-        <form class="jcard card-receipt" data-card="6" novalidate>
-            <div class="receipt-head">
-                <div class="receipt-store">WHOTOOTEE MART</div>
-                <div class="receipt-sub">*** 관리자 인증 영수증 ***</div>
-            </div>
-            <div class="receipt-rule" aria-hidden="true"></div>
-            <label class="receipt-row"><span>이메일</span><input type="email" placeholder="EMAIL...." aria-label="이메일"></label>
-            <label class="receipt-row"><span>비밀번호</span><input type="password" placeholder="PASS...." aria-label="비밀번호"></label>
-            <div class="receipt-rule" aria-hidden="true"></div>
-            <button type="submit" class="receipt-btn">[ 로그인 ]</button>
-            <div class="receipt-rule" aria-hidden="true"></div>
-            <p class="receipt-thanks">교환·환불 불가<br>감사합니다 ♥</p>
-            <div class="receipt-barcode" aria-hidden="true"></div>
-            <div class="receipt-no" aria-hidden="true">NO. 2026-1220-20</div>
-        </form>
-
-        <!-- 7. Government Form -->
-        <form class="jcard card-gov" data-card="7" novalidate>
-            <div class="gov-bar">관계자 외 출입금지</div>
-            <div class="gov-body">
-                <h2 class="gov-title">출 입 신 청 서</h2>
-                <p class="gov-code">문서번호 : 제 2026-1220 호</p>
-                <table class="gov-table">
-                    <tbody>
-                        <tr>
-                            <th>신청인<br>(이메일)</th>
-                            <td><input type="email" placeholder="이메일 기재" aria-label="이메일"></td>
-                        </tr>
-                        <tr>
-                            <th>승인<br>비밀번호</th>
-                            <td><input type="password" placeholder="비밀번호 기재" aria-label="비밀번호"></td>
-                        </tr>
-                    </tbody>
-                </table>
-                <label class="gov-agree"><input type="checkbox" tabindex="-1" aria-hidden="true"> 위 내용이 사실임을 확인합니다.</label>
-                <div class="gov-stamp" aria-hidden="true">승인<br>대기</div>
-                <button type="submit" class="gov-btn">제 출</button>
+            <div class="wm-body">
+                <label class="wm-row"><span>계정</span><input class="wm-input" type="email" aria-label="이메일" placeholder="name@mail.kr"></label>
+                <label class="wm-row"><span>암호</span><input class="wm-input" type="password" aria-label="비밀번호" placeholder="암호"></label>
+                <label class="wm-check"><input type="checkbox" tabindex="-1"><span>계정 저장</span></label>
+                <button class="wm-btn" type="submit">메일함 열기</button>
+                <p class="wm-foot">아이디·비밀번호 찾기 | 회원가입</p>
             </div>
         </form>
 
-        <!-- 8. Pixel RPG -->
-        <form class="jcard card-rpg" data-card="8" novalidate>
-            <div class="rpg-hud"><span>HP 100/100</span><span>LV.99</span></div>
-            <h2 class="rpg-title">◆ 출입의 탑 ◆</h2>
-            <p class="rpg-sub">▶ 관리자와 대결하여라!</p>
-            <label class="rpg-field"><span class="rpg-tag">▶ ID</span><input type="email" placeholder="이메일" aria-label="이메일"></label>
-            <label class="rpg-field"><span class="rpg-tag">▶ PW</span><input type="password" placeholder="비밀번호" aria-label="비밀번호"></label>
-            <button type="submit" class="rpg-btn">▶ START</button>
-            <div class="rpg-floor" aria-hidden="true">감옥 · 동굴 · 탑 · 관문</div>
-        </form>
-
-        <!-- 9. Minimalist Beige -->
-        <form class="jcard card-minimal" data-card="9" novalidate>
-            <span class="minimal-eyebrow">ADMINISTRATION</span>
-            <h2 class="minimal-title">Sign in.</h2>
-            <label class="minimal-field"><span>E-mail</span><input type="email" placeholder="name@whotootee.xyz" aria-label="이메일"></label>
-            <label class="minimal-field"><span>Password</span><input type="password" placeholder="••••••••••" aria-label="비밀번호"></label>
-            <button type="submit" class="minimal-btn">Continue →</button>
-            <p class="minimal-note">Authorized personnel only.</p>
-        </form>
-
-        <!-- 10. Red Warning Stamp -->
-        <form class="jcard card-warning" data-card="10" novalidate>
-            <div class="warn-stripes" aria-hidden="true"></div>
-            <div class="warn-body">
-                <div class="warn-mark" aria-hidden="true">!</div>
-                <h2 class="warn-title">경 고</h2>
-                <p class="warn-sub">허가받지 않은 자의 접근은<br>즉시 차단됩니다.</p>
-                <label class="warn-field"><span>이메일</span><input type="email" placeholder="이메일" aria-label="이메일"></label>
-                <label class="warn-field"><span>비밀번호</span><input type="password" placeholder="비밀번호" aria-label="비밀번호"></label>
-                <button type="submit" class="warn-btn">접속 시도</button>
-                <div class="warn-stamp" aria-hidden="true">WARNING</div>
-            </div>
-            <div class="warn-stripes" aria-hidden="true"></div>
-        </form>
-
-        <!-- 11. Retro Portal -->
-        <form class="jcard card-portal" data-card="11" novalidate>
-            <div class="portal-head">
-                <span class="portal-logo">★ WHO~TOOTEE 홈페이지 ★</span>
-                <span class="portal-new" aria-hidden="true">NEW!</span>
-            </div>
-            <p class="portal-welcome">어서오세요!! 관리자님 로그인 페이지입니당 ^o^</p>
-            <div class="portal-box">
-                <label class="portal-field"><span>아이디✦</span><input type="email" placeholder="이메일 입력" aria-label="이메일"></label>
-                <label class="portal-field"><span>비밀번호✦</span><input type="password" placeholder="비밀번호 입력" aria-label="비밀번호"></label>
-                <button type="submit" class="portal-btn">GO! GO! 로그인</button>
-            </div>
-            <p class="portal-foot" aria-hidden="true">[추천사이트] [자료실] [방명록] · 접속자 000147명</p>
-        </form>
-
-        <!-- 12. Newspaper Classifieds -->
-        <form class="jcard card-news" data-card="12" novalidate>
-            <div class="news-masthead">더 관리자 일보</div>
-            <div class="news-date">제20호 · 2026년 12월 20일 · 서울</div>
-            <h2 class="news-headline">관리자 로그인<br>구인 광고</h2>
-            <p class="news-lead">본사에서는 유능한 관리자 1명을 긴급 모집합니다.</p>
-            <div class="news-field"><label>지원 이메일</label><input type="email" placeholder="이메일을 기재하시오" aria-label="이메일"></div>
-            <div class="news-field"><label>비밀번호</label><input type="password" placeholder="비밀번호를 기재하시오" aria-label="비밀번호"></div>
-            <button type="submit" class="news-btn">지원하기</button>
-        </form>
-
-        <!-- 13. Sticky Note — REAL LOGIN -->
-        <form id="realLoginForm" class="jcard card-sticky" data-card="13" data-real="true" novalidate>
-            <span class="sticky-tape" aria-hidden="true"></span>
-            <h2 class="sticky-title">노란 쪽지<span class="sticky-dot" aria-hidden="true">·</span></h2>
-            <div class="sticky-field">
-                <label for="loginEmail">이메일</label>
-                <input id="loginEmail" type="email" autocomplete="username" placeholder="이메일" aria-label="이메일" required>
-            </div>
-            <div class="sticky-field">
-                <label for="loginPassword">비밀번호</label>
-                <input id="loginPassword" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" required>
-            </div>
-            <button id="loginBtn" class="sticky-btn" type="submit">로그인</button>
-            <p id="loginMessage" class="sticky-message" role="alert"></p>
-        </form>
-
-        <!-- 14. Brutalist Black / White -->
-        <form class="jcard card-brutal" data-card="14" novalidate>
-            <h2 class="brutal-title">LOGIN</h2>
-            <p class="brutal-sub">관리자 / ADMIN ONLY</p>
-            <input class="brutal-input" type="email" placeholder="EMAIL" aria-label="이메일">
-            <input class="brutal-input" type="password" placeholder="PASSWORD" aria-label="비밀번호">
-            <button type="submit" class="brutal-btn">ENTER →</button>
-            <p class="brutal-foot">관리자 전용</p>
-        </form>
-
-        <!-- 15. Blueprint -->
-        <form class="jcard card-blueprint" data-card="15" novalidate>
-            <div class="bp-meta"><span>DWG NO. A-15</span><span>SCALE 1:1</span></div>
-            <h2 class="bp-title">출입구 상세도 <small>ADMIN GATE</small></h2>
-            <label class="bp-field"><span>이메일</span><input type="email" placeholder="EMAIL" aria-label="이메일"></label>
-            <label class="bp-field"><span>비밀번호</span><input type="password" placeholder="PASSWORD" aria-label="비밀번호"></label>
-            <button type="submit" class="bp-btn">승인 요청</button>
-            <div class="bp-stamp" aria-hidden="true">검도필</div>
-        </form>
-
-        <!-- 16. Chalkboard -->
-        <form class="jcard card-chalk" data-card="16" novalidate>
-            <h2 class="chalk-title">관리자 출입</h2>
-            <p class="chalk-sub">오늘의 숙제: 로그인하기</p>
-            <label class="chalk-field"><span>이메일</span><input type="email" placeholder="여기에 써 주세요" aria-label="이메일"></label>
-            <label class="chalk-field"><span>비밀번호</span><input type="password" placeholder="비밀번호" aria-label="비밀번호"></label>
-            <button type="submit" class="chalk-btn">칠판 두드리기</button>
-            <div class="chalk-doodle" aria-hidden="true">~~ ✎</div>
-        </form>
-
-        <!-- 17. Cassette Tape -->
-        <form class="jcard card-cassette" data-card="17" novalidate>
-            <div class="cass-window" aria-hidden="true"><i class="cass-reel"></i><i class="cass-tape"></i><i class="cass-reel"></i></div>
-            <div class="cass-label">
-                <div class="cass-side">SIDE A · ADMIN MIXTAPE</div>
-                <label class="cass-field"><span>이메일</span><input type="email" placeholder="EMAIL" aria-label="이메일"></label>
-                <label class="cass-field"><span>비밀번호</span><input type="password" placeholder="PASSWORD" aria-label="비밀번호"></label>
-                <button type="submit" class="cass-btn">▶ PLAY</button>
-            </div>
-            <div class="cass-screws" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        </form>
-
-        <!-- 18. Spreadsheet -->
-        <form class="jcard card-sheet" data-card="18" novalidate>
-            <div class="sheet-chrome">
-                <span class="sheet-dots" aria-hidden="true">● ● ●</span>
-                <span class="sheet-name">관리자 로그인.xlsx</span>
-            </div>
-            <div class="sheet-bar"><span class="sheet-fx">fx</span><span class="sheet-formula">=LOGIN(A2, B2)</span></div>
-            <div class="sheet-grid">
-                <div class="sheet-row sheet-row-head" aria-hidden="true"><span class="sheet-rn"></span><span class="sheet-cell">A</span><span class="sheet-cell">B</span></div>
-                <label class="sheet-row"><span class="sheet-rn" aria-hidden="true">1</span><span class="sheet-cell sheet-h">이메일</span><input class="sheet-input" type="email" placeholder="A2" aria-label="이메일"></label>
-                <label class="sheet-row"><span class="sheet-rn" aria-hidden="true">2</span><span class="sheet-cell sheet-h">비밀번호</span><input class="sheet-input" type="password" placeholder="B2" aria-label="비밀번호"></label>
-            </div>
-            <button type="submit" class="sheet-btn">▶ 실행</button>
-        </form>
-
-        <!-- 19. Pop-up Ad -->
-        <form class="jcard card-popup" data-card="19" novalidate>
-            <div class="popup-bar"><span>★ 축! 당첨 ★</span><span class="popup-x" aria-hidden="true">×</span></div>
-            <div class="popup-body">
-                <p class="popup-flash">100만 번째 방문자!!</p>
-                <h2 class="popup-title">관리자 로그인 하고<br>상품 받아가세요!</h2>
-                <input class="popup-input" type="email" placeholder="이메일" aria-label="이메일">
-                <input class="popup-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
-                <button type="submit" class="popup-btn">CLICK HERE!!</button>
-                <p class="popup-fine" aria-hidden="true">* 본 이벤트는 실제로는 아무것도 아닙니다.</p>
+        <!-- 16. 2010년대 모바일 웹(m.) 로그인 -->
+        <form class="jcard card-mobileweb" data-card="16" novalidate>
+            <h2 class="mw-title">모바일 웹 로그인</h2>
+            <p class="mw-sub">m.whotootee.xyz</p>
+            <input class="mw-input" type="email" placeholder="아이디 또는 이메일" aria-label="이메일">
+            <input class="mw-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+            <label class="mw-check"><input type="checkbox" tabindex="-1"><span>자동 로그인</span></label>
+            <button class="mw-btn" type="submit">로그인</button>
+            <p class="mw-easy"><span>간편 로그인</span></p>
+            <div class="mw-easy-row">
+                <button type="button" class="mw-easy-btn" tabindex="-1">메일</button>
+                <button type="button" class="mw-easy-btn" tabindex="-1">문자</button>
+                <button type="button" class="mw-easy-btn" tabindex="-1">인증서</button>
             </div>
         </form>
 
-        <!-- 20. Pastel Café -->
-        <form class="jcard card-cafe" data-card="20" novalidate>
-            <div class="cafe-cup" aria-hidden="true">☕</div>
-            <h2 class="cafe-title">Café Admin</h2>
-            <p class="cafe-sub">오늘의 추천 메뉴: 관리자 라떼</p>
-            <label class="cafe-field"><span>이메일</span><input type="email" placeholder="name@cafe.kr" aria-label="이메일"></label>
-            <label class="cafe-field"><span>비밀번호</span><input type="password" placeholder="••••••••" aria-label="비밀번호"></label>
-            <button type="submit" class="cafe-btn">주문하기</button>
+        <!-- 17. 구식 쇼핑몰 장바구니 직전 로그인 -->
+        <form class="jcard card-shop" data-card="17" novalidate>
+            <div class="sh-tabs" role="tablist">
+                <button type="button" class="sh-tab active" tabindex="-1">회원 로그인</button>
+                <button type="button" class="sh-tab" tabindex="-1">비회원 주문조회</button>
+            </div>
+            <div class="sh-body">
+                <input class="sh-input" type="email" placeholder="아이디" aria-label="이메일">
+                <input class="sh-input" type="password" placeholder="비밀번호" aria-label="비밀번호">
+                <label class="sh-check"><input type="checkbox" tabindex="-1"><span>아이디 저장</span></label>
+                <button class="sh-btn" type="submit">로그인</button>
+                <p class="sh-note">※ 비회원 주문조회는 주문번호와 비밀번호가 필요합니다.</p>
+                <p class="sh-links">회원가입 | 아이디·비밀번호 찾기</p>
+            </div>
+        </form>
+
+        <!-- 18. 개발자·호스팅 콘솔 로그인 -->
+        <form class="jcard card-console" data-card="18" novalidate>
+            <div class="cs-head">
+                <span class="cs-led" aria-hidden="true"></span>
+                <h2 class="cs-title">SSH/Console Login</h2>
+            </div>
+            <div class="cs-body">
+                <label class="cs-row"><span class="cs-prompt">user@host:~$</span><input class="cs-input" type="email" aria-label="이메일" placeholder="user"></label>
+                <label class="cs-row"><span class="cs-prompt">password &gt;</span><input class="cs-input" type="password" aria-label="비밀번호" placeholder="••••••"></label>
+                <div class="cs-actions">
+                    <button class="cs-btn" type="submit">Login</button>
+                    <button class="cs-btn cs-btn-gray" type="button" tabindex="-1">Clear</button>
+                </div>
+                <p class="cs-foot">개발자 콘솔 · unauthorized access prohibited</p>
+            </div>
+        </form>
+
+        <!-- 19. 구식 사내 그룹웨어·인사포털 로그인 -->
+        <form class="jcard card-groupware" data-card="19" novalidate>
+            <div class="gw-head">
+                <h2 class="gw-title">사내 그룹웨어</h2>
+                <span class="gw-sub">인사포털</span>
+            </div>
+            <div class="gw-body">
+                <label class="gw-field"><span>사번/이메일</span><input class="gw-input" type="email" aria-label="이메일" placeholder="사번 또는 이메일"></label>
+                <label class="gw-field"><span>비밀번호</span><input class="gw-input" type="password" aria-label="비밀번호" placeholder="비밀번호"></label>
+                <button class="gw-btn" type="submit">출근 인증</button>
+                <p class="gw-note">※ 초기 비밀번호는 사번 뒷자리입니다.</p>
+            </div>
+        </form>
+
+        <!-- 20. 2010년대 미니멀 디자인 에이전시·포트폴리오 로그인 -->
+        <form class="jcard card-minimalist" data-card="20" novalidate>
+            <span class="mn-eyebrow">ADMINISTRATION</span>
+            <h2 class="mn-title">관리자 인증</h2>
+            <label class="mn-field"><span>E-mail</span><input class="mn-input" type="email" aria-label="이메일" placeholder="name@studio.kr"></label>
+            <label class="mn-field"><span>Password</span><input class="mn-input" type="password" aria-label="비밀번호" placeholder="••••••••"></label>
+            <button class="mn-btn" type="submit">SIGN IN</button>
+            <p class="mn-note">Authorized personnel only.</p>
         </form>
 
     </div>
@@ -525,7 +551,7 @@
 
 </div>
 
-<script type="module" src="./js/admin.js?v=20261220b"></script>
+<script type="module" src="./js/admin.js?v=20261220c"></script>
 
 </body>
 

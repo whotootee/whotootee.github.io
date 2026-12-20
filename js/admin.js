@@ -281,7 +281,7 @@ loginCollage.addEventListener("submit", (event) => {
     window.location.href = "./index.html";
 });
 
-// 진짜 로그인 (#13 스티키 노트)
+// 진짜 로그인 (#13 구식 국내 블로그 관리자 로그인)
 realLoginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 

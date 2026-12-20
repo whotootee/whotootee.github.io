@@ -412,2162 +412,1783 @@ body[data-view="pending"] .boot {
     cursor: pointer;
 }
 
-
-/* ---------- 1. Windows 98 ---------- */
-
-.card-win98 {
-    --focus: #000080;
-    background: #c0c0c0;
-    border: 2px solid;
-    border-color: #dfdfdf #808080 #808080 #dfdfdf;
-    box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #404040;
-    border-radius: 0;
-    padding: 3px;
-    font-family: "MS Sans Serif", Tahoma, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    font-size: 12px;
-    color: #000000;
+.jcard input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    margin: 0;
+    flex: none;
+    accent-color: var(--focus, #1b1b1b);
 }
 
-.w98-bar {
+
+/* ---------- 1. 2010년대 초록 포털 박스형 로그인 ---------- */
+
+.card-greenbox {
+    --focus: #03c75a;
+    background: #ffffff;
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    padding: 18px 18px 16px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    color: #1e1e1e;
+}
+
+.gbox-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eeeeee;
+    text-align: center;
+}
+
+.gbox-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1e1e1e;
+}
+
+.gbox-mark {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    background: #03c75a;
+}
+
+.gbox-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.gbox-input {
+    height: 40px;
+    padding: 0 11px;
+    background: #ffffff;
+    border: 1px solid #b8bdc4;
+    border-radius: 0;
+    font-size: 14px;
+    color: #222222;
+}
+
+.gbox-opts {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 4px 4px 4px 6px;
-    background: linear-gradient(90deg, #000080, #1084d0);
+    font-size: 12px;
+    color: #555555;
+}
+
+.gbox-check,
+.str-check,
+.pn-check,
+.mi-check,
+.mw-check,
+.cms-check,
+.mkt-check,
+.cld-check,
+.sh-check,
+.bk-check,
+.fr-check,
+.blog-check,
+.sns-check,
+.oc-check,
+.wm-check {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.gbox-ip b {
+    color: #03c75a;
+    font-weight: 800;
+}
+
+.gbox-btn {
+    height: 44px;
+    background: #03c75a;
     color: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-size: 16px;
     font-weight: 700;
 }
 
-.w98-title {
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.gbox-btn:hover {
+    background: #02b350;
 }
 
-.w98-window-btns {
-    display: flex;
-    gap: 2px;
-}
-
-.w98-window-btns i {
-    width: 16px;
-    height: 15px;
-    display: grid;
-    place-items: center;
-    background: #c0c0c0;
-    color: #000000;
-    font-size: 9px;
-    font-style: normal;
-    box-shadow: inset -1px -1px 0 #404040, inset 1px 1px 0 #ffffff;
-}
-
-.w98-menu {
-    display: flex;
-    gap: 10px;
-    padding: 3px 8px;
-    font-size: 11px;
-}
-
-.w98-body {
-    padding: 8px 10px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.w98-prompt {
-    margin: 4px 0 6px;
-    line-height: 1.5;
-    font-size: 12px;
-}
-
-.w98-field {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 12px;
-}
-
-.w98-field input {
-    padding: 4px 6px;
-    border: 2px solid;
-    border-color: #808080 #ffffff #ffffff #808080;
-    border-radius: 0;
-    background: #ffffff;
-    font-size: 13px;
-    font-family: inherit;
-    color: #000000;
-}
-
-.w98-field input:focus {
-    box-shadow: none;
-    border-color: #000080 #808080 #808080 #000080;
-}
-
-.w98-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    margin-top: 4px;
-}
-
-.w98-btn {
-    min-width: 68px;
-    padding: 4px 10px;
-    background: #c0c0c0;
-    border: 2px solid;
-    border-color: #ffffff #404040 #404040 #ffffff;
-    border-radius: 0;
-    box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080;
-    font-family: inherit;
-    font-size: 12px;
-    color: #000000;
-}
-
-.w98-btn:active {
-    border-color: #404040 #ffffff #ffffff #404040;
-}
-
-
-/* ---------- 2. Classic Mac OS ---------- */
-
-.card-mac {
-    --focus: #000000;
-    background: #f4f4f4;
-    border: 1px solid #000000;
-    border-radius: 0;
-    padding: 0;
-    font-family: "Chicago", Geneva, "Apple SD Gothic Neo", sans-serif;
-    color: #000000;
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.22);
-    overflow: hidden;
-}
-
-.mac-bar {
-    display: flex;
-    align-items: center;
-    height: 22px;
-    border-bottom: 1px solid #000000;
-    background: repeating-linear-gradient(#000000 0 1px, #ffffff 1px 3px);
-}
-
-.mac-title {
-    margin: 0 auto;
-    background: #ffffff;
-    padding: 0 8px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.mac-close,
-.mac-zoom {
-    width: 16px;
-    height: 16px;
-    margin: 0 4px;
-    background: #ffffff;
-    border: 1px solid #000000;
-    display: grid;
-    place-items: center;
-    font-size: 8px;
-}
-
-.mac-body {
-    padding: 14px 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.mac-greeting {
-    margin: 0;
-    font-size: 12.5px;
-    text-align: center;
-}
-
-.mac-field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.mac-field label {
-    width: 34px;
-    flex-shrink: 0;
-    font-size: 12px;
-    text-align: right;
-}
-
-.mac-field input {
-    padding: 3px 6px;
-    border: 1px solid #000000;
-    border-radius: 0;
-    background: #ffffff;
-    font-size: 13px;
-    font-family: inherit;
-    box-shadow: 1px 1px 0 #999999;
-}
-
-.mac-actions {
+.gbox-links {
     display: flex;
     justify-content: center;
-    margin-top: 6px;
-}
-
-.mac-btn {
-    padding: 4px 18px;
-    background: #ffffff;
-    border: 1px solid #000000;
-    border-radius: 5px;
-    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #000000;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.mac-btn:active {
-    background: #000000;
-    color: #ffffff;
-}
-
-
-/* ---------- 3. Cyber Neon ---------- */
-
-.card-neon {
-    --focus: #00f0ff;
-    background-color: #05060f;
-    background-image:
-        radial-gradient(circle at 80% 0%, rgba(255, 0, 200, 0.25), transparent 55%),
-        repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.05) 0 1px, transparent 1px 4px);
-    border: 1px solid #00f0ff;
-    border-radius: 4px;
-    padding: 20px 18px;
-    box-shadow: 0 0 18px rgba(0, 240, 255, 0.35), inset 0 0 24px rgba(255, 0, 200, 0.12);
-    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    color: #e8fbff;
-}
-
-.neon-tag {
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    color: #ff4fd8;
-    margin-bottom: 10px;
-}
-
-.neon-title {
-    margin: 0;
-    font-size: 30px;
-    letter-spacing: 0.14em;
-    color: #ffffff;
-    text-shadow: 0 0 6px #00f0ff, 0 0 18px #00f0ff, 0 0 32px #ff00c8;
-    animation: neonFlicker 3.2s infinite;
-}
-
-.neon-sub {
-    margin: 4px 0 18px;
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: #7de9ff;
-}
-
-.neon-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 12px;
-}
-
-.neon-label {
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: #00f0ff;
-    text-transform: uppercase;
-}
-
-.neon-field input {
-    padding: 9px 10px;
-    background: rgba(0, 240, 255, 0.06);
-    border: 1px solid rgba(0, 240, 255, 0.55);
-    border-radius: 2px;
-    color: #eaffff;
-    font-family: inherit;
-    font-size: 13px;
-}
-
-.neon-field input::placeholder {
-    color: rgba(125, 233, 255, 0.45);
-}
-
-.neon-field input:focus {
-    border-color: #ff4fd8;
-    box-shadow: 0 0 10px rgba(255, 79, 216, 0.7);
-}
-
-.neon-btn {
-    width: 100%;
-    margin-top: 6px;
-    padding: 11px;
-    background: linear-gradient(90deg, #00f0ff, #ff00c8);
-    color: #04040c;
-    border: none;
-    border-radius: 2px;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 0.18em;
-    box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
-}
-
-.neon-btn:hover {
-    filter: brightness(1.15);
-}
-
-@keyframes neonFlicker {
-    0%, 92%, 100% { opacity: 1; }
-    93% { opacity: 0.55; }
-    95% { opacity: 1; }
-    97% { opacity: 0.7; }
-}
-
-
-/* ---------- 4. DOS Terminal ---------- */
-
-.card-dos {
-    --focus: #33ff33;
-    background: #000000;
-    color: #33ff33;
-    border: 1px solid #1d5e1d;
-    border-radius: 0;
-    padding: 16px 16px 14px;
-    font-family: "Courier New", ui-monospace, Consolas, monospace;
-    font-size: 13px;
-    box-shadow: inset 0 0 40px rgba(51, 255, 51, 0.08);
-}
-
-.dos-head {
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    margin-bottom: 8px;
-}
-
-.dos-line {
-    margin: 0 0 12px;
-    font-size: 11px;
-    line-height: 1.6;
-    color: #1fb81f;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.dos-field {
-    display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.dos-prompt {
-    flex-shrink: 0;
+    gap: 7px;
+    margin: 0;
     font-size: 12px;
-    color: #33ff33;
+    color: #777777;
 }
 
-.dos-field input {
-    padding: 4px 6px;
-    background: transparent;
-    border: none;
-    border-bottom: 1px dashed #33ff33;
+.gbox-links i {
+    font-style: normal;
+    color: #d0d0d0;
+}
+
+
+/* ---------- 2. 2010년대 네이비 헤더 SNS 로그인 ---------- */
+
+.card-snsblue {
+    --focus: #2b4a8b;
+    background: #ffffff;
+    border: 1px solid #2b4a8b;
     border-radius: 0;
-    color: #33ff33;
-    font-family: inherit;
-    font-size: 13px;
-    caret-color: #33ff33;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(43, 74, 139, 0.2);
+    font-family: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", sans-serif;
+    color: #1d2129;
 }
 
-.dos-field input::placeholder {
-    color: #1a7a1a;
+.sns-head {
+    padding: 14px 16px;
+    background: #3b5998;
 }
 
-.dos-field input:focus {
-    border-bottom: 1px solid #33ff33;
-    box-shadow: none;
-}
-
-.dos-btn {
-    margin-top: 6px;
-    padding: 6px 12px;
-    background: #33ff33;
-    color: #000000;
-    border: none;
-    border-radius: 0;
-    font-family: inherit;
-    font-size: 13px;
+.sns-title {
+    margin: 0;
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-}
-
-.dos-btn:hover {
-    background: #000000;
-    color: #33ff33;
-    outline: 1px solid #33ff33;
-}
-
-.dos-blink {
-    margin: 10px 0 0;
-    font-size: 13px;
-    animation: dosBlink 1s steps(1) infinite;
-}
-
-@keyframes dosBlink {
-    50% { opacity: 0; }
-}
-
-
-/* ---------- 5. Pink Princess Diary ---------- */
-
-.card-princess {
-    --focus: #ff5fa2;
-    background: linear-gradient(160deg, #ffe3f0 0%, #fff3f8 55%, #ffe9f4 100%);
-    border: 2px dashed #ff9ec7;
-    border-radius: 22px;
-    padding: 22px 18px 18px;
-    font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    color: #c2457f;
-    box-shadow: 0 10px 24px rgba(255, 143, 191, 0.25);
-    position: relative;
-    overflow: hidden;
-    text-align: center;
-}
-
-.princess-crown {
-    font-size: 24px;
-    color: #ffb400;
-    line-height: 1;
-    margin-bottom: 2px;
-}
-
-.princess-title {
-    margin: 4px 0 2px;
-    font-size: 19px;
-    font-weight: 800;
-    color: #e84f93;
+    color: #ffffff;
     letter-spacing: -0.01em;
 }
 
-.princess-sub {
-    margin: 0 0 14px;
-    font-size: 12px;
-    color: #ff8ab8;
-}
-
-.princess-field {
+.sns-body {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    text-align: left;
-    margin-bottom: 10px;
+    gap: 10px;
+    padding: 16px;
 }
 
-.princess-field span {
-    font-size: 11px;
-    font-weight: 700;
-    color: #e05b97;
-    padding-left: 6px;
-}
-
-.princess-field input {
-    padding: 10px 12px;
-    border: 2px solid #ffc3dc;
-    border-radius: 999px;
+.sns-input {
+    height: 38px;
+    padding: 0 10px;
     background: #ffffff;
-    color: #a8336b;
-    font-family: inherit;
-    font-size: 13px;
-}
-
-.princess-field input::placeholder {
-    color: #f3a8c9;
-}
-
-.princess-field input:focus {
-    border-color: #ff6fa8;
-    box-shadow: 0 0 0 3px rgba(255, 143, 191, 0.25);
-}
-
-.princess-btn {
-    width: 100%;
-    margin-top: 4px;
-    padding: 11px;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #ff8ab8, #ff5fa2);
-    color: #ffffff;
-    font-family: inherit;
-    font-weight: 800;
+    border: 1px solid #bdc7d8;
+    border-radius: 3px;
     font-size: 14px;
-    box-shadow: 0 4px 12px rgba(255, 95, 162, 0.4);
+    color: #1d2129;
 }
 
-.princess-sparkles {
-    margin-top: 10px;
+.sns-check {
     font-size: 12px;
-    color: #ffb7d5;
-    letter-spacing: 6px;
-}
-
-
-/* ---------- 6. Receipt / Thermal Paper ---------- */
-
-.card-receipt {
-    --focus: #111111;
-    position: relative;
-    background: #fffdf4;
-    color: #1b1b1b;
-    border: none;
-    border-radius: 0;
-    padding: 18px 18px 20px;
-    margin-bottom: 10px;
-    font-family: "Courier New", ui-monospace, "Nanum Gothic Coding", monospace;
-    font-size: 12px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
-}
-
-.card-receipt::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 10px;
-    background:
-        linear-gradient(135deg, #fffdf4 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
-        linear-gradient(45deg, transparent 50%, #fffdf4 50%) 0 0 / 12px 10px repeat-x;
-}
-
-.receipt-head {
-    text-align: center;
-    margin-bottom: 8px;
-}
-
-.receipt-store {
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-}
-
-.receipt-sub {
-    margin-top: 4px;
-    font-size: 11px;
-}
-
-.receipt-rule {
-    height: 1px;
-    margin: 8px 0;
-    background: repeating-linear-gradient(90deg, #222222 0 5px, transparent 5px 9px);
-}
-
-.receipt-row {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    margin-bottom: 6px;
-    font-size: 12px;
-}
-
-.receipt-row span {
-    flex-shrink: 0;
-    width: 62px;
-}
-
-.receipt-row input {
-    padding: 2px 2px;
-    background: transparent;
-    border: none;
-    border-bottom: 1px dotted #333333;
-    border-radius: 0;
-    color: #111111;
-    font-family: inherit;
-    font-size: 12px;
-}
-
-.receipt-row input:focus {
-    border-bottom: 1px solid #000000;
-    box-shadow: none;
-}
-
-.receipt-btn {
-    display: block;
-    width: 100%;
-    margin: 4px 0;
-    padding: 8px;
-    background: #fffdf4;
-    border: 1px solid #222222;
-    border-radius: 0;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #111111;
-}
-
-.receipt-btn:hover {
-    background: #111111;
-    color: #fffdf4;
-}
-
-.receipt-thanks {
-    margin: 8px 0 10px;
-    text-align: center;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.receipt-barcode {
-    height: 26px;
-    background: repeating-linear-gradient(90deg, #111111 0 2px, transparent 2px 4px, #111111 4px 5px, transparent 5px 8px, #111111 8px 11px, transparent 11px 13px);
-}
-
-.receipt-no {
-    margin-top: 4px;
-    text-align: center;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-}
-
-
-/* ---------- 7. Government Form ---------- */
-
-.card-gov {
-    --focus: #1f3f8f;
-    background: #eef1f6;
-    border: 1px solid #7f8896;
-    border-radius: 0;
-    padding: 0;
-    font-family: "Batang", "Nanum Myeongjo", "AppleMyungjo", serif;
-    color: #172033;
-    box-shadow: 4px 4px 0 rgba(23, 32, 51, 0.15);
-}
-
-.gov-bar {
-    padding: 9px 12px;
-    background: #b3261e;
-    color: #ffffff;
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    font-weight: 800;
-    font-size: 14px;
-    letter-spacing: 0.3em;
-    text-align: center;
-}
-
-.gov-body {
-    position: relative;
-    padding: 14px 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.gov-title {
-    margin: 2px 0 0;
-    font-size: 20px;
-    text-align: center;
-    letter-spacing: 0.35em;
-    font-weight: 700;
-}
-
-.gov-code {
-    margin: 0 0 4px;
-    font-size: 11px;
-    text-align: right;
     color: #444444;
 }
 
-.gov-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-}
-
-.gov-table th,
-.gov-table td {
-    border: 1px solid #555555;
-    padding: 4px;
-}
-
-.gov-table th {
-    width: 74px;
-    background: #dfe4ec;
-    font-weight: 700;
-    line-height: 1.3;
-    font-size: 11px;
-}
-
-.gov-table td {
-    padding: 3px 4px;
-}
-
-.gov-table input {
-    width: 100%;
-    padding: 5px;
-    border: 1px solid #9aa4b5;
-    border-radius: 0;
-    background: #ffffff;
-    font-family: "Malgun Gothic", sans-serif;
-    font-size: 12px;
-}
-
-.gov-agree {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-}
-
-.gov-agree input {
-    width: 13px;
-    height: 13px;
-    flex-shrink: 0;
-    accent-color: #1f3f8f;
-}
-
-.gov-stamp {
-    position: absolute;
-    right: 12px;
-    bottom: 44px;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border: 2px solid #c0392b;
-    border-radius: 50%;
-    color: #c0392b;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
-    transform: rotate(-14deg);
-    opacity: 0.75;
-    pointer-events: none;
-}
-
-.gov-btn {
-    margin-top: 2px;
-    padding: 9px;
-    background: #1f3f8f;
+.sns-btn {
+    height: 38px;
+    background: #4267b2;
     color: #ffffff;
-    border: none;
-    border-radius: 0;
-    font-family: "Malgun Gothic", sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.3em;
-}
-
-
-/* ---------- 8. Pixel RPG ---------- */
-
-.card-rpg {
-    --focus: #ffe14d;
-    background: linear-gradient(180deg, #1b1840 0%, #14122b 70%);
-    border: 4px solid #6c63ff;
-    box-shadow: inset 0 0 0 3px #14122b, inset 0 0 0 5px #a79cff, 8px 8px 0 #0a091a;
-    border-radius: 0;
-    padding: 16px 16px 14px;
-    color: #ffffff;
-    font-family: "Courier New", ui-monospace, monospace;
-    font-size: 12px;
-}
-
-.rpg-hud {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: #ffe14d;
-    letter-spacing: 0.06em;
-    margin-bottom: 8px;
-}
-
-.rpg-title {
-    margin: 0;
-    text-align: center;
-    font-size: 18px;
-    color: #ffe14d;
-    letter-spacing: 0.04em;
-    text-shadow: 2px 2px 0 #6c63ff;
-}
-
-.rpg-sub {
-    margin: 4px 0 12px;
-    text-align: center;
-    font-size: 11px;
-    color: #a79cff;
-}
-
-.rpg-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-bottom: 9px;
-}
-
-.rpg-tag {
-    font-size: 10px;
-    color: #ffe14d;
-    letter-spacing: 0.08em;
-}
-
-.rpg-field input {
-    padding: 8px;
-    background: #0d0c1f;
-    border: 2px solid #6c63ff;
-    border-radius: 0;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 12px;
-}
-
-.rpg-field input::placeholder {
-    color: #5d5896;
-}
-
-.rpg-field input:focus {
-    border-color: #ffe14d;
-    box-shadow: 3px 3px 0 #6c63ff;
-}
-
-.rpg-btn {
-    width: 100%;
-    padding: 10px;
-    background: #ffe14d;
-    color: #14122b;
-    border: none;
-    border-radius: 0;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    box-shadow: 4px 4px 0 #6c63ff;
-}
-
-.rpg-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 #6c63ff;
-}
-
-.rpg-floor {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 2px dashed #6c63ff;
-    text-align: center;
-    font-size: 10px;
-    color: #8d86c9;
-    letter-spacing: 0.12em;
-}
-
-
-/* ---------- 9. Minimalist Beige ---------- */
-
-.card-minimal {
-    --focus: #1b1b1b;
-    background: #f5f0e6;
-    border: 1px solid #dcd3c2;
-    border-radius: 2px;
-    padding: 30px 24px 24px;
-    color: #2a2620;
-    font-family: Georgia, "Nanum Myeongjo", serif;
-}
-
-.minimal-eyebrow {
-    display: block;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.28em;
-    color: #8b8172;
-    margin-bottom: 14px;
-}
-
-.minimal-title {
-    margin: 0 0 24px;
-    font-size: 30px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-}
-
-.minimal-field {
-    display: block;
-    margin-bottom: 20px;
-}
-
-.minimal-field span {
-    display: block;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #8b8172;
-    margin-bottom: 2px;
-}
-
-.minimal-field input {
-    padding: 8px 0;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid #c9bfae;
-    border-radius: 0;
-    font-family: Georgia, serif;
-    font-size: 15px;
-    color: #2a2620;
-}
-
-.minimal-field input::placeholder {
-    color: #b9af9d;
-}
-
-.minimal-field input:focus {
-    border-bottom: 1px solid #2a2620;
-    box-shadow: none;
-}
-
-.minimal-btn {
-    margin-top: 4px;
-    padding: 0 0 3px;
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid #2a2620;
-    border-radius: 0;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: #2a2620;
-}
-
-.minimal-btn:hover {
-    opacity: 0.6;
-}
-
-.minimal-note {
-    margin: 26px 0 0;
-    font-family: "Helvetica Neue", Arial, sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: #a79d8c;
-}
-
-
-/* ---------- 10. Red Warning Stamp ---------- */
-
-.card-warning {
-    --focus: #c8102e;
-    background: #fff8e1;
-    border: 3px solid #c8102e;
-    border-radius: 2px;
-    padding: 0;
-    color: #2b0a0a;
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 8px 0 rgba(200, 16, 46, 0.2);
-}
-
-.warn-stripes {
-    height: 14px;
-    background: repeating-linear-gradient(-45deg, #111111 0 10px, #ffd400 10px 20px);
-}
-
-.warn-body {
-    position: relative;
-    padding: 16px 18px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-}
-
-.warn-mark {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #c8102e;
-    color: #ffffff;
-    display: grid;
-    place-items: center;
-    font-weight: 900;
-    font-size: 22px;
-}
-
-.warn-title {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 900;
-    color: #c8102e;
-    letter-spacing: 0.3em;
-}
-
-.warn-sub {
-    margin: -6px 0 4px;
-    font-size: 12px;
-    line-height: 1.55;
-    font-weight: 700;
-    color: #7d1a1a;
-}
-
-.warn-field {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.warn-field span {
-    font-size: 11px;
-    font-weight: 800;
-    color: #c8102e;
-}
-
-.warn-field input {
-    padding: 9px 10px;
-    border: 2px solid #c8102e;
-    border-radius: 0;
-    background: #ffffff;
-    font-family: inherit;
-    font-size: 13px;
-}
-
-.warn-field input:focus {
-    background: #fff3f3;
-    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.2);
-}
-
-.warn-btn {
-    margin-top: 4px;
-    padding: 11px;
-    background: #c8102e;
-    color: #ffffff;
-    border: none;
-    border-radius: 2px;
-    font-family: inherit;
-    font-weight: 900;
-    font-size: 14px;
-    letter-spacing: 0.2em;
-}
-
-.warn-btn:hover {
-    background: #9e0c24;
-}
-
-.warn-stamp {
-    position: absolute;
-    right: 14px;
-    bottom: 86px;
-    padding: 3px 8px;
-    border: 2px solid #c8102e;
-    color: #c8102e;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    transform: rotate(-12deg);
-    opacity: 0.45;
-    pointer-events: none;
-}
-
-
-/* ---------- 11. Retro Portal ---------- */
-
-.card-portal {
-    --focus: #000000;
-    background-color: #0e7c7b;
-    background-image:
-        radial-gradient(#1aa3a1 1.5px, transparent 1.5px),
-        radial-gradient(#1aa3a1 1.5px, #0e7c7b 1.5px);
-    background-size: 16px 16px;
-    background-position: 0 0, 8px 8px;
-    border: 4px ridge #ffd400;
-    border-radius: 0;
-    padding: 12px 12px 8px;
-    color: #ffffff;
-    font-family: "Comic Sans MS", "Apple SD Gothic Neo", "Noto Sans KR", cursive, sans-serif;
-    font-size: 12px;
-}
-
-.portal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-.portal-logo {
-    font-weight: 800;
-    font-size: 14px;
-    color: #ffe14d;
-    text-shadow: 1px 1px 0 #000000;
-    letter-spacing: 0.02em;
-}
-
-.portal-new {
-    padding: 1px 5px;
-    background: #ff0000;
-    color: #ffffff;
-    font-size: 10px;
-    font-weight: 800;
-    border-radius: 3px;
-    animation: portalBlink 0.8s steps(1) infinite;
-}
-
-.portal-welcome {
-    margin: 0 0 10px;
-    font-size: 11.5px;
-    line-height: 1.5;
-    text-shadow: 1px 1px 0 #000000;
-}
-
-.portal-box {
-    background: #fffbe6;
-    border: 2px inset #ffffff;
-    padding: 10px;
-    color: #111111;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.portal-field {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.portal-field span {
-    flex-shrink: 0;
-    width: 64px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #0b4f9c;
-}
-
-.portal-field input {
-    padding: 5px 6px;
-    border: 2px inset #b0b0b0;
-    border-radius: 0;
-    background: #ffffff;
-    font-family: inherit;
-    font-size: 12px;
-}
-
-.portal-field input:focus {
-    border-color: #0033cc;
-    box-shadow: 0 0 0 2px rgba(0, 51, 204, 0.25);
-}
-
-.portal-btn {
-    padding: 9px;
-    background: linear-gradient(#ff6a00, #e63300);
-    color: #ffffff;
-    border: 2px outset #ff9a4d;
+    border: 1px solid #29487d;
     border-radius: 4px;
-    font-family: inherit;
     font-size: 14px;
-    font-weight: 800;
-    text-shadow: 1px 1px 0 #7a1600;
-    letter-spacing: 0.02em;
+    font-weight: 700;
 }
 
-.portal-btn:hover {
-    filter: brightness(1.08);
+.sns-btn:hover {
+    background: #365899;
 }
 
-.portal-foot {
-    margin: 10px 0 2px;
-    text-align: center;
-    font-size: 10px;
-    color: #ffe14d;
-    text-shadow: 1px 1px 0 #000000;
-}
-
-@keyframes portalBlink {
-    50% { opacity: 0; }
-}
-
-
-/* ---------- 12. Newspaper Classifieds ---------- */
-
-.card-news {
-    --focus: #111111;
-    background-color: #f4efdf;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 1px);
-    background-size: 100% 4px;
-    border: 1px solid #2b2b2b;
-    border-radius: 0;
-    padding: 14px 16px 16px;
-    color: #1a1a1a;
-    font-family: Georgia, "Nanum Myeongjo", "Batang", serif;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-}
-
-.news-masthead {
-    text-align: center;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    padding-bottom: 4px;
-    border-bottom: 3px double #1a1a1a;
-}
-
-.news-date {
+.sns-links {
     display: flex;
     justify-content: center;
-    margin: 4px 0 10px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #1a1a1a;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    color: #444444;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 12px;
+    color: #3b5998;
 }
 
-.news-headline {
-    margin: 6px 0;
-    text-align: center;
-    font-size: 22px;
-    line-height: 1.25;
-    font-weight: 900;
-    letter-spacing: 0.02em;
+.sns-links i {
+    font-style: normal;
+    color: #bdc7d8;
 }
 
-.news-lead {
-    margin: 0 0 12px;
-    font-size: 11.5px;
-    line-height: 1.6;
-    text-align: justify;
+
+/* ---------- 3. 2010년대 회색·주황 오픈마켓 탭 로그인 ---------- */
+
+.card-market {
+    --focus: #ff6f0f;
+    background: #f4f4f4;
+    border: 1px solid #d6d6d6;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
     color: #333333;
 }
 
-.news-lead::first-letter {
-    font-size: 26px;
-    font-weight: 700;
-    float: left;
-    line-height: 0.9;
-    padding-right: 3px;
-}
-
-.news-field {
+.mkt-tabs {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-bottom: 9px;
 }
 
-.news-field label {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-}
-
-.news-field input {
-    padding: 5px 2px;
-    background: transparent;
+.mkt-tab {
+    flex: 1;
+    padding: 11px 0;
+    background: #e8e8e8;
     border: none;
-    border-bottom: 1px solid #1a1a1a;
-    border-radius: 0;
-    font-family: Georgia, serif;
-    font-size: 13px;
-    color: #111111;
-}
-
-.news-field input:focus {
-    background: rgba(0, 0, 0, 0.04);
-    box-shadow: none;
-    border-bottom: 2px solid #000000;
-}
-
-.news-btn {
-    width: 100%;
-    margin-top: 4px;
-    padding: 9px;
-    background: #1a1a1a;
-    color: #f4efdf;
-    border: none;
-    border-radius: 0;
-    font-family: "Nanum Myeongjo", Georgia, serif;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.3em;
-}
-
-.news-btn:hover {
-    background: #444444;
-}
-
-
-/* ---------- 13. Sticky Note (REAL LOGIN) ---------- */
-
-.card-sticky {
-    --focus: #5b3d00;
-    position: relative;
-    background: linear-gradient(180deg, #fff7a8 0%, #ffec6e 100%);
-    border: none;
-    border-radius: 1px;
-    padding: 28px 18px 18px;
-    font-family: "Nanum Pen Script", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    color: #3b2c00;
-    transform: rotate(-1.2deg);
-    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.12);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.sticky-tape {
-    position: absolute;
-    top: -9px;
-    left: 50%;
-    width: 78px;
-    height: 20px;
-    transform: translateX(-50%) rotate(1.5deg);
-    background: rgba(255, 255, 255, 0.55);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-
-.sticky-title {
-    margin: 0 0 4px;
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-    color: #2f2400;
-}
-
-.sticky-dot {
-    font-size: 26px;
-    line-height: 0;
-    vertical-align: -4px;
-    margin-left: 3px;
-    color: #2f2400;
-}
-
-.sticky-field {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.sticky-field label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #6b5610;
-}
-
-.sticky-field input {
-    padding: 7px 4px;
-    background: transparent;
-    border: none;
-    border-bottom: 1.5px solid rgba(80, 60, 0, 0.55);
-    border-radius: 0;
-    font-family: inherit;
-    font-size: 15px;
-    color: #2f2400;
-}
-
-.sticky-field input::placeholder {
-    color: rgba(80, 60, 0, 0.4);
-}
-
-.sticky-field input:focus {
-    border-bottom-color: #2f2400;
-    box-shadow: 0 5px 0 -3px rgba(80, 60, 0, 0.25);
-}
-
-.sticky-btn {
-    margin-top: 6px;
-    padding: 10px;
-    background: #3b2c00;
-    color: #ffe873;
-    border: none;
-    border-radius: 3px;
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-}
-
-.sticky-btn:hover {
-    background: #000000;
-}
-
-.sticky-btn:disabled {
-    opacity: 0.6;
-    cursor: default;
-}
-
-.sticky-message {
-    min-height: 18px;
-    margin: 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: #b3261e;
-}
-
-
-/* ---------- 14. Brutalist Black / White ---------- */
-
-.card-brutal {
-    --focus: #000000;
-    background: #ffffff;
-    border: 4px solid #000000;
-    border-radius: 0;
-    padding: 18px 18px 16px;
-    color: #000000;
-    font-family: "Arial Black", "Helvetica Neue", "Apple SD Gothic Neo", sans-serif;
-    box-shadow: 9px 9px 0 #000000;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.brutal-title {
-    margin: 0;
-    font-size: 44px;
-    line-height: 0.9;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-}
-
-.brutal-sub {
-    margin: -4px 0 8px;
-    font-family: ui-monospace, "Courier New", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
-.brutal-input {
-    padding: 10px;
-    background: #ffffff;
-    border: 3px solid #000000;
-    border-radius: 0;
-    color: #000000;
-    font-family: ui-monospace, "Courier New", monospace;
+    border-bottom: 1px solid #cfcfcf;
     font-size: 13px;
     font-weight: 700;
+    color: #888888;
 }
 
-.brutal-input::placeholder {
-    color: #000000;
-    opacity: 0.45;
-}
-
-.brutal-input:focus {
-    background: #000000;
-    color: #ffffff;
-    box-shadow: none;
-}
-
-.brutal-input:focus::placeholder {
-    color: #ffffff;
-    opacity: 0.6;
-}
-
-.brutal-btn {
-    padding: 12px 14px;
-    background: #000000;
-    color: #ffffff;
-    border: 3px solid #000000;
-    border-radius: 0;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-align: left;
-    display: flex;
-    justify-content: space-between;
-}
-
-.brutal-btn:hover {
+.mkt-tab.active {
     background: #ffffff;
-    color: #000000;
+    color: #e85e0d;
+    border-top: 2px solid #ff6f0f;
+    border-bottom-color: #ffffff;
 }
 
-.brutal-foot {
-    margin: 2px 0 0;
-    font-family: ui-monospace, monospace;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-}
-
-
-/* ---------- 15. Blueprint ---------- */
-
-.card-blueprint {
-    --focus: #ffffff;
-    background-color: #12406e;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
-    border-radius: 0;
-    padding: 14px 16px 16px;
-    color: #eaf4ff;
-    font-family: ui-monospace, "Courier New", monospace;
-    position: relative;
-    box-shadow: inset 0 0 0 4px #12406e, inset 0 0 0 5px rgba(255, 255, 255, 0.4);
+.mkt-body {
     display: flex;
     flex-direction: column;
     gap: 9px;
-}
-
-.bp-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
-    color: #bcd7f5;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
-    padding-bottom: 6px;
-}
-
-.bp-title {
-    margin: 0;
-    font-size: 17px;
-    letter-spacing: 0.06em;
-    font-weight: 700;
-}
-
-.bp-title small {
-    display: block;
-    font-size: 9.5px;
-    letter-spacing: 0.2em;
-    color: #bcd7f5;
-    font-weight: 400;
-    margin-top: 2px;
-}
-
-.bp-field {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.bp-field span {
-    font-size: 9.5px;
-    letter-spacing: 0.16em;
-    color: #bcd7f5;
-}
-
-.bp-field input {
-    padding: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px dashed rgba(255, 255, 255, 0.8);
-    border-radius: 0;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 12px;
-}
-
-.bp-field input::placeholder {
-    color: rgba(234, 244, 255, 0.5);
-}
-
-.bp-field input:focus {
-    border-style: solid;
-    background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
-}
-
-.bp-btn {
-    padding: 9px;
-    background: transparent;
-    color: #ffffff;
-    border: 1.5px solid #ffffff;
-    border-radius: 0;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-}
-
-.bp-btn:hover {
+    padding: 15px 16px 14px;
     background: #ffffff;
-    color: #12406e;
 }
 
-.bp-stamp {
-    position: absolute;
-    top: 46px;
-    right: 14px;
-    padding: 2px 6px;
-    border: 1.5px solid #ffd27a;
-    color: #ffd27a;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    transform: rotate(-8deg);
-    opacity: 0.9;
-    pointer-events: none;
+.mkt-title {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #222222;
+    letter-spacing: -0.02em;
+}
+
+.mkt-input {
+    height: 38px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #c5c5c5;
+    border-radius: 0;
+    font-size: 13px;
+    color: #222222;
+}
+
+.mkt-check {
+    font-size: 12px;
+    color: #666666;
+}
+
+.mkt-btn {
+    height: 42px;
+    background: #ff6f0f;
+    color: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.mkt-btn:hover {
+    background: #e85e0d;
+}
+
+.mkt-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 11px;
+    color: #888888;
+}
+
+.mkt-links i {
+    font-style: normal;
+    color: #cccccc;
 }
 
 
-/* ---------- 16. Chalkboard ---------- */
+/* ---------- 4. 구식 CMS 관리자 로그인 ---------- */
 
-.card-chalk {
-    --focus: #ffffff;
-    background-color: #234238;
-    background-image:
-        radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.07), transparent 60%),
-        radial-gradient(ellipse at 80% 90%, rgba(255, 255, 255, 0.05), transparent 55%);
-    border: 8px solid #7a5230;
-    border-radius: 3px;
-    padding: 16px 16px 14px;
-    color: #f3f3ea;
-    font-family: "Chalkboard SE", "Comic Sans MS", "Apple SD Gothic Neo", cursive, sans-serif;
-    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45), 0 8px 16px rgba(0, 0, 0, 0.18);
+.card-cmspage {
+    --focus: #2271b1;
+    background: #f0f0f1;
+    border: none;
+    border-radius: 0;
+    padding: 20px 16px;
+    box-shadow: none;
+    font-family: -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+    color: #3c434a;
+}
+
+.cms-box {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding: 22px 20px 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.13);
 }
 
-.chalk-title {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
-    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.3);
-    letter-spacing: 0.04em;
-    border-bottom: 2px dashed rgba(255, 255, 255, 0.45);
-    padding-bottom: 6px;
+.cms-title {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 400;
+    text-align: center;
+    color: #1d2327;
 }
 
-.chalk-sub {
-    margin: -4px 0 4px;
-    font-size: 11.5px;
-    color: #d7e3d9;
-}
-
-.chalk-field {
+.cms-label {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
 }
 
-.chalk-field span {
-    font-size: 11px;
-    color: #e8f0e9;
+.cms-label span {
+    font-size: 12.5px;
+    color: #3c434a;
 }
 
-.chalk-field input {
-    padding: 7px 4px;
-    background: transparent;
-    border: none;
-    border-bottom: 2px dashed rgba(255, 255, 255, 0.6);
-    border-radius: 0;
-    color: #ffffff;
-    font-family: inherit;
+.cms-input {
+    height: 38px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #8c8f94;
+    border-radius: 4px;
+    font-size: 15px;
+    color: #1d2327;
+}
+
+.cms-check {
     font-size: 13px;
+    color: #3c434a;
 }
 
-.chalk-field input::placeholder {
-    color: rgba(255, 255, 255, 0.4);
-}
-
-.chalk-field input:focus {
-    border-bottom: 2px solid #ffffff;
-    box-shadow: none;
-}
-
-.chalk-btn {
-    padding: 9px;
-    background: transparent;
+.cms-btn {
+    align-self: flex-end;
+    height: 34px;
+    padding: 0 16px;
+    background: #2271b1;
     color: #ffffff;
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    border-radius: 12px 4px 14px 5px / 5px 13px 4px 12px;
-    font-family: inherit;
+    border: 1px solid #2271b1;
+    border-radius: 4px;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
-.chalk-btn:hover {
-    background: rgba(255, 255, 255, 0.14);
+.cms-btn:hover {
+    background: #135e96;
 }
 
-.chalk-doodle {
-    text-align: right;
+.cms-back {
+    margin: 2px 0 0;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.45);
+    color: #2271b1;
 }
 
 
-/* ---------- 17. Cassette Tape ---------- */
+/* ---------- 5. 대학교 학사정보시스템 표 로그인 ---------- */
 
-.card-cassette {
-    --focus: #1b1b1b;
-    background: #2b2a28;
-    border: 1px solid #000000;
-    border-radius: 8px;
-    padding: 10px;
-    color: #1b1b1b;
-    font-family: "Courier New", ui-monospace, monospace;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.card-haksa {
+    --focus: #1b3a6b;
+    background: #ffffff;
+    border: 2px solid #22407a;
+    border-radius: 0;
+    padding: 0 0 14px;
+    box-shadow: none;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: #333333;
 }
 
-.cass-window {
+.hks-head {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    height: 54px;
-    background: #1a1918;
-    border-radius: 6px;
-    border: 1px solid #000000;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-
-.cass-reel {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #2b2a28 0 5px, #e9e2cf 5px 9px, #2b2a28 9px 13px);
-    border: 1px solid #000000;
-}
-
-.cass-tape {
-    width: 40px;
-    height: 14px;
-    background: #3d2f22;
-    border: 1px solid #000000;
-    border-radius: 2px;
-}
-
-.cass-label {
-    background-color: #efe6cf;
-    background-image: repeating-linear-gradient(#efe6cf 0 22px, #d9cdb0 22px 23px);
-    border: 1px solid #000000;
-    border-radius: 3px;
-    padding: 10px 10px 12px;
-    display: flex;
-    flex-direction: column;
     gap: 8px;
+    padding: 11px 14px;
+    background: #1b3a6b;
 }
 
-.cass-side {
-    font-size: 10px;
+.hks-emblem {
+    flex: none;
+    font-size: 11px;
+    color: #ffd35a;
+}
+
+.hks-title {
+    margin: 0;
+    font-size: 16px;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    color: #7a3b12;
-    border-bottom: 2px solid #c0392b;
-    padding-bottom: 4px;
+    color: #ffffff;
+    letter-spacing: -0.01em;
 }
 
-.cass-field {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.hks-table {
+    width: 100%;
+    margin: 14px 0 10px;
+    border-collapse: collapse;
+    table-layout: fixed;
 }
 
-.cass-field span {
-    font-size: 10px;
-    letter-spacing: 0.12em;
+.hks-table th {
+    width: 84px;
+    padding: 7px 8px;
+    background: #eef2f8;
+    border-top: 1px solid #b9c5da;
+    border-bottom: 1px solid #b9c5da;
+    border-right: 1px solid #b9c5da;
+    font-size: 12px;
     font-weight: 700;
-    color: #5b4a2e;
+    text-align: left;
+    color: #1b3a6b;
 }
 
-.cass-field input {
-    padding: 4px;
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid #b9a98a;
+.hks-table td {
+    padding: 6px 8px;
+    border-top: 1px solid #b9c5da;
+    border-bottom: 1px solid #b9c5da;
+}
+
+.hks-table input {
+    height: 30px;
+    padding: 0 7px;
+    background: #ffffff;
+    border: 1px solid #a9b6cc;
     border-radius: 0;
-    font-family: inherit;
     font-size: 12.5px;
     color: #222222;
 }
 
-.cass-field input:focus {
-    border-color: #7a3b12;
-    box-shadow: 0 0 0 2px rgba(122, 59, 18, 0.2);
+.hks-notice {
+    margin: 0 14px 12px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #666666;
 }
 
-.cass-btn {
-    padding: 8px;
-    background: #1b1b1b;
-    color: #efe6cf;
+.hks-btn {
+    display: block;
+    width: calc(100% - 28px);
+    height: 38px;
+    margin: 0 14px;
+    background: #1b3a6b;
+    color: #ffffff;
     border: none;
-    border-radius: 2px;
-    font-family: inherit;
-    font-size: 13px;
+    border-radius: 0;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.2em;
 }
 
-.cass-btn:hover {
-    background: #c0392b;
+.hks-btn:hover {
+    background: #0f2a52;
 }
 
-.cass-screws {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 4px 2px;
-}
-
-.cass-screws i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #6e6b64;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+.hks-foot {
+    margin: 8px 14px 0;
+    font-size: 10.5px;
+    text-align: center;
+    color: #999999;
 }
 
 
-/* ---------- 18. Spreadsheet ---------- */
+/* ---------- 6. 2010년대 클라우드 스토리지 로그인 ---------- */
 
-.card-sheet {
-    --focus: #107c41;
+.card-cloud {
+    --focus: #007ee5;
     background: #ffffff;
-    border: 1px solid #b7b7b7;
+    border: 1px solid #d9dde2;
     border-radius: 4px;
-    padding: 0;
-    color: #1b1b1b;
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+    padding: 20px 18px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
+    gap: 10px;
+    font-family: "Helvetica Neue", "Apple SD Gothic Neo", Arial, sans-serif;
+    color: #1e2a36;
 }
 
-.sheet-chrome {
+.cld-mark {
+    line-height: 0;
+}
+
+.cld-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e2a36;
+}
+
+.cld-sub {
+    margin: -4px 0 2px;
+    font-size: 12px;
+    color: #6b7785;
+}
+
+.cld-input {
+    height: 38px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #ccd3da;
+    border-radius: 3px;
+    font-size: 14px;
+    color: #1e2a36;
+}
+
+.cld-check {
+    font-size: 12px;
+    color: #4b5866;
+}
+
+.cld-btn {
+    height: 40px;
+    background: #007ee5;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.cld-btn:hover {
+    background: #0068bf;
+}
+
+.cld-link {
+    margin: 0;
+    font-size: 12px;
+    color: #007ee5;
+}
+
+
+/* ---------- 7. 2010년대 노트·문서 앱 로그인 ---------- */
+
+.card-noteapp {
+    --focus: #2dbe60;
+    background: #f2f1ed;
+    border: none;
+    border-radius: 2px;
+    padding: 22px 20px;
+    box-shadow: none;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    background: #107c41;
+    flex-direction: column;
+    gap: 10px;
+    font-family: Georgia, "Apple SD Gothic Neo", serif;
+    color: #2d3a2f;
+}
+
+.note-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    text-align: center;
+    color: #2d3a2f;
+}
+
+.note-sub {
+    margin: -4px 0 0;
+    font-size: 12px;
+    text-align: center;
+    color: #6d7568;
+}
+
+.note-rule {
+    width: 100%;
+    margin: 2px 0;
+    border: none;
+    border-top: 1px solid #d3d1c8;
+}
+
+.note-input {
+    height: 40px;
+    padding: 0 11px;
+    background: #ffffff;
+    border: 1px solid #c9c7bd;
+    border-radius: 4px;
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 14px;
+    color: #2d3a2f;
+}
+
+.note-btn {
+    height: 42px;
+    background: #2dbe60;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.note-btn:hover {
+    background: #24a351;
+}
+
+.note-foot {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 11.5px;
+    text-align: center;
+    color: #7a7f74;
+}
+
+.note-foot b {
+    color: #2dbe60;
+}
+
+
+/* ---------- 8. 2010년대 다크 스트리밍 서비스 로그인 ---------- */
+
+.card-stream {
+    --focus: #e50914;
+    background: rgba(18, 18, 18, 0.9);
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+    padding: 20px 18px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: "Helvetica Neue", Arial, "Apple SD Gothic Neo", sans-serif;
     color: #ffffff;
 }
 
-.sheet-dots {
-    font-size: 7px;
-    letter-spacing: 3px;
-    opacity: 0.85;
+.str-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
 }
 
-.sheet-name {
-    font-size: 11.5px;
-    font-weight: 700;
+.str-sub {
+    margin: -4px 0 2px;
+    font-size: 12px;
+    color: #b3b3b3;
 }
 
-.sheet-bar {
+.str-input {
+    height: 38px;
+    padding: 0 10px;
+    background: #333333;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    font-size: 14px;
+    color: #ffffff;
+}
+
+.str-input::placeholder {
+    color: #8c8c8c;
+}
+
+.str-btn {
+    height: 42px;
+    background: #e50914;
+    color: #ffffff;
+    border: none;
+    border-radius: 2px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.str-btn:hover {
+    background: #b20710;
+}
+
+.str-check {
+    font-size: 12px;
+    color: #b3b3b3;
+}
+
+.str-help {
+    margin: 0;
+    font-size: 12px;
+    color: #8c8c8c;
+}
+
+
+/* ---------- 9. 구식 국내 커뮤니티·카페 로그인 ---------- */
+
+.card-oldcafe {
+    --focus: #4675b8;
+    background: #f7f8fa;
+    border: 1px solid #9aa4b1;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    font-family: Dotum, "돋움", "Apple SD Gothic Neo", sans-serif;
+    font-size: 12px;
+    color: #333333;
+}
+
+.oc-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 10px;
-    border-bottom: 1px solid #d6d6d6;
-    background: #f3f3f3;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: #e9edf2;
+    border-bottom: 1px solid #c5ccd4;
+}
+
+.oc-title {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #2c4a73;
+}
+
+.oc-tag {
+    font-size: 10.5px;
+    color: #7a8ba0;
+}
+
+.oc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px;
+}
+
+.oc-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.oc-label {
+    width: 46px;
+    flex: none;
+    font-size: 11.5px;
+    color: #444444;
+}
+
+.oc-input {
+    flex: 1;
+    height: 24px;
+    padding: 0 5px;
+    background: #ffffff;
+    border: 1px solid #a9b1bb;
+    border-radius: 0;
+    font-size: 11.5px;
+    color: #222222;
+}
+
+.oc-opts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+}
+
+.oc-check {
     font-size: 11px;
     color: #555555;
 }
 
-.sheet-fx {
-    font-style: italic;
-    font-family: Georgia, serif;
-    color: #888888;
+.oc-btn {
+    width: 64px;
+    height: 26px;
+    padding: 0;
+    background: #4675b8;
+    color: #ffffff;
+    border: 1px solid #33619f;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
 }
 
-.sheet-formula {
-    font-family: ui-monospace, monospace;
+.oc-btn:hover {
+    background: #365f9c;
 }
 
-.sheet-grid {
-    border-left: 1px solid #d6d6d6;
-    margin: 8px 10px 0;
+.oc-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    color: #7a8694;
+}
+
+.oc-links i {
+    font-style: normal;
+    color: #c2cad3;
+}
+
+
+/* ---------- 10. 2010년대 기본 패널형 로그인 ---------- */
+
+.card-panel {
+    --focus: #66afe9;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    padding: 0;
+    box-shadow: none;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", sans-serif;
+    font-size: 14px;
+    color: #333333;
+}
+
+.pn-head {
+    padding: 10px 15px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #dddddd;
+    border-radius: 3px 3px 0 0;
+}
+
+.pn-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333333;
+}
+
+.pn-body {
     display: flex;
     flex-direction: column;
+    gap: 12px;
+    padding: 15px;
 }
 
-.sheet-row {
-    display: flex;
-    align-items: stretch;
-    border-bottom: 1px solid #d6d6d6;
-    border-right: 1px solid #d6d6d6;
+.pn-input {
+    height: 34px;
+    padding: 6px 12px;
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    font-size: 14px;
+    color: #555555;
 }
 
-.sheet-row-head {
-    background: #f0f0f0;
-    font-size: 10px;
-    color: #666666;
+.pn-check {
+    font-size: 13px;
+    color: #333333;
 }
 
-.sheet-rn {
-    flex-shrink: 0;
-    width: 22px;
-    display: grid;
-    place-items: center;
-    background: #f0f0f0;
-    border-right: 1px solid #d6d6d6;
-    font-size: 10px;
-    color: #666666;
-    padding: 4px 0;
+.pn-btn {
+    height: 34px;
+    background: #5cb85c;
+    background-image: linear-gradient(to bottom, #5cb85c 0%, #449d44 100%);
+    color: #ffffff;
+    border: 1px solid #4cae4c;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 400;
 }
 
-.sheet-cell {
-    flex-shrink: 0;
-    width: 58px;
+.pn-btn:hover {
+    background: #449d44;
+}
+
+
+/* ---------- 11. 구식 인터넷뱅킹·공공기관 보안 로그인 ---------- */
+
+.card-bank {
+    --focus: #0b2e66;
+    background: #fbfcfe;
+    border: 2px solid #0b2e66;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #33455f;
+}
+
+.bk-head {
     display: flex;
     align-items: center;
-    padding: 5px 6px;
-    border-right: 1px solid #d6d6d6;
-    font-size: 11px;
-    background: #ffffff;
+    gap: 7px;
+    padding: 10px 12px;
+    background: #eaf0f8;
+    border-bottom: 1px solid #b8c6dd;
 }
 
-.sheet-row-head .sheet-cell {
-    justify-content: center;
+.bk-lock {
+    flex: none;
+}
+
+.bk-title {
+    margin: 0;
+    font-size: 14px;
     font-weight: 700;
-    color: #666666;
-    background: #f0f0f0;
+    color: #0b2e66;
 }
 
-.sheet-row-head .sheet-cell:last-child {
-    flex: 1;
-    width: auto;
+.bk-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
 }
 
-.sheet-h {
-    font-weight: 700;
-    color: #107c41;
-    background: #f6fbf8;
+.bk-check {
+    font-size: 11.5px;
+    color: #33455f;
 }
 
-.sheet-input {
-    flex: 1;
-    min-width: 0;
-    padding: 5px 6px;
+.bk-input {
+    height: 36px;
+    padding: 0 10px;
     background: #ffffff;
-    border: none;
+    border: 1px solid #7f93b3;
     border-radius: 0;
-    font-family: inherit;
-    font-size: 12px;
-    color: #111111;
+    font-size: 13px;
+    color: #1c2e47;
 }
 
-.sheet-input:focus {
-    box-shadow: inset 0 0 0 2px #107c41;
-}
-
-.sheet-btn {
-    margin: 10px;
-    padding: 9px;
-    background: #107c41;
+.bk-btn {
+    height: 40px;
+    background: #0b2e66;
     color: #ffffff;
     border: none;
-    border-radius: 3px;
-    font-family: inherit;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.bk-btn:hover {
+    background: #08224d;
+}
+
+.bk-notice {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #6a7a90;
+}
+
+
+/* ---------- 12. 2010년대 해외 포럼 로그인 ---------- */
+
+.card-forum {
+    --focus: #105289;
+    background: #eef3f8;
+    border: 1px solid #9bb0c7;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    font-family: Verdana, "Apple SD Gothic Neo", Tahoma, sans-serif;
+    font-size: 12px;
+    color: #444444;
+}
+
+.fr-head {
+    padding: 8px 12px;
+    background: #dbe6f1;
+    border-bottom: 1px solid #b8c9da;
+}
+
+.fr-title {
+    margin: 0;
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    color: #105289;
 }
 
-.sheet-btn:hover {
-    background: #0b5f32;
-}
-
-
-/* ---------- 19. Pop-up Ad ---------- */
-
-.card-popup {
-    --focus: #ff00aa;
-    background: linear-gradient(135deg, #ff00aa 0%, #ff5e00 55%, #ffcc00 100%);
-    border: 3px solid #ffffff;
-    border-radius: 6px;
-    padding: 0;
-    color: #1b1b1b;
-    font-family: "Comic Sans MS", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    box-shadow: 0 0 0 2px #ff00aa, 0 12px 26px rgba(255, 0, 170, 0.35);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-.popup-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 5px 8px;
-    background: #1b1b1b;
-    color: #ffd400;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-}
-
-.popup-x {
-    width: 18px;
-    height: 16px;
-    display: grid;
-    place-items: center;
-    background: #c0c0c0;
-    color: #000000;
-    border: 1px solid #ffffff;
-    font-size: 12px;
-    line-height: 1;
-}
-
-.popup-body {
-    padding: 12px 14px 14px;
+.fr-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    background: #fff8d6;
-}
-
-.popup-flash {
-    margin: 0;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 900;
-    color: #e60000;
-    animation: popupFlash 0.9s steps(1) infinite;
-}
-
-.popup-title {
-    margin: 0 0 4px;
-    text-align: center;
-    font-size: 17px;
-    line-height: 1.35;
-    font-weight: 900;
-    color: #b0006e;
-}
-
-.popup-input {
-    padding: 9px 10px;
-    border: 2px solid #ff00aa;
-    border-radius: 3px;
-    background: #ffffff;
-    font-family: inherit;
-    font-size: 13px;
-}
-
-.popup-input:focus {
-    border-color: #e60000;
-    box-shadow: 0 0 0 3px rgba(255, 0, 170, 0.2);
-}
-
-.popup-btn {
     padding: 12px;
-    background: #ff0000;
-    color: #ffd400;
-    border: 2px solid #ffffff;
-    border-radius: 4px;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
-    text-shadow: 1px 1px 0 #7a0000;
-    animation: popupFlash 1s steps(1) infinite;
 }
 
-.popup-fine {
-    margin: 2px 0 0;
-    text-align: center;
-    font-size: 9.5px;
-    color: #8a6d00;
+.fr-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-@keyframes popupFlash {
-    50% { opacity: 0.35; }
+.fr-field span {
+    width: 64px;
+    flex: none;
+    font-size: 11.5px;
+    color: #444444;
+}
+
+.fr-input {
+    flex: 1;
+    height: 28px;
+    padding: 0 7px;
+    background: #ffffff;
+    border: 1px solid #a6b7ca;
+    border-radius: 2px;
+    font-size: 12px;
+    color: #222222;
+}
+
+.fr-check {
+    font-size: 11px;
+    color: #555555;
+}
+
+.fr-btn {
+    align-self: flex-start;
+    height: 30px;
+    padding: 0 16px;
+    background: #e1e6ec;
+    color: #222222;
+    border: 1px solid #8b98a8;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.fr-btn:hover {
+    background: #d3dae2;
 }
 
 
-/* ---------- 20. Pastel Café ---------- */
+/* ---------- 13. 구식 국내 블로그 관리자 로그인 (REAL LOGIN) ---------- */
 
-.card-cafe {
-    --focus: #b07d4f;
-    background-color: #fff7ee;
-    background-image: radial-gradient(rgba(176, 125, 79, 0.14) 1px, transparent 1px);
-    background-size: 10px 10px;
-    border: 1px solid #ecd9c3;
-    border-radius: 22px;
-    padding: 22px 20px 20px;
-    color: #5a4030;
-    font-family: Georgia, "Apple SD Gothic Neo", serif;
-    box-shadow: 0 10px 22px rgba(176, 125, 79, 0.14);
-    text-align: center;
+.card-blog {
+    --focus: #4a4a4a;
+    background: #ffffff;
+    border: 1px solid #c6c6c6;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    color: #222222;
+}
+
+.blog-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #f2f2f2;
+    border-bottom: 1px solid #dcdcdc;
+}
+
+.blog-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #222222;
+}
+
+.blog-dot {
+    margin-left: 2px;
+    font-size: 18px;
+    line-height: 0;
+    vertical-align: -2px;
+    color: #222222;
+}
+
+.blog-sub {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: #999999;
+}
+
+.blog-body {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
+    padding: 16px;
 }
 
-.cafe-cup {
-    width: 48px;
-    height: 48px;
-    margin: 0 auto;
-    display: grid;
-    place-items: center;
-    font-size: 24px;
-    background: #e8f1e4;
-    border-radius: 50%;
-    border: 1px dashed #a9c4a0;
-}
-
-.cafe-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    color: #6b4a32;
-}
-
-.cafe-sub {
-    margin: -6px 0 6px;
-    font-size: 11.5px;
-    color: #a6866b;
-}
-
-.cafe-field {
+.blog-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    text-align: left;
 }
 
-.cafe-field span {
-    font-size: 11px;
+.blog-field label {
+    font-size: 12px;
     font-weight: 700;
-    color: #a6866b;
-    padding-left: 4px;
+    color: #555555;
 }
 
-.cafe-field input {
-    padding: 10px 12px;
-    background: #fffdfa;
-    border: 1px solid #e3d2bd;
-    border-radius: 14px;
-    font-family: inherit;
-    font-size: 13px;
-    color: #5a4030;
-}
-
-.cafe-field input:focus {
-    border-color: #b07d4f;
-    box-shadow: 0 0 0 3px rgba(176, 125, 79, 0.15);
-}
-
-.cafe-btn {
-    margin-top: 4px;
-    padding: 11px;
-    background: #d9b38c;
-    color: #ffffff;
-    border: none;
-    border-radius: 999px;
-    font-family: inherit;
+.blog-field input {
+    height: 38px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #bcbcbc;
+    border-radius: 0;
     font-size: 14px;
+    color: #222222;
+}
+
+.blog-field input::placeholder {
+    color: #a8a8a8;
+}
+
+.blog-check {
+    font-size: 12px;
+    color: #666666;
+}
+
+.blog-btn {
+    height: 42px;
+    background: #4a4a4a;
+    color: #ffffff;
+    border: 1px solid #383838;
+    border-radius: 0;
+    font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.04em;
 }
 
-.cafe-btn:hover {
-    background: #b07d4f;
+.blog-btn:hover {
+    background: #2f2f2f;
+}
+
+.blog-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.blog-message {
+    min-height: 18px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #c62828;
+}
+
+
+/* ---------- 14. 2010년대 마이크로블로그·SNS 로그인 ---------- */
+
+.card-micro {
+    --focus: #1da1f2;
+    background: #ffffff;
+    border: 1px solid #8ecdf7;
+    border-radius: 8px;
+    padding: 20px 18px;
+    box-shadow: 0 4px 14px rgba(29, 161, 242, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: "Helvetica Neue", "Apple SD Gothic Neo", Arial, sans-serif;
+    color: #14171a;
+}
+
+.mi-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: #1da1f2;
+}
+
+.mi-sub {
+    margin: -5px 0 2px;
+    font-size: 12px;
+    text-align: center;
+    color: #657786;
+}
+
+.mi-input {
+    height: 40px;
+    padding: 0 14px;
+    background: #ffffff;
+    border: 1px solid #a0c7e4;
+    border-radius: 19px;
+    font-size: 14px;
+    color: #14171a;
+}
+
+.mi-check {
+    padding-left: 4px;
+    font-size: 12px;
+    color: #657786;
+}
+
+.mi-btn {
+    height: 40px;
+    background: #1da1f2;
+    color: #ffffff;
+    border: none;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.mi-btn:hover {
+    background: #0d8ee0;
+}
+
+.mi-foot {
+    margin: 0;
+    font-size: 12px;
+    text-align: center;
+    color: #657786;
+}
+
+.mi-foot b {
+    color: #1da1f2;
+}
+
+
+/* ---------- 15. 구식 웹메일 로그인 ---------- */
+
+.card-webmail {
+    --focus: #d97a00;
+    background: #fffdf4;
+    border: 1px solid #e0b33a;
+    border-radius: 3px;
+    padding: 0;
+    box-shadow: 0 2px 5px rgba(224, 179, 58, 0.25);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #4a3a1a;
+}
+
+.wm-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, #ffd95a 0%, #ffab00 100%);
+    border-bottom: 1px solid #d99a00;
+}
+
+.wm-mark {
+    flex: none;
+    font-size: 15px;
+    color: #6b3f00;
+}
+
+.wm-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #4a2c00;
+}
+
+.wm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px;
+}
+
+.wm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wm-row span {
+    width: 32px;
+    flex: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b4a10;
+}
+
+.wm-input {
+    flex: 1;
+    height: 32px;
+    padding: 0 8px;
+    background: #ffffff;
+    border: 1px solid #d6b35a;
+    border-radius: 2px;
+    font-size: 13px;
+    color: #3d2f14;
+}
+
+.wm-check {
+    font-size: 12px;
+    color: #6b5a3a;
+}
+
+.wm-btn {
+    height: 40px;
+    background: #ff7a00;
+    color: #ffffff;
+    border: none;
+    border-radius: 3px;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.wm-btn:hover {
+    background: #e06a00;
+}
+
+.wm-foot {
+    margin: 0;
+    font-size: 11px;
+    text-align: center;
+    color: #9a7a3a;
+}
+
+
+/* ---------- 16. 2010년대 모바일 웹(m.) 로그인 ---------- */
+
+.card-mobileweb {
+    --focus: #2b6cb0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px 18px 18px;
+    box-shadow: 0 3px 12px rgba(43, 108, 176, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: #1a365d;
+}
+
+.mw-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+    color: #1a365d;
+}
+
+.mw-sub {
+    margin: -7px 0 2px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: #9aa8b8;
+}
+
+.mw-input {
+    height: 50px;
+    padding: 0 15px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 10px;
+    font-size: 16px;
+    color: #1a365d;
+}
+
+.mw-check {
+    font-size: 13px;
+    color: #4a5568;
+}
+
+.mw-btn {
+    height: 52px;
+    background: #2b6cb0;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.mw-btn:hover {
+    background: #235a94;
+}
+
+.mw-easy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #a0aec0;
+}
+
+.mw-easy::before,
+.mw-easy::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+.mw-easy-row {
+    display: flex;
+    gap: 8px;
+}
+
+.mw-easy-btn {
+    flex: 1;
+    height: 36px;
+    padding: 0;
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+
+/* ---------- 17. 구식 쇼핑몰 장바구니 직전 로그인 ---------- */
+
+.card-shop {
+    --focus: #d9537a;
+    background: #ffffff;
+    border: 1px solid #e3bfc9;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #333333;
+}
+
+.sh-tabs {
+    display: flex;
+    background: #f1f1f1;
+    border-bottom: 1px solid #e3bfc9;
+}
+
+.sh-tab {
+    flex: 1;
+    padding: 10px 0;
+    background: #efefef;
+    border: none;
+    border-right: 1px solid #dcdcdc;
+    font-size: 12px;
+    font-weight: 700;
+    color: #888888;
+}
+
+.sh-tab:last-child {
+    border-right: none;
+}
+
+.sh-tab.active {
+    margin-bottom: -1px;
+    background: #ffffff;
+    color: #c2185b;
+    border-top: 2px solid #e05a7a;
+    border-bottom: 2px solid #ffffff;
+}
+
+.sh-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 15px 16px;
+}
+
+.sh-input {
+    height: 36px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #cfcfcf;
+    border-radius: 0;
+    font-size: 13px;
+    color: #222222;
+}
+
+.sh-check {
+    font-size: 12px;
+    color: #666666;
+}
+
+.sh-btn {
+    height: 42px;
+    background: #e05a7a;
+    color: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.sh-btn:hover {
+    background: #c94a69;
+}
+
+.sh-note {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: #999999;
+}
+
+.sh-links {
+    margin: 0;
+    font-size: 11.5px;
+    text-align: center;
+    color: #c2185b;
+}
+
+
+/* ---------- 18. 개발자·호스팅 콘솔 로그인 ---------- */
+
+.card-console {
+    --focus: #2ea043;
+    background: #eceff3;
+    border: 1px solid #2c3e55;
+    border-radius: 2px;
+    padding: 0;
+    box-shadow: none;
+    font-family: "Consolas", "Menlo", "Courier New", "Apple SD Gothic Neo", monospace;
+    color: #16273f;
+}
+
+.cs-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 13px;
+    background: #16273f;
+}
+
+.cs-led {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #3fb950;
+    box-shadow: 0 0 4px #3fb950;
+}
+
+.cs-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #e6edf3;
+}
+
+.cs-body {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px;
+}
+
+.cs-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.cs-prompt {
+    flex: none;
+    font-size: 10px;
+    white-space: nowrap;
+    color: #2f6f8f;
+}
+
+.cs-input {
+    flex: 1;
+    height: 30px;
+    padding: 0 8px;
+    background: #ffffff;
+    border: 1px solid #8a9bb0;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #16273f;
+}
+
+.cs-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.cs-btn {
+    flex: 1;
+    height: 32px;
+    background: #2ea043;
+    color: #ffffff;
+    border: 1px solid #25863a;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cs-btn:hover {
+    background: #268a39;
+}
+
+.cs-btn-gray {
+    background: #8b96a3;
+    border-color: #74808d;
+    color: #ffffff;
+}
+
+.cs-btn-gray:hover {
+    background: #75808d;
+}
+
+.cs-foot {
+    margin: 0;
+    font-size: 9.5px;
+    color: #7a8796;
+}
+
+
+/* ---------- 19. 구식 사내 그룹웨어·인사포털 로그인 ---------- */
+
+.card-groupware {
+    --focus: #2f4f7a;
+    background: #e4e4e4;
+    border: 1px solid #7d7d7d;
+    border-radius: 2px;
+    padding: 0;
+    box-shadow: inset 0 1px 0 #ffffff;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Dotum", sans-serif;
+    color: #333333;
+}
+
+.gw-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: #cfcfcf;
+    border-bottom: 1px solid #9a9a9a;
+}
+
+.gw-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #333333;
+}
+
+.gw-sub {
+    font-size: 10.5px;
+    color: #666666;
+}
+
+.gw-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+.gw-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gw-field span {
+    width: 74px;
+    flex: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #3f3f3f;
+}
+
+.gw-input {
+    flex: 1;
+    height: 30px;
+    padding: 0 7px;
+    background: #ffffff;
+    border: 1px solid #8e8e8e;
+    border-radius: 0;
+    font-size: 12px;
+    color: #222222;
+}
+
+.gw-btn {
+    height: 38px;
+    background: #2f4f7a;
+    color: #ffffff;
+    border: 1px solid #223b5c;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.gw-btn:hover {
+    background: #263f63;
+}
+
+.gw-note {
+    margin: 0;
+    font-size: 10.5px;
+    color: #666666;
+}
+
+
+/* ---------- 20. 2010년대 미니멀 디자인 에이전시·포트폴리오 로그인 ---------- */
+
+.card-minimalist {
+    --focus: #111111;
+    background: #ffffff;
+    border: none;
+    border-radius: 0;
+    padding: 30px 24px 24px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-family: "Helvetica Neue", Helvetica, Arial, "Apple SD Gothic Neo", sans-serif;
+    color: #111111;
+}
+
+.mn-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: #999999;
+}
+
+.mn-title {
+    margin: -12px 0 4px;
+    font-size: 22px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: #111111;
+}
+
+.mn-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mn-field span {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #888888;
+}
+
+.mn-input {
+    height: 38px;
+    padding: 0 0 6px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #222222;
+    border-radius: 0;
+    font-size: 14px;
+    color: #111111;
+}
+
+.mn-input::placeholder {
+    color: #bbbbbb;
+}
+
+.mn-btn {
+    height: 46px;
+    margin-top: 6px;
+    background: #111111;
+    color: #ffffff;
+    border: none;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+}
+
+.mn-btn:hover {
+    background: #333333;
+}
+
+.mn-note {
+    margin: 0;
+    font-size: 11px;
+    color: #aaaaaa;
 }
 
 
@@ -2623,9 +2244,6 @@ body[data-view="pending"] .boot {
         gap: 20px;
     }
 
-    .card-sticky {
-        transform: rotate(0deg);
-    }
 
 }
 
