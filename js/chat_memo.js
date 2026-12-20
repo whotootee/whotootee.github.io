@@ -39,16 +39,20 @@ const ACTIVE_ROOM_KEY = "chatMemo.activeRoomId";
 const RULE_TEXT = "match /chat_memo/{document=**} {\n  allow read: if true;\n  allow write: if request.auth != null;\n}";
 
 const ICONS = {
-  panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18"/></svg>',
+  panel: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#ffffff"/><path fill="#000" d="M1 2h14v1H1zM1 13h14v1H1zM1 2h1v12H1zM14 2h1v12h-1z"/><rect x="2" y="3" width="5" height="10" fill="#000080"/><rect x="8" y="4" width="6" height="1" fill="#000"/><rect x="8" y="7" width="6" height="1" fill="#000"/><rect x="8" y="10" width="4" height="1" fill="#000"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  /* Hangul 97 pixel toolbar icons (16×16, crisp edges) */
+  sun: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#000000"><rect x="7" y="1" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="11" y="3" width="2" height="1"/><rect x="3" y="4" width="2" height="1"/><rect x="6" y="4" width="4" height="1"/><rect x="11" y="4" width="2" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="13" y="7" width="2" height="1"/><rect x="1" y="8" width="2" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="13" y="8" width="2" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="3" y="11" width="2" height="1"/><rect x="6" y="11" width="4" height="1"/><rect x="11" y="11" width="2" height="1"/><rect x="3" y="12" width="2" height="1"/><rect x="11" y="12" width="2" height="1"/><rect x="7" y="13" width="2" height="1"/><rect x="7" y="14" width="2" height="1"/></g><g fill="#ffd84d"><rect x="6" y="5" width="4" height="1"/><rect x="5" y="6" width="6" height="1"/><rect x="5" y="7" width="6" height="1"/><rect x="5" y="8" width="6" height="1"/><rect x="5" y="9" width="6" height="1"/><rect x="6" y="10" width="4" height="1"/></g></svg>',
+  moon: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#000000"><rect x="5" y="3" width="3" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="3" y="5" width="2" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="2" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="2" y="10" width="2" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="3" y="12" width="2" height="1"/><rect x="6" y="12" width="2" height="1"/><rect x="4" y="13" width="2" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="5" y="14" width="3" height="1"/></g><g fill="#ffd84d"><rect x="6" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="4" y="7" width="2" height="1"/><rect x="3" y="8" width="3" height="1"/><rect x="3" y="9" width="3" height="1"/><rect x="4" y="10" width="2" height="1"/><rect x="4" y="11" width="2" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/></g></svg>',
+  newDoc: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M3 1h8l4 4v10H3z"/><path fill="#fff" d="M4 2h6l4 4v8H4z"/><path fill="#c0c0c0" d="M10 2v4h4z"/><path fill="#808080" d="M10 2l4 4h-1.5L10 3.5z"/></svg>',
+  openFolder: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 3h5l1 2h8v9H1z"/><path fill="#e0a800" d="M2 4h3l1 2h8v1H2z"/><path fill="#000" d="M4 6h11l-2 8H1z"/><path fill="#ffff00" d="M5 7h9l-1 6H3z"/><path fill="#fff28a" d="M5 7h9v1H5z"/></svg>',
+  copy: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M2 1h8v11H2z"/><path fill="#fff" d="M3 2h6v9H3z"/><path fill="#808080" d="M4 4h4v1H4zM4 6h4v1H4z"/><path fill="#000" d="M6 4h8v11H6z"/><path fill="#fff" d="M7 5h6v9H7z"/><path fill="#000080" d="M8 7h4v1H8zM8 9h4v1H8zM8 11h3v1H8z"/></svg>',
+  save: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 1h11l3 3v11H1z"/><path fill="#c0c0c0" d="M4 2h7v5H4z"/><path fill="#404040" d="M8 2h2v4H8z"/><path fill="#fff" d="M4 9h8v6H4z"/><path fill="#000080" d="M5 10h6v1H5z"/><path fill="#808080" d="M5 12h6v1H5z"/></svg>',
+  gadada: '<svg viewBox="0 0 16 16" aria-hidden="true"><text x="0" y="7.5" font-size="7.5" font-weight="800" font-family="Gulim, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" fill="#0000d0">가</text><text x="7.5" y="7.5" font-size="7.5" font-weight="800" font-family="Gulim, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" fill="#008080">나</text><text x="3.5" y="14.5" font-size="7.5" font-weight="800" font-family="Gulim, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" fill="#111111">다</text></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>',
-  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
   flower: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icq-flower"></use></svg>'
 };
@@ -325,15 +329,20 @@ function updateThemeButton() {
   const btn = $("themeBtn");
   btn.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
   btn.title = theme === "dark" ? "라이트 모드로" : "다크 모드로";
+  btn.setAttribute("aria-label", theme === "dark" ? "라이트 모드로" : "다크 모드로");
 }
 function applyTheme() {
   document.documentElement.dataset.theme = theme;
   updateThemeButton();
 }
-function toggleTheme() {
-  theme = theme === "dark" ? "light" : "dark";
+function setThemeMode(mode) {
+  if (mode !== "dark" && mode !== "light") return;
+  theme = mode;
   applyTheme();
   writeStorage(THEME_KEY, theme);
+}
+function toggleTheme() {
+  setThemeMode(theme === "dark" ? "light" : "dark");
 }
 function applySidebar() {
   appEl.classList.toggle("collapsed", !!sidebarCollapsed);
@@ -483,9 +492,24 @@ function appendRoomEmpty(list, text) {
   list.appendChild(empty);
 }
 
+/* ---------- 한글 97 제목 표시줄 파일 이름 ---------- */
+// 현재 방 이름을 한글 97 문서 이름으로 보여준다. 방이 없거나 기본 이름('새 메모')이면 noname01.hwp.
+function hwpFileName(room) {
+  const name = room && typeof room.name === "string" ? room.name.trim() : "";
+  if (!name || /^새 메모(\s*\d+)?$/.test(name)) return "noname01.hwp";
+  return name + ".hwp";
+}
+function updateHwpTitle(room) {
+  const el = $("hwpFilename");
+  if (!el) return;
+  el.textContent = hwpFileName(room);
+  el.title = room ? "현재 방: " + room.name : "채팅 메모";
+}
+
 function renderHeader() {
   const room = activeRoom();
   const titleEl = $("roomTitle");
+  updateHwpTitle(room);
   titleEl.textContent = "";
   if (!room) {
     $("roomMeta").textContent = "";
@@ -1325,22 +1349,173 @@ function openLabelsModal() {
   setTimeout(() => { i1.focus(); i1.select(); }, 30);
 }
 
+/* ---------- 한글 97 메뉴 막대 ---------- */
+const HWP_MENUS = {
+  file: [
+    { label: "새 메모", editorOnly: true, run: () => createRoom() },
+    { label: "JSON 불러오기", editorOnly: true, run: () => $("importJsonInput").click() },
+    { sep: true },
+    { label: ".md 저장", run: () => exportMarkdown() },
+    { label: "마크다운 복사", run: () => copyMarkdown() },
+    { sep: true },
+    { label: "메인으로", href: "./index.html" }
+  ],
+  edit: [
+    { label: "마크다운 복사", run: () => copyMarkdown() },
+    { label: "화자 이름…", editorOnly: true, run: () => openLabelsModal() },
+    { label: "방 이름 바꾸기", editorOnly: true, run: () => beginTitleEdit() }
+  ],
+  view: [
+    { label: "테마 전환", run: () => toggleTheme() },
+    { label: "방 목록 접기·열기", run: () => setSidebarCollapsed(!sidebarCollapsed) }
+  ],
+  insert: [
+    { label: "메모 입력창으로", editorOnly: true, run: () => focusInput() },
+    { label: "화자 전환", key: "Tab", editorOnly: true, run: () => toggleSpeaker() }
+  ],
+  shape: [
+    { label: "라이트 모드", run: () => setThemeMode("light") },
+    { label: "다크 모드", run: () => setThemeMode("dark") }
+  ],
+  tools: [
+    { label: "JSON 불러오기", editorOnly: true, run: () => $("importJsonInput").click() },
+    { label: "테마 전환", run: () => toggleTheme() }
+  ],
+  table: [
+    { label: "표 만들기", disabled: true },
+    { label: "표 속성…", disabled: true }
+  ],
+  window: [
+    { label: "방 목록 접기·열기", run: () => setSidebarCollapsed(!sidebarCollapsed) },
+    { label: "창 닫고 메인으로", href: "./index.html" }
+  ],
+  help: [
+    { label: "채팅 메모 정보", run: () => showToast("채팅 메모 · 한글 97 스타일 화면") }
+  ]
+};
+
+let openMenuKey = null;
+function closeHwpMenu() {
+  const pop = $("hwpMenuPop");
+  if (!pop || pop.hidden) return;
+  pop.hidden = true;
+  pop.textContent = "";
+  document.querySelectorAll(".menu-item.open").forEach((b) => {
+    b.classList.remove("open");
+    b.setAttribute("aria-expanded", "false");
+  });
+  openMenuKey = null;
+}
+function openHwpMenu(btn) {
+  const key = btn.dataset.menu;
+  const pop = $("hwpMenuPop");
+  const items = HWP_MENUS[key] || [];
+  pop.textContent = "";
+  for (const it of items) {
+    if (it.sep) {
+      const sep = document.createElement("div");
+      sep.className = "menu-sep";
+      sep.setAttribute("role", "separator");
+      pop.appendChild(sep);
+      continue;
+    }
+    const disabled = !!it.disabled || (it.editorOnly && !canEdit());
+    let row;
+    if (it.href) {
+      row = document.createElement("a");
+      row.href = it.href;
+    } else {
+      row = document.createElement("button");
+      row.type = "button";
+    }
+    row.className = "menu-row";
+    row.setAttribute("role", "menuitem");
+    const label = document.createElement("span");
+    label.textContent = it.label;
+    row.appendChild(label);
+    if (it.key) {
+      const k = document.createElement("span");
+      k.className = "menu-key";
+      k.textContent = it.key;
+      row.appendChild(k);
+    }
+    if (disabled) {
+      row.setAttribute("aria-disabled", "true");
+      if (row.tagName === "BUTTON") row.disabled = true;
+      row.addEventListener("click", (e) => e.preventDefault());
+    } else if (it.run) {
+      row.addEventListener("click", () => { closeHwpMenu(); it.run(); });
+    } else {
+      row.addEventListener("click", () => closeHwpMenu());
+    }
+    pop.appendChild(row);
+  }
+  pop.hidden = false;
+  // 메뉴 버튼 바로 아래에 열되, 창 밖으로 넘치지 않게 왼쪽 위치를 맞춘다.
+  const winRect = document.querySelector(".window").getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  const popW = pop.offsetWidth || 160;
+  const left = Math.max(2, Math.min(btnRect.left - winRect.left, winRect.width - popW - 2));
+  pop.style.left = left + "px";
+  pop.style.top = (btnRect.bottom - winRect.top) + "px";
+  document.querySelectorAll(".menu-item.open").forEach((b) => {
+    b.classList.remove("open");
+    b.setAttribute("aria-expanded", "false");
+  });
+  btn.classList.add("open");
+  btn.setAttribute("aria-expanded", "true");
+  openMenuKey = key;
+}
+function toggleHwpMenu(btn) {
+  if (openMenuKey === btn.dataset.menu) { closeHwpMenu(); return; }
+  openHwpMenu(btn);
+}
+function initHwpMenu() {
+  const bar = $("hwpMenubar");
+  if (!bar) return;
+  bar.querySelectorAll(".menu-item").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleHwpMenu(btn);
+    });
+    btn.addEventListener("mouseenter", () => {
+      if (openMenuKey && openMenuKey !== btn.dataset.menu) openHwpMenu(btn);
+    });
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeHwpMenu();
+    });
+  });
+  document.addEventListener("click", (e) => {
+    const pop = $("hwpMenuPop");
+    if (pop && !pop.hidden && !pop.contains(e.target)) closeHwpMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && openMenuKey) closeHwpMenu();
+  });
+}
+
 /* ---------- 이벤트 연결 ---------- */
 function bindEvents() {
   $("sidebarToggle").innerHTML = ICONS.panel;
   $("collapseBtn").innerHTML = ICONS.chevronLeft;
   $("newRoomBtn").innerHTML = ICONS.plus + "<span>새 메모</span>";
   $("importJsonBtn").innerHTML = ICONS.upload + "<span>JSON 불러오기</span>";
-  $("labelsBtn").innerHTML = ICONS.users + '<span class="btn-label">화자 이름</span>';
-  $("copyBtn").innerHTML = ICONS.copy + '<span class="btn-label">마크다운 복사</span>';
-  $("exportBtn").innerHTML = ICONS.download + '<span class="btn-label">.md 저장</span>';
+  $("newDocBtn").innerHTML = ICONS.newDoc;
+  $("importDocBtn").innerHTML = ICONS.openFolder;
+  $("labelsBtn").innerHTML = ICONS.gadada;
+  $("copyBtn").innerHTML = ICONS.copy;
+  $("exportBtn").innerHTML = ICONS.save;
   updateThemeButton();
 
   $("newRoomBtn").addEventListener("click", createRoom);
-  $("importJsonBtn").addEventListener("click", () => {
+  $("newDocBtn").addEventListener("click", createRoom);
+  const pickImportFile = () => {
     if (!canEdit()) return;
     $("importJsonInput").click();
-  });
+  };
+  $("importJsonBtn").addEventListener("click", pickImportFile);
+  $("importDocBtn").addEventListener("click", pickImportFile);
+  initHwpMenu();
   $("importJsonInput").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) importJsonFile(file);

@@ -25,7 +25,7 @@
 
 <body class="auth-pending">
 
-<!-- ICQ-style pixel flower sprite (inline SVG) -->
+<!-- pixel sprites: ICQ-style flower (sidebar/status bar) + Hangul 97 ㅎ logo -->
 <svg class="icq-sprite" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="icq-flower" viewBox="0 0 16 16">
     <rect x="6" y="1" width="4" height="4" fill="#19b51f"/>
@@ -41,17 +41,168 @@
     <rect x="6" y="6" width="4" height="4" fill="#ffe600"/>
     <rect x="7" y="7" width="2" height="2" fill="#fff36d"/>
   </symbol>
+  <symbol id="hwp-logo" viewBox="0 0 16 16">
+    <g fill="#ffd84d">
+      <rect x="5" y="1" width="6" height="1"/>
+      <rect x="5" y="2" width="6" height="1"/>
+      <rect x="3" y="4" width="10" height="1"/>
+      <rect x="3" y="5" width="10" height="1"/>
+      <rect x="7" y="6" width="2" height="1"/>
+      <rect x="5" y="7" width="6" height="1"/>
+      <rect x="4" y="8" width="8" height="1"/>
+      <rect x="4" y="9" width="2" height="1"/>
+      <rect x="10" y="9" width="2" height="1"/>
+      <rect x="3" y="10" width="3" height="1"/>
+      <rect x="10" y="10" width="3" height="1"/>
+      <rect x="3" y="11" width="3" height="1"/>
+      <rect x="10" y="11" width="3" height="1"/>
+      <rect x="4" y="12" width="2" height="1"/>
+      <rect x="10" y="12" width="2" height="1"/>
+      <rect x="4" y="13" width="8" height="1"/>
+      <rect x="5" y="14" width="6" height="1"/>
+      <rect x="7" y="15" width="2" height="1"/>
+    </g>
+  </symbol>
+  <symbol id="hwp-ruler-corner" viewBox="0 0 12 12">
+    <path fill="#0000a0" d="M1 1h6l2 2v7h-2v1H1z"/>
+    <path fill="#ffffff" d="M2 2h4l2 2v6H2z"/>
+    <path fill="#0000a0" d="M2 2h4v2H4v5H2z"/>
+  </symbol>
 </svg>
 
 <div class="window" id="icqWindow">
+  <!-- Hangul 97 title bar -->
   <div class="titlebar">
-    <svg class="titlebar-flower" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icq-flower"></use></svg>
-    <span class="titlebar-title">ICQ — 채팅 메모</span>
-    <div class="window-controls" aria-hidden="true">
-      <span class="win-btn">_</span>
-      <span class="win-btn">□</span>
-      <a class="win-btn win-close" href="./index.html" title="메인으로" aria-label="창 닫고 메인으로" tabindex="-1">×</a>
+    <svg class="titlebar-logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><use href="#hwp-logo"></use></svg>
+    <span class="titlebar-title" id="hwpFilename">noname01.hwp</span>
+    <div class="window-controls">
+      <span class="win-btn" aria-hidden="true">_</span>
+      <span class="win-btn" aria-hidden="true">□</span>
+      <a class="win-btn win-close" href="./index.html" title="메인으로" aria-label="창 닫고 메인으로">×</a>
     </div>
+  </div>
+
+  <!-- Hangul 97 menu bar -->
+  <nav class="menubar" id="hwpMenubar" role="menubar" aria-label="한글 97 메뉴">
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="file">파일</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="edit">편집</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="view">보기</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="insert">입력</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="shape">모양</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="tools">도구</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="table">표</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="window">창</button>
+    <button class="menu-item" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="help">도움말</button>
+  </nav>
+
+  <!-- Hangul 97 icon toolbar -->
+  <div class="hwp-toolbar" role="toolbar" aria-label="한글 97 도구 상자">
+    <span class="tb-grip" aria-hidden="true"></span>
+    <button class="hwp-tool editor-only" id="newDocBtn" type="button" title="새 메모" aria-label="새 메모"></button>
+    <button class="hwp-tool editor-only" id="importDocBtn" type="button" title="JSON 불러오기" aria-label="JSON 불러오기"></button>
+    <button class="hwp-tool" id="exportBtn" type="button" title=".md 저장" aria-label=".md 저장"></button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <span class="hwp-tool dec" aria-hidden="true" title="프린터">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#000" d="M4 1h8v4H4z"/>
+        <path fill="#fff" d="M5 2h6v3H5z"/>
+        <rect x="1" y="5" width="14" height="6" fill="#000"/>
+        <rect x="2" y="6" width="12" height="4" fill="#c0c0c0"/>
+        <rect x="10" y="7" width="2" height="1" fill="#008000"/>
+        <path fill="#000" d="M4 10h8v5H4z"/>
+        <path fill="#fff" d="M5 11h6v3H5z"/>
+        <rect x="6" y="12" width="4" height="1" fill="#000080"/>
+      </svg>
+    </span>
+    <span class="hwp-tool dec" aria-hidden="true" title="인쇄 미리보기">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#000" d="M1 2h14v10H1z"/>
+        <rect x="2" y="3" width="12" height="8" fill="#000080"/>
+        <rect x="4" y="4" width="6" height="1" fill="#fff"/>
+        <rect x="4" y="6" width="5" height="1" fill="#fff"/>
+        <rect x="4" y="8" width="7" height="1" fill="#fff"/>
+        <rect x="5" y="12" width="6" height="2" fill="#000"/>
+        <rect x="3" y="14" width="10" height="1" fill="#000"/>
+      </svg>
+    </span>
+    <span class="hwp-tool dec" aria-hidden="true" title="차트">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="1" height="14" fill="#000"/>
+        <rect x="1" y="14" width="14" height="1" fill="#000"/>
+        <rect x="3" y="9" width="2" height="5" fill="#0000c0"/>
+        <rect x="6" y="6" width="2" height="8" fill="#ff0000"/>
+        <rect x="9" y="3" width="2" height="11" fill="#0000c0"/>
+        <rect x="12" y="7" width="2" height="7" fill="#ff0000"/>
+      </svg>
+    </span>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button class="hwp-tool" id="copyBtn" type="button" title="마크다운 복사" aria-label="마크다운 복사"></button>
+    <button class="hwp-tool editor-only" id="labelsBtn" type="button" title="화자 이름" aria-label="화자 이름"></button>
+    <button class="hwp-tool" id="themeBtn" type="button" title="다크 모드로" aria-label="테마 바꾸기"></button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <span class="hwp-tool dec" aria-hidden="true" title="찾기">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <circle cx="6.5" cy="6.5" r="4.6" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+        <path d="M10 10l4.5 4.5" stroke="#000000" stroke-width="2.4"/>
+        <text x="4.2" y="8.6" font-size="5.6" font-weight="700" font-family="'Gulim','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif" fill="#000000">가</text>
+      </svg>
+    </span>
+    <span class="hwp-tool dec" aria-hidden="true" title="표">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#000" d="M1 2h14v12H1z"/>
+        <rect x="2" y="3" width="12" height="2" fill="#000080"/>
+        <rect x="2" y="5" width="12" height="8" fill="#fff"/>
+        <rect x="2" y="7" width="12" height="1" fill="#000"/>
+        <rect x="2" y="10" width="12" height="1" fill="#000"/>
+        <rect x="5" y="3" width="1" height="10" fill="#000"/>
+        <rect x="10" y="3" width="1" height="10" fill="#000"/>
+      </svg>
+    </span>
+  </div>
+
+  <!-- Hangul 97 formatting bar (desktop) -->
+  <div class="hwp-formatbar" role="toolbar" aria-label="한글 97 서식 도구" aria-hidden="true">
+    <span class="fmt-pill fmt-style"><span class="fmt-style-ico">스</span><span>바탕글</span><span class="fmt-caret"></span></span>
+    <span class="tb-sep"></span>
+    <span class="fmt-item fmt-t"><b class="fmt-T">T</b><span>대표</span></span>
+    <span class="fmt-pill"><span class="fmt-g">가</span><span>신명조</span><span class="fmt-caret"></span></span>
+    <span class="fmt-pill fmt-size"><span class="fmt-g">가</span><span>10</span><span class="fmt-caret"></span></span>
+    <span class="tb-sep"></span>
+    <span class="fmt-chars">
+      <span class="fmt-ch fc-b">가</span>
+      <span class="fmt-ch fc-i">가</span>
+      <span class="fmt-ch fc-u">가</span>
+      <span class="fmt-ch fc-c"><i></i>가</span>
+    </span>
+    <span class="tb-sep"></span>
+    <span class="fmt-aligns">
+      <span class="fmt-align on">
+        <svg viewBox="0 0 14 14" shape-rendering="crispEdges"><rect x="1" y="1" width="12" height="2" fill="currentColor"/><rect x="1" y="4" width="7" height="2" fill="currentColor"/><rect x="1" y="7" width="12" height="2" fill="currentColor"/><rect x="1" y="10" width="7" height="2" fill="currentColor"/></svg>
+      </span>
+      <span class="fmt-align">
+        <svg viewBox="0 0 14 14" shape-rendering="crispEdges"><rect x="1" y="1" width="12" height="2" fill="currentColor"/><rect x="3.5" y="4" width="7" height="2" fill="currentColor"/><rect x="1" y="7" width="12" height="2" fill="currentColor"/><rect x="3.5" y="10" width="7" height="2" fill="currentColor"/></svg>
+      </span>
+      <span class="fmt-align">
+        <svg viewBox="0 0 14 14" shape-rendering="crispEdges"><rect x="1" y="1" width="12" height="2" fill="currentColor"/><rect x="6" y="4" width="7" height="2" fill="currentColor"/><rect x="1" y="7" width="12" height="2" fill="currentColor"/><rect x="6" y="10" width="7" height="2" fill="currentColor"/></svg>
+      </span>
+      <span class="fmt-align">
+        <svg viewBox="0 0 14 14" shape-rendering="crispEdges"><rect x="1" y="1" width="12" height="2" fill="currentColor"/><rect x="1" y="4" width="12" height="2" fill="currentColor"/><rect x="1" y="7" width="12" height="2" fill="currentColor"/><rect x="1" y="10" width="12" height="2" fill="currentColor"/></svg>
+      </span>
+    </span>
+    <span class="tb-sep"></span>
+    <span class="fmt-item fmt-zoom">
+      <svg viewBox="0 0 12 14" shape-rendering="crispEdges"><path d="M6 1l3 4H3z" fill="var(--hwp-blue)"/><path d="M6 13l3-4H3z" fill="var(--hwp-blue)"/></svg>
+      160%
+    </span>
+    <span class="tb-sep"></span>
+    <span class="fmt-item fmt-zoom">
+      <svg viewBox="0 0 12 14" shape-rendering="crispEdges"><rect x="1" y="2" width="10" height="2" fill="currentColor"/><rect x="1" y="6" width="10" height="2" fill="currentColor"/><rect x="1" y="10" width="10" height="2" fill="currentColor"/></svg>
+      1
+    </span>
+    <span class="fmt-item fmt-zoom">
+      <svg viewBox="0 0 14 14" shape-rendering="crispEdges"><circle cx="6" cy="6" r="4" fill="#ffffff" stroke="var(--hwp-blue)" stroke-width="1.6"/><path d="M9 9l3.5 3.5" stroke="var(--hwp-blue)" stroke-width="2"/><rect x="4" y="4" width="4" height="1" fill="var(--hwp-blue)"/><rect x="4" y="6" width="3" height="1" fill="var(--hwp-blue)"/></svg>
+      100%
+    </span>
   </div>
 
   <div class="app" id="app">
@@ -76,20 +227,28 @@
     </aside>
     <div class="backdrop" id="backdrop"></div>
     <main class="main">
-      <header class="topbar" role="toolbar" aria-label="채팅 메모 도구">
+      <header class="topbar" aria-label="현재 메모 방">
         <button class="icon-btn" id="sidebarToggle" type="button" title="사이드바 열기·접기" aria-label="사이드바 열기·접기"></button>
         <div class="room-head">
           <div class="room-title" id="roomTitle"></div>
           <div class="room-meta" id="roomMeta"></div>
         </div>
-        <div class="top-actions">
-          <button class="ghost-btn editor-only" id="labelsBtn" type="button" title="화자 이름 바꾸기"></button>
-          <button class="icon-btn" id="themeBtn" type="button" title="다크 모드 전환" aria-label="테마 바꾸기"></button>
-          <div class="top-divider"></div>
-          <button class="ghost-btn" id="copyBtn" type="button" title="마크다운으로 복사"></button>
-          <button class="solid-btn" id="exportBtn" type="button" title=".md 파일로 저장"></button>
-        </div>
       </header>
+
+      <!-- Hangul 97 horizontal ruler -->
+      <div class="hwp-ruler" aria-hidden="true">
+        <span class="ruler-corner"><svg viewBox="0 0 12 12" shape-rendering="crispEdges"><use href="#hwp-ruler-corner"></use></svg></span>
+        <div class="ruler-track">
+          <span class="ruler-num" style="left:1.5%">0</span>
+          <span class="ruler-num" style="left:32.5%">5</span>
+          <span class="ruler-num" style="left:63.5%">10</span>
+          <span class="ruler-num" style="left:94.5%">15</span>
+          <span class="ruler-tri" style="left:16.5%"></span>
+          <span class="ruler-tri" style="left:47.5%"></span>
+          <span class="ruler-tri" style="left:78.5%"></span>
+          <span class="ruler-indent" style="left:3.2%"></span>
+        </div>
+      </div>
 
       <div class="notice-wrap" id="noticeWrap" hidden>
         <div class="notice" role="alert">
@@ -130,6 +289,8 @@
       </footer>
     </main>
   </div>
+
+  <div class="menu-pop" id="hwpMenuPop" role="menu" hidden></div>
 
   <div class="statusbar" role="status" aria-label="ICQ 상태">
     <span class="status-item status-online">
