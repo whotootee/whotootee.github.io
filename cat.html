@@ -20,27 +20,13 @@
       } catch (e) {}
     </script>
 
-    <link rel="stylesheet" href="./css/chat_memo.css">
+    <link rel="stylesheet" href="./css/chat_memo.css?v=20261220-hwp97b">
 </head>
 
 <body class="auth-pending">
 
-<!-- pixel sprites: ICQ-style flower (sidebar/status bar) + Hangul 97 ㅎ logo -->
-<svg class="icq-sprite" width="0" height="0" aria-hidden="true" focusable="false">
-  <symbol id="icq-flower" viewBox="0 0 16 16">
-    <rect x="6" y="1" width="4" height="4" fill="#19b51f"/>
-    <rect x="11" y="2" width="3" height="3" fill="#0d8f15"/>
-    <rect x="11" y="6" width="4" height="4" fill="#19b51f"/>
-    <rect x="11" y="11" width="3" height="3" fill="#0d8f15"/>
-    <rect x="6" y="11" width="4" height="4" fill="#19b51f"/>
-    <rect x="2" y="11" width="3" height="3" fill="#0d8f15"/>
-    <rect x="1" y="6" width="4" height="4" fill="#19b51f"/>
-    <rect x="2" y="2" width="3" height="3" fill="#0d8f15"/>
-    <rect x="7" y="2" width="2" height="2" fill="#70e24a"/>
-    <rect x="3" y="4" width="2" height="2" fill="#d7191c"/>
-    <rect x="6" y="6" width="4" height="4" fill="#ffe600"/>
-    <rect x="7" y="7" width="2" height="2" fill="#fff36d"/>
-  </symbol>
+<!-- pixel sprites: Hangul 97 ㅎ logo + ruler corner -->
+<svg class="hwp-sprite" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="hwp-logo" viewBox="0 0 16 16">
     <g fill="#ffd84d">
       <rect x="5" y="1" width="6" height="1"/>
@@ -207,16 +193,6 @@
 
   <div class="app" id="app">
     <aside class="sidebar" id="sidebar" aria-label="메모 방 목록">
-      <div class="side-top">
-        <div class="brand">
-          <svg class="brand-flower" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icq-flower"></use></svg>
-          <span>메모 방</span>
-        </div>
-        <button class="icon-btn" id="collapseBtn" type="button" title="사이드바 접기" aria-label="사이드바 접기"></button>
-      </div>
-      <button class="new-room-btn editor-only" id="newRoomBtn" type="button"></button>
-      <button class="new-room-btn import-btn editor-only" id="importJsonBtn" type="button" title="chat_memo_data.json 불러오기"></button>
-      <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
       <div class="room-list" id="roomList"></div>
       <div class="side-foot" id="saveFoot"><span class="dot"></span><span id="saveState">불러오는 중…</span></div>
       <div class="side-links">
@@ -224,6 +200,7 @@
         <a href="./admin.html" class="visitor-only">로그인</a>
         <a href="./admin.html" class="editor-only">관리자</a>
       </div>
+      <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
     </aside>
     <div class="backdrop" id="backdrop"></div>
     <main class="main">
@@ -292,20 +269,20 @@
 
   <div class="menu-pop" id="hwpMenuPop" role="menu" hidden></div>
 
-  <div class="statusbar" role="status" aria-label="ICQ 상태">
+  <div class="statusbar" role="status" aria-label="한글 97 상태">
     <span class="status-item status-online">
-      <svg class="status-flower" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icq-flower"></use></svg>
+      <span class="status-dot" aria-hidden="true"></span>
       <span>Online</span>
     </span>
     <span class="status-item status-message">채팅 메모 · 연결됨</span>
-    <span class="status-item status-clock">ICQ 2000</span>
+    <span class="status-item status-clock">한글 97</span>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-layer" id="modalLayer" hidden></div>
 
-<script type="module" src="./js/chat_memo.js"></script>
+<script type="module" src="./js/chat_memo.js?v=20261220-hwp97b"></script>
 
 </body>
 

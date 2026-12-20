@@ -40,7 +40,6 @@ const RULE_TEXT = "match /chat_memo/{document=**} {\n  allow read: if true;\n  a
 
 const ICONS = {
   panel: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#ffffff"/><path fill="#000" d="M1 2h14v1H1zM1 13h14v1H1zM1 2h1v12H1zM14 2h1v12h-1z"/><rect x="2" y="3" width="5" height="10" fill="#000080"/><rect x="8" y="4" width="6" height="1" fill="#000"/><rect x="8" y="7" width="6" height="1" fill="#000"/><rect x="8" y="10" width="4" height="1" fill="#000"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
   /* Hangul 97 pixel toolbar icons (16×16, crisp edges) */
@@ -50,11 +49,7 @@ const ICONS = {
   openFolder: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 3h5l1 2h8v9H1z"/><path fill="#e0a800" d="M2 4h3l1 2h8v1H2z"/><path fill="#000" d="M4 6h11l-2 8H1z"/><path fill="#ffff00" d="M5 7h9l-1 6H3z"/><path fill="#fff28a" d="M5 7h9v1H5z"/></svg>',
   copy: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M2 1h8v11H2z"/><path fill="#fff" d="M3 2h6v9H3z"/><path fill="#808080" d="M4 4h4v1H4zM4 6h4v1H4z"/><path fill="#000" d="M6 4h8v11H6z"/><path fill="#fff" d="M7 5h6v9H7z"/><path fill="#000080" d="M8 7h4v1H8zM8 9h4v1H8zM8 11h3v1H8z"/></svg>',
   save: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 1h11l3 3v11H1z"/><path fill="#c0c0c0" d="M4 2h7v5H4z"/><path fill="#404040" d="M8 2h2v4H8z"/><path fill="#fff" d="M4 9h8v6H4z"/><path fill="#000080" d="M5 10h6v1H5z"/><path fill="#808080" d="M5 12h6v1H5z"/></svg>',
-  gadada: '<svg viewBox="0 0 16 16" aria-hidden="true"><text x="0" y="7.5" font-size="7.5" font-weight="800" font-family="Gulim, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" fill="#0000d0">가</text><text x="7.5" y="7.5" font-size="7.5" font-weight="800" font-family="Gulim, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" fill="#008080">나</text><text x="3.5" y="14.5" font-size="7.5" font-weight="800" font-family="Gulim, Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif" fill="#111111">다</text></svg>',
-  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
-  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>',
-  chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
-  flower: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#icq-flower"></use></svg>'
+  gadada: '<svg viewBox="0 0 16 16" aria-hidden="true"><text x="0" y="7.5" font-size="7.5" font-weight="800" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR, sans-serif" fill="#0000d0">가</text><text x="7.5" y="7.5" font-size="7.5" font-weight="800" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR, sans-serif" fill="#008080">나</text><text x="3.5" y="14.5" font-size="7.5" font-weight="800" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR, sans-serif" fill="#111111">다</text></svg>'
 };
 
 /* ---------- 상태 ---------- */
@@ -261,10 +256,36 @@ function describeWriteError(error, fallback) {
 }
 
 /* ---------- Firestore 실시간 구독 ---------- */
+// 로그인 여부와 관계없이 방 목록이 늦게 도착하거나 연결이 막혔을 때
+// 빈 화면("불러오는 중…")에 갇히지 않도록 안내하고, 도착하면 조용히 닫는다.
+let roomsTimeoutTimer = null;
+let messagesTimeoutTimer = null;
+let timeoutNoticeShown = false;
+function clearRoomsTimeout() {
+  if (roomsTimeoutTimer) { clearTimeout(roomsTimeoutTimer); roomsTimeoutTimer = null; }
+  if (timeoutNoticeShown) {
+    timeoutNoticeShown = false;
+    if (!state.loadError) hideNotice();
+  }
+}
+function armRoomsTimeout() {
+  if (roomsTimeoutTimer) clearTimeout(roomsTimeoutTimer);
+  roomsTimeoutTimer = setTimeout(() => {
+    roomsTimeoutTimer = null;
+    if (state.roomsLoaded || state.loadError) return;
+    timeoutNoticeShown = true;
+    showNotice({
+      title: "메모를 불러오는 데 시간이 걸리고 있어요",
+      body: "네트워크 연결을 확인하거나 잠시 후 ‘다시 시도’를 눌러 주세요."
+    });
+  }, 12000);
+}
+
 function startRoomsListener() {
   if (unsubRooms) return;
   const roomsRef = collection(db, ROOMS_COLLECTION);
   unsubRooms = onSnapshot(roomsRef, (snap) => {
+    clearRoomsTimeout();
     state.roomsLoaded = true;
     state.loadError = null;
     state.rooms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -272,6 +293,8 @@ function startRoomsListener() {
     render();
     subscribeActiveMessages();
   }, (error) => {
+    if (roomsTimeoutTimer) { clearTimeout(roomsTimeoutTimer); roomsTimeoutTimer = null; }
+    timeoutNoticeShown = false;
     state.roomsLoaded = true;
     handleLoadError(error);
     render();
@@ -294,11 +317,13 @@ function subscribeActiveMessages() {
   const roomId = state.activeRoomId;
   if (subscribedRoomId === roomId && (unsubMessages || !roomId)) return;
   if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+  if (messagesTimeoutTimer) { clearTimeout(messagesTimeoutTimer); messagesTimeoutTimer = null; }
   subscribedRoomId = roomId;
   state.messagesReady = roomId ? !!state.messagesByRoom[roomId] : false;
   if (!roomId) { render(); return; }
   const msgsRef = collection(db, ROOMS_COLLECTION, roomId, "messages");
   unsubMessages = onSnapshot(msgsRef, (snap) => {
+    clearMessagesTimeout();
     const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     list.sort(compareMessages);
     state.messagesByRoom[roomId] = list;
@@ -307,12 +332,30 @@ function subscribeActiveMessages() {
       render({ scroll: "bottom" });
     }
   }, (error) => {
+    clearMessagesTimeout();
     if (state.activeRoomId === roomId) {
       state.messagesReady = true;
       handleLoadError(error);
       render();
     }
   });
+  messagesTimeoutTimer = setTimeout(() => {
+    messagesTimeoutTimer = null;
+    if (state.activeRoomId !== roomId || state.messagesReady || state.loadError) return;
+    timeoutNoticeShown = true;
+    showNotice({
+      title: "메모를 불러오는 데 시간이 걸리고 있어요",
+      body: "네트워크 연결을 확인하거나 잠시 후 ‘다시 시도’를 눌러 주세요."
+    });
+  }, 12000);
+}
+
+function clearMessagesTimeout() {
+  if (messagesTimeoutTimer) { clearTimeout(messagesTimeoutTimer); messagesTimeoutTimer = null; }
+  if (timeoutNoticeShown) {
+    timeoutNoticeShown = false;
+    if (!state.loadError) hideNotice();
+  }
 }
 
 /* ---------- 토스트 ---------- */
@@ -407,7 +450,7 @@ function renderSidebar() {
   }
   const rooms = roomsSorted();
   if (!rooms.length) {
-    appendRoomEmpty(list, state.editor ? "아직 메모 방이 없어요.\n위의 ‘새 메모’로 시작해 보세요." : "아직 메모 방이 없어요.");
+    appendRoomEmpty(list, state.editor ? "아직 메모 방이 없어요.\n위쪽 툴바의 새 문서 아이콘으로 시작해 보세요." : "아직 메모 방이 없어요.");
     return;
   }
   for (const room of rooms) {
@@ -416,11 +459,6 @@ function renderSidebar() {
     item.dataset.id = room.id;
     item.setAttribute("role", "button");
     item.tabIndex = 0;
-    const flower = document.createElement("span");
-    flower.className = "room-flower";
-    flower.setAttribute("aria-hidden", "true");
-    flower.innerHTML = ICONS.flower;
-    item.appendChild(flower);
     if (canEdit() && editingRoomId === room.id) {
       const input = document.createElement("input");
       input.className = "room-rename";
@@ -1231,8 +1269,8 @@ function buildImportPlan(payload) {
 async function importJsonFile(file) {
   if (!canEdit() || importingJson || !file) return;
   importingJson = true;
-  const btn = $("importJsonBtn");
-  btn.disabled = true;
+  const btn = $("importDocBtn");
+  if (btn) btn.disabled = true;
   try {
     let payload;
     try {
@@ -1267,7 +1305,7 @@ async function importJsonFile(file) {
     showToast(describeWriteError(error, "JSON을 불러오지 못했어요"));
   } finally {
     importingJson = false;
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
     const input = $("importJsonInput");
     if (input) input.value = "";
   }
@@ -1496,89 +1534,95 @@ function initHwpMenu() {
 
 /* ---------- 이벤트 연결 ---------- */
 function bindEvents() {
-  $("sidebarToggle").innerHTML = ICONS.panel;
-  $("collapseBtn").innerHTML = ICONS.chevronLeft;
-  $("newRoomBtn").innerHTML = ICONS.plus + "<span>새 메모</span>";
-  $("importJsonBtn").innerHTML = ICONS.upload + "<span>JSON 불러오기</span>";
-  $("newDocBtn").innerHTML = ICONS.newDoc;
-  $("importDocBtn").innerHTML = ICONS.openFolder;
-  $("labelsBtn").innerHTML = ICONS.gadada;
-  $("copyBtn").innerHTML = ICONS.copy;
-  $("exportBtn").innerHTML = ICONS.save;
+  // 화면 요소 하나가 없거나 오래된 캐시와 섞여도 전체 초기화가 멈추지 않도록
+  // 모든 요소 접근을 null-안전하게 묶는다.
+  const setHTML = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+
+  setHTML("sidebarToggle", ICONS.panel);
+  setHTML("newDocBtn", ICONS.newDoc);
+  setHTML("importDocBtn", ICONS.openFolder);
+  setHTML("labelsBtn", ICONS.gadada);
+  setHTML("copyBtn", ICONS.copy);
+  setHTML("exportBtn", ICONS.save);
   updateThemeButton();
 
-  $("newRoomBtn").addEventListener("click", createRoom);
-  $("newDocBtn").addEventListener("click", createRoom);
+  on("newDocBtn", "click", createRoom);
   const pickImportFile = () => {
     if (!canEdit()) return;
-    $("importJsonInput").click();
+    const input = $("importJsonInput");
+    if (input) input.click();
   };
-  $("importJsonBtn").addEventListener("click", pickImportFile);
-  $("importDocBtn").addEventListener("click", pickImportFile);
+  on("importDocBtn", "click", pickImportFile);
   initHwpMenu();
-  $("importJsonInput").addEventListener("change", (e) => {
+  on("importJsonInput", "change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) importJsonFile(file);
   });
-  $("sidebarToggle").addEventListener("click", () => setSidebarCollapsed(!sidebarCollapsed));
-  $("collapseBtn").addEventListener("click", () => setSidebarCollapsed(true));
-  $("backdrop").addEventListener("click", () => setSidebarCollapsed(true));
-  $("themeBtn").addEventListener("click", toggleTheme);
-  $("labelsBtn").addEventListener("click", openLabelsModal);
-  $("copyBtn").addEventListener("click", copyMarkdown);
-  $("exportBtn").addEventListener("click", exportMarkdown);
-  $("spkMe").addEventListener("click", () => setSpeaker("me"));
-  $("spkOther").addEventListener("click", () => setSpeaker("other"));
-  $("sendBtn").addEventListener("click", sendMessage);
-  $("noticeClose").addEventListener("click", hideNotice);
-  $("noticeRetry").addEventListener("click", () => window.location.reload());
+  on("sidebarToggle", "click", () => setSidebarCollapsed(!sidebarCollapsed));
+  on("backdrop", "click", () => setSidebarCollapsed(true));
+  on("themeBtn", "click", toggleTheme);
+  on("labelsBtn", "click", openLabelsModal);
+  on("copyBtn", "click", copyMarkdown);
+  on("exportBtn", "click", exportMarkdown);
+  on("spkMe", "click", () => setSpeaker("me"));
+  on("spkOther", "click", () => setSpeaker("other"));
+  on("sendBtn", "click", sendMessage);
+  on("noticeClose", "click", hideNotice);
+  on("noticeRetry", "click", () => window.location.reload());
 
   const titleEl = $("roomTitle");
-  titleEl.addEventListener("click", (e) => {
-    if (!canEdit()) return;
-    if (e.target && e.target.tagName === "INPUT") return;
-    beginTitleEdit();
-  });
-  titleEl.addEventListener("keydown", (e) => {
-    if (!canEdit() || e.target !== titleEl || editingTitle) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); beginTitleEdit(); }
-  });
+  if (titleEl) {
+    titleEl.addEventListener("click", (e) => {
+      if (!canEdit()) return;
+      if (e.target && e.target.tagName === "INPUT") return;
+      beginTitleEdit();
+    });
+    titleEl.addEventListener("keydown", (e) => {
+      if (!canEdit() || e.target !== titleEl || editingTitle) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); beginTitleEdit(); }
+    });
+  }
 
   let isComposingLocal = false;
-  inputEl.addEventListener("input", () => { autoResizeInput(); updateSendDisabled(); });
-  inputEl.addEventListener("keydown", (e) => {
-    if (!canEdit()) return;
-    const isTab = (e.key === "Tab" || e.code === "Tab");
-    if (isTab && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      e.preventDefault();
-      if (isComposingLocal) {
-        // 한글 조합 중에 Tab을 누르면 조합 중인 글자를 먼저 확정한다.
-        try { inputEl.blur(); } catch (err) { /* 무시 */ }
-        isComposingLocal = false;
-        toggleSpeaker();
-        try { inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length); } catch (err) { /* 무시 */ }
-      } else {
-        toggleSpeaker();
+  if (inputEl) {
+    inputEl.addEventListener("input", () => { autoResizeInput(); updateSendDisabled(); });
+    inputEl.addEventListener("keydown", (e) => {
+      if (!canEdit()) return;
+      const isTab = (e.key === "Tab" || e.code === "Tab");
+      if (isTab && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        if (isComposingLocal) {
+          // 한글 조합 중에 Tab을 누르면 조합 중인 글자를 먼저 확정한다.
+          try { inputEl.blur(); } catch (err) { /* 무시 */ }
+          isComposingLocal = false;
+          toggleSpeaker();
+          try { inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length); } catch (err) { /* 무시 */ }
+        } else {
+          toggleSpeaker();
+        }
+        return;
       }
-      return;
-    }
-    // 한글·일본어 등 IME 조합 중 Enter는 '글자 확정'용이므로 전송하지 않는다.
-    // (Safari는 compositionend가 먼저 와서 isComposing이 false이고 keyCode가 229로 온다.)
-    if (e.isComposing || e.keyCode === 229) return;
-    if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
-      e.preventDefault();
-      sendMessage();
-    }
-  });
-  inputEl.addEventListener("compositionstart", () => { isComposingLocal = true; });
-  inputEl.addEventListener("compositionend", () => { isComposingLocal = false; });
+      // 한글·일본어 등 IME 조합 중 Enter는 '글자 확정'용이므로 전송하지 않는다.
+      // (Safari는 compositionend가 먼저 와서 isComposing이 false이고 keyCode가 229로 온다.)
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    inputEl.addEventListener("compositionstart", () => { isComposingLocal = true; });
+    inputEl.addEventListener("compositionend", () => { isComposingLocal = false; });
+  }
 
-  modalLayer.addEventListener("click", (e) => {
-    if (e.target !== modalLayer) return;
-    if (modalCancel) modalCancel(); else closeModal();
-  });
+  if (modalLayer) {
+    modalLayer.addEventListener("click", (e) => {
+      if (e.target !== modalLayer) return;
+      if (modalCancel) modalCancel(); else closeModal();
+    });
+  }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modalLayer.hidden) {
+    if (e.key === "Escape" && modalLayer && !modalLayer.hidden) {
       if (e.isComposing || e.keyCode === 229) return;
       if (modalCancel) modalCancel(); else { closeModal(); focusInput(); }
     }
@@ -1605,6 +1649,7 @@ function init() {
   render();
   autoResizeInput();
   startRoomsListener();
+  armRoomsTimeout();
 
   onAuthStateChanged(auth, handleAuth);
 
