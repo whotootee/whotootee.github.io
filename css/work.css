@@ -15,8 +15,6 @@ body {
     height: 100%;
 
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -481,7 +479,7 @@ textarea {
     font-weight: 500;
 
 
-    color: #333;
+    color: #111;
 
 
     white-space: nowrap;
@@ -533,7 +531,7 @@ textarea {
     line-height: 1.8;
 
 
-    color: #222;
+    color: #000;
 
 }
 
@@ -551,7 +549,7 @@ textarea {
     font-size: 15px;
 
 
-    color: #333;
+    color: #000;
 
 
     line-height: 1.4;
@@ -566,6 +564,8 @@ textarea {
 .review-text {
 
     flex-shrink: 0;
+
+    color: #000;
 
     white-space: pre-wrap;
 

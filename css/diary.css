@@ -22,8 +22,6 @@ body {
     overflow-y: auto;
 
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -211,7 +209,7 @@ textarea {
   white-space: nowrap;
   font-size: 12px;
   font-weight: 500;
-  color: #333;
+  color: #111;
 }
 
 .mac-content {
@@ -225,11 +223,12 @@ textarea {
   padding: 24px 26px;
   font-size: 14px;
   line-height: 1.8;
-  color: #222;
+  color: #000;
 }
 
 .entry-content {
   flex-shrink: 0;
+  color: #000;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: break-word;
