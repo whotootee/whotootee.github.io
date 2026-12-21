@@ -519,6 +519,11 @@ textarea {
     -webkit-overflow-scrolling: touch;
 
 
+    display: flex;
+
+    flex-direction: column;
+
+
     padding: 24px 26px;
 
 
@@ -540,6 +545,9 @@ textarea {
 
 .modal-review-title {
 
+    flex-shrink: 0;
+
+
     font-size: 15px;
 
 
@@ -557,6 +565,8 @@ textarea {
 
 .review-text {
 
+    flex-shrink: 0;
+
     white-space: pre-wrap;
 
     overflow-wrap: break-word;
@@ -564,7 +574,7 @@ textarea {
     word-break: break-word;
 
 
-    margin-bottom: 40px;
+    margin-bottom: 0;
 
 }
 
@@ -586,6 +596,8 @@ textarea {
 
 .review-footer {
 
+    flex-shrink: 0;
+
     display: flex;
 
     align-items: center;
@@ -593,6 +605,11 @@ textarea {
     justify-content: space-between;
 
     gap: 12px;
+
+
+    margin-top: auto;
+
+    padding-top: 20px;
 
 }
 
