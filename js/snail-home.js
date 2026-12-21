@@ -1,7 +1,16 @@
-/* Floating pixel-snail home button
- * A dot-art snail that starts near the lower-right (about 70% across,
- * slightly raised from the bottom) and crawls slowly left and right,
- * turning around (scaleX(-1)) whenever it reaches the edge of the screen.
+/* Floating photo-snail home button
+ * A cut-out photo of a snail (img/snail-home.png) that crawls slowly
+ * left and right. On most pages it starts near the lower-right (about
+ * 70% across, slightly raised from the bottom) and turns around
+ * (scaleX(-1)) whenever it reaches the edge of the screen.
+ *
+ * The cut-out faces right, so crawling right uses scaleX(1) and
+ * crawling left mirrors it with scaleX(-1).
+ *
+ * On guestbook.html (where .guestbook-form exists) it does not float
+ * at the bottom: it crawls left and right inside the empty margin
+ * above the name / message form so it never covers the form or list.
+ *
  * Visibility is controlled by css/snail-home.css (hidden on cat.html
  * while auth is pending or while the editor is signed in).
  */
@@ -9,7 +18,9 @@
   "use strict";
 
   var HOME = "./index.html";
-  var IMG_SRC = "./img/snail-home.png";
+  var IMG_SRC = "./img/snail-home.png?v=20261221-3";
+  var IMG_W = 280;
+  var IMG_H = 123;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   var el = null;
@@ -38,8 +49,8 @@
     var img = document.createElement("img");
     img.src = IMG_SRC;
     img.alt = "";
-    img.width = 63;
-    img.height = 47;
+    img.width = IMG_W;
+    img.height = IMG_H;
     img.draggable = false;
 
     span.appendChild(img);
@@ -52,22 +63,40 @@
     return !!el && el.getClientRects().length > 0;
   }
 
+  function guestbookForm() {
+    return document.querySelector(".guestbook-form");
+  }
+
   function metrics() {
     var w = window.innerWidth;
     var h = window.innerHeight;
-    var gw = el.offsetWidth || 126;
-    var gh = el.offsetHeight || 94;
-    // "slightly lifted off the floor": 8% of the viewport, clamped
-    var gap = Math.min(96, Math.max(40, h * 0.08));
-    return {
+    var gw = el.offsetWidth || 92;
+    var gh = el.offsetHeight || 40;
+    var m = {
       w: w,
       h: h,
       gw: gw,
       gh: gh,
       minX: EDGE_MARGIN,
-      maxX: Math.max(EDGE_MARGIN, w - gw - EDGE_MARGIN),
-      y: Math.max(12, h - gh - gap)
+      maxX: Math.max(EDGE_MARGIN, w - gw - EDGE_MARGIN)
     };
+
+    var form = guestbookForm();
+    if (form) {
+      // guestbook: crawl inside the blank margin above the form,
+      // just a little above its top edge, never covering the form itself.
+      var top = form.getBoundingClientRect().top;
+      var y = top - gh - 6;
+      if (y < 2) y = Math.max(2, (top - gh) / 2);
+      if (y < 2) y = 2;
+      m.y = y;
+      return m;
+    }
+
+    // slightly lifted off the floor: 8% of the viewport, clamped
+    var gap = Math.min(96, Math.max(40, h * 0.08));
+    m.y = Math.max(12, h - gh - gap);
+    return m;
   }
 
   // Crawl speed in px per second: slow, a little brisker on wide screens.
