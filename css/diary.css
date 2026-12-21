@@ -1,5 +1,10 @@
 /* 기본 설정 */
 
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 html, body {
     height: 100%;
     margin: 0;
@@ -15,7 +20,16 @@ body {
     background: #ffffff;
     overflow-x: hidden;
     overflow-y: auto;
-    font-family: sans-serif;
+
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
 }
 
 
@@ -134,15 +148,17 @@ body {
   justify-content: center;
   align-items: center;
   z-index: 99999;
+  padding: 16px;
 }
 
 .hidden {
   display: none;
 }
 
+/* 맥 창 모달 */
 .mac-window {
-  width: 420px;
-  height: 320px;
+  width: min(460px, 92vw);
+  height: min(420px, 72vh);
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.3);
@@ -157,10 +173,12 @@ body {
   flex-shrink: 0;
 
   background: #f3f3f3;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
   display: flex;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 12px;
   position: relative;
+  user-select: none;
 }
 
 .mac-buttons {
@@ -172,6 +190,11 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
+  border: none;
+  padding: 0;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .close { background: #ff5f57; cursor: pointer; }
@@ -182,7 +205,12 @@ body {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
+  max-width: 68%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
+  font-weight: 500;
   color: #333;
 }
 
@@ -190,63 +218,62 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 
-  padding: 24px;
+  padding: 24px 26px;
   font-size: 14px;
   line-height: 1.8;
+  color: #222;
 }
 
 .entry-content {
   white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
   margin-bottom: 25px;
+}
+
+.entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .entry-date {
   font-size: 12px;
   color: #888;
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
+/* 링크 복사 버튼 */
+.copy-link {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border: 1px solid #e2e2e2;
+  border-radius: 7px;
+  background: #fff;
+  color: #666;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
 
-@media (max-width: 768px) {
+.copy-link:hover {
+  background: #f5f5f5;
+  color: #333;
+}
 
-    html, body {
-        width: 100%;
-    }
+.copy-link:active {
+  transform: translateY(1px);
+}
 
-    .tray-area {
-        margin-top: 20px;
-        height: 300px;
-    }
-
-    #tray {
-        width: 100%;
-        height: 300px;
-    }
-
-    .bread-btn img {
-        width: 80px;
-    }
-
-    #pagination {
-        margin-top: 15px;
-    }
-
-    #pagination button {
-        font-size: 14px;
-        padding: 5px 8px;
-    }
-
-    .mac-window {
-        width: 90%;
-        height: 70vh;
-    }
-
-    .mac-content {
-        padding: 18px;
-        font-size: 14px;
-    }
-
+.copy-link.copied {
+  color: #1a7f37;
+  border-color: #b7dfc2;
+  background: #f0faf3;
 }
 
 
