@@ -1,6 +1,6 @@
 /* =========================================================
    채팅 메모 (chat_memo) — cat.html
-   Hangul 97 (한글 97) top chrome on a floating program window:
+   화두 97 top chrome on a floating program window:
    navy title bar, gray menu bar, pixel toolbars, white ruler.
    The room sidebar, message log, composer and status bar stay in the
    retro Windows 2000 style, centered on pure #ffffff space.
@@ -69,7 +69,7 @@
   --shadow-hard: rgba(64, 64, 64, .20);
   --shadow-pop: rgba(0, 0, 0, .28);
 
-  /* Hangul 97 chrome */
+  /* 화두 97 chrome */
   --hwp-title-bg: #000080;
   --hwp-title-text: #ffffff;
   --hwp-ruler-bg: #ffffff;
@@ -219,7 +219,7 @@ body:not(.visitor) .visitor-only { display: none !important; }
   overflow: hidden;
 }
 
-/* Hangul 97 title bar: solid Windows 95/98 navy #000080, yellow pixel ㅎ */
+/* 화두 97 title bar: solid Windows 95/98 navy #000080, pixel snail-cat logo */
 .titlebar {
   flex: 0 0 auto;
   height: 22px;
@@ -268,7 +268,7 @@ body:not(.visitor) .visitor-only { display: none !important; }
 .win-close:focus-visible { outline: 1px dotted #ffffff; outline-offset: 1px; }
 
 /* =========================================================
-   Hangul 97 chrome — menu bar · icon toolbar · format bar
+   화두 97 chrome — menu bar · icon toolbar · format bar
    ========================================================= */
 .menubar {
   flex: 0 0 auto;
@@ -440,7 +440,7 @@ body:not(.visitor) .visitor-only { display: none !important; }
   border-color: var(--bevel-mid) var(--bevel-hi) var(--bevel-hi) var(--bevel-mid);
 }
 
-/* Hangul 97 horizontal ruler — white track, ticks, 0 · 5 · 10 · 15 */
+/* 화두 97 horizontal ruler — white track, ticks, 0 · 5 · 10 · 15 */
 .hwp-ruler {
   flex: 0 0 auto;
   height: 18px;
