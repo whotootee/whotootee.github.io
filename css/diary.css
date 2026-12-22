@@ -55,6 +55,7 @@ textarea {
     transform: none;
 
     width: min(600px, 100%);
+    margin: 0 auto;
     aspect-ratio: 2 / 1;
     height: auto;
 
