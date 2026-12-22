@@ -41,21 +41,22 @@ textarea {
 
 .tray-area {
     position: relative;
-    margin-top: 30px;
-    height: 400px;
+    margin-top: 22px;
+    height: auto;
 }
 
 .tray-section + .tray-section .tray-area {
-    margin-top: 6px;
+    margin-top: 4px;
 }
 
 .tray {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
+    left: auto;
+    transform: none;
 
-    width: 800px;
-    height: 400px;
+    width: min(600px, 100%);
+    aspect-ratio: 2 / 1;
+    height: auto;
 
     background-image: url("../img/tray.webp");
     background-size: 100% 100%;
@@ -73,14 +74,14 @@ textarea {
 }
 
 .bread-btn img {
-    width: 120px;
+    width: 90px;
     height: auto;
     display: block;
 }
 
 /* 짧은 다이어리 — 크루아상 */
 .bread-btn.croissant img {
-    width: 140px;
+    width: 105px;
 }
 
 /* 증기 컨테이너 */
@@ -138,7 +139,7 @@ textarea {
 
 .pagination {
   text-align: center;
-  margin-top: 20px;
+  margin-top: 12px;
 }
 
 .pagination button {
@@ -146,8 +147,8 @@ textarea {
   border: none;
   cursor: pointer;
 
-  font-size: 16px;
-  padding: 6px 10px;
+  font-size: 15px;
+  padding: 4px 8px;
 
   color: #333;
 
