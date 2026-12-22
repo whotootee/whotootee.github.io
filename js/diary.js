@@ -12,8 +12,15 @@ import {
 // DOM
 // ======================
 
-const tray = document.getElementById("tray");
-const pagination = document.getElementById("pagination");
+const trays = {
+  long: document.getElementById("tray-long"),
+  short: document.getElementById("tray-short")
+};
+
+const paginations = {
+  long: document.getElementById("pagination-long"),
+  short: document.getElementById("pagination-short")
+};
 
 const modal = document.getElementById("modal");
 const modalTitle = modal.querySelector(".title");
@@ -27,8 +34,19 @@ const closeBtn = document.getElementById("close-modal");
 
 const PER_TRAY = 8;
 
-let allData = [];
-let page = 0;
+// 위쪽: 긴 다이어리(머핀) / 아래쪽: 짧은 다이어리(크루아상)
+const TRAY_IMAGES = {
+  long: "../img/muffin.webp",
+  short: "../img/croissant.webp"
+};
+
+// kind === "short" → 짧은 다이어리 트레이, 그 외(없음·"long") → 긴 다이어리 트레이
+function trayKindOf(data) {
+  return data && data.kind === "short" ? "short" : "long";
+}
+
+let items = { long: [], short: [] };
+let page = { long: 0, short: 0 };
 
 // 지금 열려 있는 일기 id
 let currentId = null;
@@ -140,19 +158,29 @@ function closeModal({ fromPop = false } = {}) {
   }
 }
 
+function locate(id) {
+  for (const kind of ["long", "short"]) {
+    const index = items[kind].findIndex((data) => data.id === id);
+    if (index >= 0) {
+      return { kind, index, data: items[kind][index] };
+    }
+  }
+  return null;
+}
+
 function openFromId(id) {
-  const index = allData.findIndex((data) => data.id === id);
+  const found = locate(id);
 
-  if (index < 0) return false;
+  if (!found) return false;
 
-  const targetPage = Math.floor(index / PER_TRAY);
+  const targetPage = Math.floor(found.index / PER_TRAY);
 
-  if (targetPage !== page) {
-    page = targetPage;
-    renderTray();
+  if (targetPage !== page[found.kind]) {
+    page[found.kind] = targetPage;
+    renderTray(found.kind);
   }
 
-  openDiary(allData[index]);
+  openDiary(found.data);
 
   return true;
 }
@@ -194,7 +222,7 @@ window.addEventListener("popstate", () => {
 // ======================
 
 async function loadDiary() {
-  allData = [];
+  items = { long: [], short: [] };
 
   const q = query(
     collection(db, "diary"),
@@ -204,26 +232,27 @@ async function loadDiary() {
   const snapshot = await getDocs(q);
 
   snapshot.forEach((doc) => {
-    allData.push({
+    const data = {
       id: doc.id,
       ...doc.data()
-    });
+    };
+
+    items[trayKindOf(data)].push(data);
   });
 
   // ?id=... 로 들어온 경우: 해당 일기가 있는 트레이 페이지로 이동
   const wantedId = idFromUrl();
-  const index = wantedId
-    ? allData.findIndex((data) => data.id === wantedId)
-    : -1;
+  const found = wantedId ? locate(wantedId) : null;
 
-  if (index >= 0) {
-    page = Math.floor(index / PER_TRAY);
+  if (found) {
+    page[found.kind] = Math.floor(found.index / PER_TRAY);
   }
 
-  renderTray();
+  renderTray("long");
+  renderTray("short");
 
   if (wantedId) {
-    if (index >= 0) {
+    if (found) {
       openFromId(wantedId);
     } else {
       // 없는 글이거나 삭제된 글 → URL만 정리
@@ -237,24 +266,30 @@ async function loadDiary() {
 // DRAW TRAY
 // ======================
 
-function renderTray() {
+function renderTray(kind) {
+  const tray = trays[kind];
+  if (!tray) return;
+
   tray.innerHTML = "";
 
-  const start = page * PER_TRAY;
-  const end = start + PER_TRAY;
+  const list = items[kind];
 
-  const current = allData.slice(start, end);
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_TRAY));
+  if (page[kind] >= totalPages) page[kind] = totalPages - 1;
+
+  const start = page[kind] * PER_TRAY;
+  const current = list.slice(start, start + PER_TRAY);
 
   current.forEach((data, i) => {
     if (!positions[i]) return;
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "bread-btn";
+    btn.className = kind === "short" ? "bread-btn croissant" : "bread-btn";
     btn.setAttribute("aria-label", data.title || "Diary");
 
     btn.innerHTML = `
-      <img src="../img/muffin.webp" alt="">
+      <img src="${TRAY_IMAGES[kind]}" alt="">
       <span class="steam"></span>
     `;
 
@@ -268,7 +303,7 @@ function renderTray() {
     tray.appendChild(btn);
   });
 
-  renderPagination();
+  renderPagination(kind);
 }
 
 
@@ -355,23 +390,27 @@ function escapeHTML(text) {
 // PAGINATION
 // ======================
 
-function renderPagination() {
+function renderPagination(kind) {
+  const pagination = paginations[kind];
+  if (!pagination) return;
+
   pagination.innerHTML = "";
 
-  const totalPages = Math.ceil(allData.length / PER_TRAY);
+  const totalPages = Math.ceil(items[kind].length / PER_TRAY);
 
   for (let i = 0; i < totalPages; i++) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = i + 1;
 
-    if (i === page) {
+    if (i === page[kind]) {
       btn.style.fontWeight = "bold";
+      btn.setAttribute("aria-current", "page");
     }
 
     btn.onclick = () => {
-      page = i;
-      renderTray();
+      page[kind] = i;
+      renderTray(kind);
     };
 
     pagination.appendChild(btn);

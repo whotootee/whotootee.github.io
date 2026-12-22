@@ -8,7 +8,7 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/diary.css">
+    <link rel="stylesheet" href="./css/diary.css?v=20261222a">
     <link rel="stylesheet" href="./css/effect.css">
 </head>
 
@@ -16,11 +16,19 @@
 
 <div class="scene">
 
-    <div class="tray-area">
-        <div id="tray"></div>
-    </div>
+    <section class="tray-section" data-tray="long">
+        <div class="tray-area">
+            <div id="tray-long" class="tray"></div>
+        </div>
+        <div id="pagination-long" class="pagination"></div>
+    </section>
 
-    <div id="pagination"></div>
+    <section class="tray-section" data-tray="short">
+        <div class="tray-area">
+            <div id="tray-short" class="tray"></div>
+        </div>
+        <div id="pagination-short" class="pagination"></div>
+    </section>
 
 </div>
 
@@ -48,7 +56,7 @@
 </div>
 
 
-<script type="module" src="./js/diary.js"></script>
+<script type="module" src="./js/diary.js?v=20261222a"></script>
 <script src="./js/effect.js"></script>
 
 </body>

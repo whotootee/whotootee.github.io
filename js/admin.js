@@ -25,7 +25,17 @@ import {
 
 // 공개 페이지(js/work.js, js/diary.js)와 같은 컬렉션·필드 이름을 쓴다.
 //   작품: collection "review"  { genre, title, content, createdAt }
-//   일기: collection "diary"   { title, content, createdAt }
+//   일기: collection "diary"   { kind: "long" | "short", title, content, createdAt }
+//         (kind가 없거나 "long"이면 긴 다이어리 트레이, "short"면 짧은 다이어리 트레이)
+
+const DIARY_KINDS = {
+    long: "긴 다이어리 (머핀)",
+    short: "짧은 다이어리 (크루아상)"
+};
+
+function diaryKindOf(item) {
+    return item && item.kind === "short" ? "short" : "long";
+}
 
 const GENRE_LABELS = {
     novel: "소설",
@@ -94,7 +104,9 @@ const workList = document.getElementById("workList");
 const workCount = document.getElementById("workCount");
 
 const diaryForm = document.getElementById("diaryForm");
+const diaryKind = document.getElementById("diaryKind");
 const diaryTitle = document.getElementById("diaryTitle");
+const diaryTitleLabel = document.querySelector('label[for="diaryTitle"]');
 const diaryContent = document.getElementById("diaryContent");
 const diarySubmit = document.getElementById("diarySubmit");
 const diaryList = document.getElementById("diaryList");
@@ -473,6 +485,13 @@ function buildItem(kind, item) {
         meta.appendChild(el("span", "badge", GENRE_LABELS[item.genre] || "기타"));
     }
 
+    if (kind === "diary") {
+        const diaryKindValue = diaryKindOf(item);
+        meta.appendChild(
+            el("span", "badge diary-badge " + diaryKindValue, diaryKindValue === "short" ? "짧은" : "긴")
+        );
+    }
+
     meta.appendChild(el("span", "item-date", formatDate(item.createdAt)));
     card.appendChild(meta);
 
@@ -535,6 +554,7 @@ function buildEditForm(kind, item) {
     form.noValidate = true;
 
     let genreSelect = null;
+    let diaryKindSelect = null;
 
     if (kind === "work") {
         const genreField = el("div", "field");
@@ -557,6 +577,27 @@ function buildEditForm(kind, item) {
         form.appendChild(genreField);
     }
 
+    if (kind === "diary") {
+        const diaryKindField = el("div", "field");
+        const diaryKindLabel = el("label", null, "트레이");
+        const diaryKindId = `edit-diary-kind-${item.id}`;
+        diaryKindLabel.htmlFor = diaryKindId;
+
+        diaryKindSelect = document.createElement("select");
+        diaryKindSelect.id = diaryKindId;
+
+        Object.entries(DIARY_KINDS).forEach(([value, text]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = text;
+            if (diaryKindOf(item) === value) option.selected = true;
+            diaryKindSelect.appendChild(option);
+        });
+
+        diaryKindField.append(diaryKindLabel, diaryKindSelect);
+        form.appendChild(diaryKindField);
+    }
+
     // 제목
     const titleField = el("div", "field");
     const titleLabel = el("label", null, "제목");
@@ -569,6 +610,18 @@ function buildEditForm(kind, item) {
     titleLabel.htmlFor = titleId;
     titleField.append(titleLabel, titleInput);
     form.appendChild(titleField);
+
+    // 짧은 다이어리는 제목을 비워도 된다
+    if (diaryKindSelect) {
+        const syncTitleField = () => {
+            const isShort = diaryKindSelect.value === "short";
+            titleInput.required = !isShort;
+            titleLabel.textContent = isShort ? "제목 (선택)" : "제목";
+        };
+
+        diaryKindSelect.addEventListener("change", syncTitleField);
+        syncTitleField();
+    }
 
     // 내용
     const contentField = el("div", "field");
@@ -605,12 +658,18 @@ function buildEditForm(kind, item) {
         const title = titleInput.value.trim();
         const content = contentInput.value.trim();
         const genre = kind === "work" ? genreSelect.value : null;
+        const diaryKindValue = kind === "diary" ? diaryKindSelect.value : null;
 
-        if ((kind === "work" && !genre) || !title || !content) {
+        if (kind === "work" && (!genre || !title || !content)) {
+            showToast("분류, 제목, 내용을 모두 입력하세요.", true);
+            return;
+        }
+
+        if (kind === "diary" && (!content || (diaryKindValue === "long" && !title))) {
             showToast(
-                kind === "work"
-                    ? "분류, 제목, 내용을 모두 입력하세요."
-                    : "제목과 내용을 모두 입력하세요.",
+                diaryKindValue === "long"
+                    ? "제목과 내용을 모두 입력하세요."
+                    : "내용을 입력하세요.",
                 true
             );
             return;
@@ -621,7 +680,7 @@ function buildEditForm(kind, item) {
         try {
             const data = kind === "work"
                 ? { genre, title, content }
-                : { title, content };
+                : { kind: diaryKindValue, title, content };
 
             await updateDoc(doc(db, COLLECTIONS[kind], item.id), data);
 
@@ -681,14 +740,37 @@ workForm.addEventListener("submit", async (event) => {
     }
 });
 
+function syncDiaryTitleField() {
+    const isShort = diaryKind && diaryKind.value === "short";
+
+    if (diaryTitleLabel) {
+        diaryTitleLabel.textContent = isShort ? "제목 (선택)" : "제목";
+    }
+
+    if (diaryTitle) {
+        diaryTitle.required = !isShort;
+    }
+}
+
+if (diaryKind) {
+    diaryKind.addEventListener("change", syncDiaryTitleField);
+    syncDiaryTitleField();
+}
+
 diaryForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
+    const kindValue = diaryKind && diaryKind.value === "short" ? "short" : "long";
     const title = diaryTitle.value.trim();
     const content = diaryContent.value.trim();
 
-    if (!title || !content) {
-        showToast("제목과 내용을 모두 입력하세요.", true);
+    if (!content || (kindValue === "long" && !title)) {
+        showToast(
+            kindValue === "long"
+                ? "제목과 내용을 모두 입력하세요."
+                : "내용을 입력하세요.",
+            true
+        );
         return;
     }
 
@@ -696,12 +778,14 @@ diaryForm.addEventListener("submit", async (event) => {
 
     try {
         await addDoc(collection(db, COLLECTIONS.diary), {
+            kind: kindValue,
             title,
             content,
             createdAt: serverTimestamp()
         });
 
         diaryForm.reset();
+        syncDiaryTitleField();
         await loadKind("diary");
         showToast("일기를 등록했습니다.");
     } catch (error) {
