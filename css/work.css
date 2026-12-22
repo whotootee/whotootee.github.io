@@ -141,16 +141,16 @@ textarea {
     padding: 0 18px;
 
 
-    border: 1px solid rgba(255,255,255,0.82);
+    border: 1px solid rgba(255,255,255,0.78);
     border-radius: 13px;
 
 
     background:
         linear-gradient(
             180deg,
-            rgba(255,255,255,0.48) 0%,
-            rgba(170,228,255,0.34) 52%,
-            rgba(110,198,255,0.28) 100%
+            rgba(255,255,255,0.42) 0%,
+            rgba(255,255,255,0.22) 52%,
+            rgba(255,255,255,0.32) 100%
         );
 
     color: white;
@@ -165,8 +165,7 @@ textarea {
 
 
     text-shadow:
-        0 1px 2px rgba(10,70,120,0.55),
-        0 0 8px rgba(20,120,190,0.35);
+        0 1px 2px rgba(0,0,0,0.28);
 
 
     backdrop-filter: blur(6px);
@@ -175,14 +174,13 @@ textarea {
 
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,0.85),
-        inset 0 -2px 3px rgba(20,110,180,0.22),
-        0 4px 14px rgba(0,40,80,0.22);
+        inset 0 -2px 3px rgba(0,0,0,0.10),
+        0 4px 14px rgba(0,0,0,0.18);
 
 
     overflow: hidden;
 
     cursor: pointer;
-
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 
@@ -241,16 +239,16 @@ textarea {
     background:
         linear-gradient(
             180deg,
-            rgba(255,255,255,0.62) 0%,
-            rgba(190,236,255,0.46) 52%,
-            rgba(140,214,255,0.36) 100%
+            rgba(255,255,255,0.58) 0%,
+            rgba(255,255,255,0.38) 52%,
+            rgba(255,255,255,0.48) 100%
         );
 
 
     box-shadow:
         inset 0 1px 0 rgba(255,255,255,0.95),
-        inset 0 -2px 3px rgba(20,110,180,0.18),
-        0 5px 16px rgba(0,40,80,0.28);
+        inset 0 -2px 3px rgba(0,0,0,0.08),
+        0 5px 16px rgba(0,0,0,0.22);
 
 }
 
@@ -261,9 +259,9 @@ textarea {
 
 
     box-shadow:
-        inset 0 1px 2px rgba(20,90,150,0.28),
+        inset 0 1px 2px rgba(0,0,0,0.18),
         inset 0 1px 0 rgba(255,255,255,0.55),
-        0 2px 8px rgba(0,40,80,0.2);
+        0 2px 8px rgba(0,0,0,0.16);
 
 }
 
@@ -272,7 +270,6 @@ textarea {
 
     outline: 2px solid rgba(255,255,255,0.95);
     outline-offset: 2px;
-
 }
 
 
@@ -284,11 +281,12 @@ textarea {
 
     position: absolute;
 
-    left: 50%;
+    top: 18px;
+    right: 18px;
+    bottom: auto;
+    left: auto;
 
-    bottom: 20px;
-
-    transform: translateX(-50%);
+    transform: none;
 
     padding: 9px 18px;
 
@@ -955,6 +953,15 @@ textarea {
 
         top: 14px;
         left: 14px;
+
+    }
+
+
+
+    #goose-mute {
+
+        top: 14px;
+        right: 14px;
 
     }
 
