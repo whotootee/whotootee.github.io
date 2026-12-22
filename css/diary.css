@@ -156,6 +156,17 @@ textarea {
   transition: all 0.15s ease;
 }
 
+/* 상단 액션 바 (좌: HOME · 우: 사워도우) */
+.diary-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: min(600px, 100%);
+  margin: 20px auto 0;
+  padding: 0;
+}
+
 /* 홈 버튼 (97 입체) */
 .home-97 {
   display: flex;
@@ -166,7 +177,7 @@ textarea {
   width: -webkit-fit-content;
   width: fit-content;
 
-  margin: 28px auto 40px;
+  margin: 0;
   padding: 8px 14px;
 
   background: #c0c0c0;
@@ -216,6 +227,59 @@ textarea {
 .home-97:focus-visible {
   outline: 1px dotted #000;
   outline-offset: 3px;
+}
+
+/* 사워도우 버튼 (기능 미연결 — 버튼/클래스만) */
+.sourdough-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  height: 36px;
+  padding: 0;
+
+  background: transparent;
+  border: 0;
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: transform 0.15s ease;
+}
+
+.sourdough-btn img {
+  display: block;
+  height: 100%;
+  width: auto;
+
+  pointer-events: none;
+
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sourdough-btn:hover {
+  transform: translateY(-2px);
+}
+
+.sourdough-btn:hover img {
+  transform: scale(1.04);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
+}
+
+.sourdough-btn:active {
+  transform: translateY(0);
+}
+
+.sourdough-btn:active img {
+  transform: scale(0.97);
+}
+
+.sourdough-btn:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 .modal {
@@ -406,8 +470,9 @@ textarea {
         padding: 5px 8px;
     }
 
-    .home-97 {
-        margin: 24px auto 36px;
+    .diary-topbar {
+        margin-top: 16px;
+        padding: 0 16px;
     }
 
     .mac-window {
