@@ -20,7 +20,7 @@
       } catch (e) {}
     </script>
 
-    <link rel="stylesheet" href="./css/chat_memo.css?v=20261220-hwp97c">
+    <link rel="stylesheet" href="./css/chat_memo.css?v=20261222-folders1">
 </head>
 
 <body class="auth-pending">
@@ -182,6 +182,9 @@
 
   <div class="app" id="app">
     <aside class="sidebar" id="sidebar" aria-label="메모 방 목록">
+      <div class="folder-bar editor-only">
+        <button class="folder-new-btn" id="newFolderBtn" type="button" title="새 폴더 만들기">+ 폴더</button>
+      </div>
       <div class="room-list" id="roomList"></div>
       <input type="file" id="importJsonInput" accept=".json,application/json" hidden>
     </aside>
@@ -263,7 +266,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-layer" id="modalLayer" hidden></div>
 
-<script type="module" src="./js/chat_memo.js?v=20261220-hwp97c"></script>
+<script type="module" src="./js/chat_memo.js?v=20261222-folders1"></script>
 
 </body>
 

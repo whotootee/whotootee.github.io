@@ -3,11 +3,15 @@
    원본: chat_memo.py (채팅처럼 한 줄씩, Tab으로 화자 전환)
 
    Firestore 구조
-     chat_memo/{roomId}                     { name, labels, messageCount, createdAt, updatedAt }
+     chat_memo/{roomId}                     { name, labels, messageCount, folder, createdAt, updatedAt }
      chat_memo/{roomId}/messages/{msgId}    { speaker, text, createdAt }
+     chat_memo/_config/folders/index        { folders: [{ id, name }], updatedAt }  (폴더 등록표)
 
-   - 로그인 사용자(auth.currentUser != null): 방 생성·이름 변경·삭제, 메모 작성·수정·삭제
-   - 방문자(비로그인): 방 목록과 메모 읽기만 가능
+   - 로그인 사용자(auth.currentUser != null): 방 생성·이름 변경·삭제, 메모 작성·수정·삭제,
+     폴더 만들기·이름 변경·삭제, 메모를 폴더로 이동
+   - 방문자(비로그인): 방 목록(폴더 포함)과 메모 읽기만 가능
+   - 폴더는 문서의 folder 필드에 폴더 id를 적어 표시한다. folder가 없거나 ""이면 폴더 밖(미분류).
+     폴더 등록표는 chat_memo 컬렉션 안의 하위 경로라 기존 chat_memo/{document=**} 보안 규칙을 그대로 쓴다.
    ========================================================= */
 
 import { db, auth } from "./firebase.js";
@@ -27,14 +31,19 @@ import {
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const ROOMS_COLLECTION = "chat_memo";
+const FOLDERS_PARENT_DOC = "_config";
+const FOLDERS_SUBCOLLECTION = "folders";
+const FOLDERS_DOC_ID = "index";
 const DEFAULT_LABELS = { me: "나", other: "반문" };
 const MAX_NAME_LEN = 80;
 const MAX_LABEL_LEN = 24;
 const MAX_MESSAGE_LEN = 100000;
+const MAX_FOLDER_NAME_LEN = 40;
 
 const THEME_KEY = "chatMemo.theme";
 const SIDEBAR_KEY = "chatMemo.sidebarCollapsed";
 const ACTIVE_ROOM_KEY = "chatMemo.activeRoomId";
+const COLLAPSED_FOLDERS_KEY = "chatMemo.collapsedFolders";
 
 const RULE_TEXT = "match /chat_memo/{document=**} {\n  allow read: if true;\n  allow write: if request.auth != null;\n}";
 
@@ -49,6 +58,8 @@ const ICONS = {
   openFolder: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 3h5l1 2h8v9H1z"/><path fill="#e0a800" d="M2 4h3l1 2h8v1H2z"/><path fill="#000" d="M4 6h11l-2 8H1z"/><path fill="#ffff00" d="M5 7h9l-1 6H3z"/><path fill="#fff28a" d="M5 7h9v1H5z"/></svg>',
   copy: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M2 1h8v11H2z"/><path fill="#fff" d="M3 2h6v9H3z"/><path fill="#808080" d="M4 4h4v1H4zM4 6h4v1H4z"/><path fill="#000" d="M6 4h8v11H6z"/><path fill="#fff" d="M7 5h6v9H7z"/><path fill="#000080" d="M8 7h4v1H8zM8 9h4v1H8zM8 11h3v1H8z"/></svg>',
   save: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 1h11l3 3v11H1z"/><path fill="#c0c0c0" d="M4 2h7v5H4z"/><path fill="#404040" d="M8 2h2v4H8z"/><path fill="#fff" d="M4 9h8v6H4z"/><path fill="#000080" d="M5 10h6v1H5z"/><path fill="#808080" d="M5 12h6v1H5z"/></svg>',
+  folderMove: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M1 3h5l1 2h8v9H1z"/><path fill="#fff" d="M2 4h3l1 2h8v1H2z"/><path fill="#000" d="M4 6h11l-2 8H1z"/><path fill="#ffff00" d="M5 7h9l-1 6H3z"/><path fill="#fff28a" d="M5 7h9v1H5z"/><path fill="#000080" d="M7 10h5v1H7z"/><path fill="#000080" d="M10 8h2v5h-2z"/></svg>',
+  plus: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="3" width="2" height="10" fill="currentColor"/><rect x="3" y="7" width="10" height="2" fill="currentColor"/></svg>',
   gadada: '<svg viewBox="0 0 16 16" aria-hidden="true"><text x="0" y="7.5" font-size="7.5" font-weight="800" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR, sans-serif" fill="#0000d0">가</text><text x="7.5" y="7.5" font-size="7.5" font-weight="800" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR, sans-serif" fill="#008080">나</text><text x="3.5" y="14.5" font-size="7.5" font-weight="800" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, Noto Sans KR, sans-serif" fill="#111111">다</text></svg>'
 };
 
@@ -56,6 +67,7 @@ const ICONS = {
 const state = {
   rooms: [],
   roomsLoaded: false,
+  folders: [],
   loadError: null,
   activeRoomId: null,
   messagesByRoom: {},
@@ -78,7 +90,10 @@ let toastTimer = null;
 let modalCancel = null;
 let unsubRooms = null;
 let unsubMessages = null;
+let unsubFolders = null;
 let subscribedRoomId = null;
+let collapsedFolders = new Set();
+let draggedRoomId = null;
 
 const isTouch = window.matchMedia ? window.matchMedia("(hover: none)").matches : false;
 
@@ -179,6 +194,93 @@ function roomCount(room) {
 }
 function isMobile() { return window.matchMedia("(max-width: 760px)").matches; }
 function canEdit() { return state.editor === true; }
+
+/* ---------- 폴더 도우미 ---------- */
+function foldersDocRef() {
+  // chat_memo/{document=**} 보안 규칙 밖으로 나가지 않으면서,
+  // room 목록(collection chat_memo)에는 잡히지 않는 하위 경로에 폴더 등록표를 둔다.
+  return doc(db, ROOMS_COLLECTION, FOLDERS_PARENT_DOC, FOLDERS_SUBCOLLECTION, FOLDERS_DOC_ID);
+}
+function normalizeFolders(data) {
+  const raw = data && Array.isArray(data.folders) ? data.folders : [];
+  const seen = new Set();
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const id = typeof item.id === "string" ? item.id.trim() : "";
+    const name = typeof item.name === "string" ? item.name.trim().slice(0, MAX_FOLDER_NAME_LEN) : "";
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, name });
+  }
+  return out;
+}
+function folderById(id) {
+  if (!id) return null;
+  return state.folders.find((f) => f.id === id) || null;
+}
+function roomFolderId(room) {
+  const id = room && typeof room.folder === "string" ? room.folder : "";
+  return id && folderById(id) ? id : "";
+}
+function folderNameTaken(name, exceptId) {
+  const key = name.trim().toLowerCase();
+  return state.folders.some((f) => f.id !== exceptId && f.name.trim().toLowerCase() === key);
+}
+function newFolderId() {
+  return "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function readCollapsedFolders() {
+  try {
+    const raw = JSON.parse(readStorage(COLLAPSED_FOLDERS_KEY) || "[]");
+    collapsedFolders = new Set(Array.isArray(raw) ? raw.filter((x) => typeof x === "string") : []);
+  } catch (e) {
+    collapsedFolders = new Set();
+  }
+}
+function persistCollapsedFolders() {
+  writeStorage(COLLAPSED_FOLDERS_KEY, JSON.stringify(Array.from(collapsedFolders)));
+}
+function toggleFolder(id) {
+  if (!folderById(id)) return;
+  if (collapsedFolders.has(id)) collapsedFolders.delete(id);
+  else collapsedFolders.add(id);
+  persistCollapsedFolders();
+  renderSidebar();
+}
+function restoreComposerFocus() {
+  if (canEdit() && !isMobile()) focusInput();
+}
+
+/* ---------- Firestore 폴더 등록표 구독 ---------- */
+function startFoldersListener() {
+  if (unsubFolders) return;
+  unsubFolders = onSnapshot(foldersDocRef(), (snap) => {
+    state.folders = snap.exists() ? normalizeFolders(snap.data()) : [];
+    renderSidebar();
+  }, (error) => {
+    // 폴더를 못 불러와도 메모 방 목록은 그대로 보여 준다.
+    console.warn("chat_memo 폴더 목록 불러오기 실패:", error);
+    state.folders = [];
+    renderSidebar();
+  });
+}
+
+async function writeFolders(nextFolders) {
+  const prev = state.folders;
+  const clean = nextFolders.map((f) => ({ id: f.id, name: f.name }));
+  state.folders = clean;
+  renderSidebar();
+  try {
+    await setDoc(foldersDocRef(), { folders: clean, updatedAt: serverTimestamp() });
+    return true;
+  } catch (error) {
+    state.folders = prev;
+    renderSidebar();
+    showToast(describeWriteError(error, "폴더를 저장하지 못했어요"));
+    return false;
+  }
+}
 
 /* ---------- 시간 표시 ---------- */
 const pad2 = (n) => String(n).padStart(2, "0");
@@ -436,78 +538,222 @@ function renderSidebar() {
     return;
   }
   const rooms = roomsSorted();
-  if (!rooms.length) {
+  const folders = state.folders.slice();
+  const folderIds = new Set(folders.map((f) => f.id));
+  const roomsByFolder = new Map();
+  const loose = [];
+  for (const room of rooms) {
+    const fid = typeof room.folder === "string" && folderIds.has(room.folder) ? room.folder : "";
+    if (fid) {
+      if (!roomsByFolder.has(fid)) roomsByFolder.set(fid, []);
+      roomsByFolder.get(fid).push(room);
+    } else {
+      // 폴더가 없거나, 없는 폴더를 가리키는 메모는 폴더 밖에 그대로 보여 준다.
+      loose.push(room);
+    }
+  }
+  if (!rooms.length && !folders.length) {
     appendRoomEmpty(list, state.editor ? "아직 메모 방이 없어요.\n위쪽 툴바의 새 문서 아이콘으로 시작해 보세요." : "아직 메모 방이 없어요.");
     return;
   }
-  for (const room of rooms) {
-    const item = document.createElement("div");
-    item.className = "room-item" + (room.id === state.activeRoomId ? " active" : "");
-    item.dataset.id = room.id;
-    item.setAttribute("role", "button");
-    item.tabIndex = 0;
-    if (canEdit() && editingRoomId === room.id) {
-      const input = document.createElement("input");
-      input.className = "room-rename";
-      input.value = room.name;
-      input.maxLength = MAX_NAME_LEN;
-      input.setAttribute("aria-label", "방 이름");
-      input.addEventListener("click", (e) => e.stopPropagation());
-      input.addEventListener("keydown", (e) => {
-        e.stopPropagation();
-        if (e.isComposing || e.keyCode === 229) return;
-        if (e.key === "Enter") { e.preventDefault(); commitRoomRename(room.id, input.value); }
-        else if (e.key === "Escape") { e.preventDefault(); editingRoomId = null; renderSidebar(); }
-      });
-      input.addEventListener("blur", () => { if (editingRoomId === room.id) commitRoomRename(room.id, input.value); });
-      item.appendChild(input);
-      list.appendChild(item);
-      input.focus();
-      input.select();
-      continue;
-    }
-    const main = document.createElement("div");
-    main.className = "room-item-main";
-    const name = document.createElement("div");
-    name.className = "room-name";
-    name.textContent = room.name;
-    name.title = room.name;
-    const sub = document.createElement("div");
-    sub.className = "room-sub";
-    const d = tsToDate(room.updatedAt) || tsToDate(room.createdAt);
-    const t = formatShortTime(d);
-    sub.textContent = "메시지 " + roomCount(room) + (t ? " · " + t : "");
-    main.append(name, sub);
-
-    item.append(main);
-    if (canEdit()) {
-      const tools = document.createElement("div");
-      tools.className = "room-tools";
-      const renameBtn = document.createElement("button");
-      renameBtn.type = "button";
-      renameBtn.className = "mini-btn";
-      renameBtn.title = "이름 바꾸기";
-      renameBtn.setAttribute("aria-label", "방 이름 바꾸기");
-      renameBtn.innerHTML = ICONS.edit;
-      renameBtn.addEventListener("click", (e) => { e.stopPropagation(); editingRoomId = room.id; renderSidebar(); });
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "mini-btn danger";
-      delBtn.title = "방 삭제";
-      delBtn.setAttribute("aria-label", "방 삭제");
-      delBtn.innerHTML = ICONS.trash;
-      delBtn.addEventListener("click", (e) => { e.stopPropagation(); askDeleteRoom(room); });
-      tools.append(renameBtn, delBtn);
-      item.append(tools);
-    }
-
-    item.addEventListener("click", () => selectRoom(room.id));
-    item.addEventListener("keydown", (e) => {
-      if (e.target !== item) return;
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRoom(room.id); }
-    });
-    list.appendChild(item);
+  for (const folder of folders) {
+    list.appendChild(buildFolderEl(folder, roomsByFolder.get(folder.id) || []));
   }
+  if (folders.length && loose.length) {
+    const gap = document.createElement("div");
+    gap.className = "folder-gap";
+    gap.setAttribute("aria-hidden", "true");
+    list.appendChild(gap);
+  }
+  for (const room of loose) {
+    appendBuiltRoom(list, room, folders.length > 0);
+  }
+}
+
+function appendBuiltRoom(container, room, indent) {
+  const item = buildRoomItem(room, { indent: !!indent });
+  container.appendChild(item);
+  if (item._focusRename) item._focusRename();
+}
+
+function buildFolderEl(folder, rooms) {
+  const group = document.createElement("div");
+  group.className = "folder-group";
+  group.dataset.folderId = folder.id;
+
+  const row = document.createElement("div");
+  const collapsed = collapsedFolders.has(folder.id);
+  row.className = "folder-item" + (collapsed ? " collapsed" : "");
+  row.setAttribute("role", "button");
+  row.tabIndex = 0;
+  row.setAttribute("aria-expanded", String(!collapsed));
+  row.setAttribute("aria-label", folder.name + " 폴더, 메모 " + rooms.length + "개");
+
+  const caret = document.createElement("span");
+  caret.className = "folder-caret";
+  caret.setAttribute("aria-hidden", "true");
+  caret.textContent = "▸";
+  const ico = document.createElement("span");
+  ico.className = "folder-ico";
+  ico.setAttribute("aria-hidden", "true");
+  ico.innerHTML = ICONS.openFolder;
+  const name = document.createElement("span");
+  name.className = "folder-name";
+  name.textContent = folder.name;
+  name.title = folder.name;
+  const count = document.createElement("span");
+  count.className = "folder-count";
+  count.textContent = "(" + rooms.length + ")";
+  row.append(caret, ico, name, count);
+
+  if (canEdit()) {
+    const tools = document.createElement("div");
+    tools.className = "folder-tools";
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "mini-btn";
+    addBtn.title = "이 폴더에 새 메모";
+    addBtn.setAttribute("aria-label", folder.name + " 폴더에 새 메모");
+    addBtn.innerHTML = ICONS.plus;
+    addBtn.addEventListener("click", (e) => { e.stopPropagation(); createRoom(folder.id); });
+    const renameBtn = document.createElement("button");
+    renameBtn.type = "button";
+    renameBtn.className = "mini-btn";
+    renameBtn.title = "폴더 이름 바꾸기";
+    renameBtn.setAttribute("aria-label", folder.name + " 폴더 이름 바꾸기");
+    renameBtn.innerHTML = ICONS.edit;
+    renameBtn.addEventListener("click", (e) => { e.stopPropagation(); renameFolder(folder); });
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "mini-btn danger";
+    delBtn.title = "폴더 삭제";
+    delBtn.setAttribute("aria-label", folder.name + " 폴더 삭제");
+    delBtn.innerHTML = ICONS.trash;
+    delBtn.addEventListener("click", (e) => { e.stopPropagation(); askDeleteFolder(folder); });
+    tools.append(addBtn, renameBtn, delBtn);
+    row.append(tools);
+  }
+
+  row.addEventListener("click", () => toggleFolder(folder.id));
+  row.addEventListener("keydown", (e) => {
+    if (e.target !== row) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFolder(folder.id); }
+  });
+
+  if (canEdit()) {
+    row.addEventListener("dragover", (e) => {
+      if (!draggedRoomId) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      row.classList.add("drag-over");
+    });
+    row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
+    row.addEventListener("drop", (e) => {
+      if (!draggedRoomId) return;
+      e.preventDefault();
+      row.classList.remove("drag-over");
+      const roomId = draggedRoomId;
+      draggedRoomId = null;
+      setRoomFolder(roomId, folder.id);
+    });
+  }
+
+  group.appendChild(row);
+  if (!collapsed) {
+    for (const room of rooms) appendBuiltRoom(group, room, true);
+  }
+  return group;
+}
+
+function buildRoomItem(room, opts) {
+  opts = opts || {};
+  const item = document.createElement("div");
+  item.className = "room-item" + (room.id === state.activeRoomId ? " active" : "") + (opts.indent ? " in-folder" : "");
+  item.dataset.id = room.id;
+  item.setAttribute("role", "button");
+  item.tabIndex = 0;
+  if (canEdit() && editingRoomId === room.id) {
+    const input = document.createElement("input");
+    input.className = "room-rename";
+    input.value = room.name;
+    input.maxLength = MAX_NAME_LEN;
+    input.setAttribute("aria-label", "방 이름");
+    input.addEventListener("click", (e) => e.stopPropagation());
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") { e.preventDefault(); commitRoomRename(room.id, input.value); }
+      else if (e.key === "Escape") { e.preventDefault(); editingRoomId = null; renderSidebar(); }
+    });
+    input.addEventListener("blur", () => { if (editingRoomId === room.id) commitRoomRename(room.id, input.value); });
+    item.appendChild(input);
+    item._focusRename = () => { input.focus(); input.select(); };
+    return item;
+  }
+  const main = document.createElement("div");
+  main.className = "room-item-main";
+  const name = document.createElement("div");
+  name.className = "room-name";
+  name.textContent = room.name;
+  name.title = room.name;
+  const sub = document.createElement("div");
+  sub.className = "room-sub";
+  const d = tsToDate(room.updatedAt) || tsToDate(room.createdAt);
+  const t = formatShortTime(d);
+  sub.textContent = "메시지 " + roomCount(room) + (t ? " · " + t : "");
+  main.append(name, sub);
+
+  item.append(main);
+  if (canEdit()) {
+    const tools = document.createElement("div");
+    tools.className = "room-tools";
+    const moveBtn = document.createElement("button");
+    moveBtn.type = "button";
+    moveBtn.className = "mini-btn";
+    moveBtn.title = "폴더로 이동";
+    moveBtn.setAttribute("aria-label", "메모를 폴더로 이동");
+    moveBtn.innerHTML = ICONS.folderMove;
+    moveBtn.addEventListener("click", (e) => { e.stopPropagation(); openMoveModal(room); });
+    const renameBtn = document.createElement("button");
+    renameBtn.type = "button";
+    renameBtn.className = "mini-btn";
+    renameBtn.title = "이름 바꾸기";
+    renameBtn.setAttribute("aria-label", "방 이름 바꾸기");
+    renameBtn.innerHTML = ICONS.edit;
+    renameBtn.addEventListener("click", (e) => { e.stopPropagation(); editingRoomId = room.id; renderSidebar(); });
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "mini-btn danger";
+    delBtn.title = "방 삭제";
+    delBtn.setAttribute("aria-label", "방 삭제");
+    delBtn.innerHTML = ICONS.trash;
+    delBtn.addEventListener("click", (e) => { e.stopPropagation(); askDeleteRoom(room); });
+    tools.append(moveBtn, renameBtn, delBtn);
+    item.append(tools);
+
+    // 데스크톱: 메모를 폴더 머리글에 끌어다 놓아도 옮길 수 있다.
+    item.draggable = true;
+    item.addEventListener("dragstart", (e) => {
+      draggedRoomId = room.id;
+      item.classList.add("dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", room.id); } catch (err) { /* 무시 */ }
+      }
+    });
+    item.addEventListener("dragend", () => {
+      draggedRoomId = null;
+      item.classList.remove("dragging");
+      document.querySelectorAll(".folder-item.drag-over").forEach((x) => x.classList.remove("drag-over"));
+    });
+  }
+
+  item.addEventListener("click", () => selectRoom(room.id));
+  item.addEventListener("keydown", (e) => {
+    if (e.target !== item) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRoom(room.id); }
+  });
+  return item;
 }
 
 function appendRoomEmpty(list, text) {
@@ -607,7 +853,7 @@ function renderMessages(opts) {
     if (!state.roomsLoaded) { appendEmpty("불러오는 중…"); return; }
     if (state.loadError) { appendEmpty("메모를 불러오지 못했어요"); return; }
     if (state.editor) {
-      appendEmpty("아직 메모 방이 없어요", { action: { label: "첫 메모 만들기", fn: createRoom }, keys: true });
+      appendEmpty("아직 메모 방이 없어요", { action: { label: "첫 메모 만들기", fn: () => createRoom() }, keys: true });
     } else {
       appendEmpty("아직 메모 방이 없어요", { note: "로그인한 뒤 새 메모 방을 만들 수 있어요." });
     }
@@ -892,23 +1138,29 @@ function switchToRoom(id, opts) {
   if (canEdit() && state.activeRoomId) focusInput();
 }
 
-async function createRoom() {
+async function createRoom(folderId) {
   if (!canEdit()) return;
+  // 폴더 안의 '+'로 만들면 그 폴더에, 툴바 새 문서로 만들면 현재 열린 메모의 폴더를 따라간다.
+  let fid = "";
+  if (typeof folderId === "string") fid = folderById(folderId) ? folderId : "";
+  else fid = roomFolderId(activeRoom());
   const existing = new Set(state.rooms.map((r) => r.name));
   let name = "새 메모";
   let n = 2;
   while (existing.has(name)) { name = "새 메모 " + n; n += 1; }
   const ref = doc(collection(db, ROOMS_COLLECTION));
-  const room = { id: ref.id, name, labels: { ...DEFAULT_LABELS }, messageCount: 0, createdAt: null, updatedAt: null };
+  const room = { id: ref.id, name, labels: { ...DEFAULT_LABELS }, messageCount: 0, folder: fid, createdAt: null, updatedAt: null };
   // 화면에 먼저 반영하고, 실패하면 되돌린다.
   state.rooms = [room, ...state.rooms];
   state.messagesByRoom[ref.id] = [];
+  if (fid) { collapsedFolders.delete(fid); persistCollapsedFolders(); }
   switchToRoom(ref.id, { closeDrawer: true });
   try {
     await setDoc(ref, {
       name,
       labels: { ...DEFAULT_LABELS },
       messageCount: 0,
+      folder: fid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     });
@@ -1011,6 +1263,191 @@ async function askDeleteRoom(room) {
   } catch (error) {
     showToast(describeWriteError(error, "방을 지우지 못했어요"));
   }
+}
+
+/* ---------- 폴더 만들기 / 이름 변경 / 삭제 / 메모 옮기기 ---------- */
+function folderNameDialog(opts) {
+  return new Promise((resolve) => {
+    const frag = document.createElement("div");
+    const h = document.createElement("h3");
+    h.textContent = opts.title || "폴더";
+    const p = document.createElement("p");
+    p.textContent = opts.body || "";
+    const label = document.createElement("label");
+    label.textContent = "폴더 이름";
+    label.htmlFor = "folderNameInput";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "folderNameInput";
+    input.value = opts.initial || "";
+    input.maxLength = MAX_FOLDER_NAME_LEN;
+    input.placeholder = "예: 독서";
+    input.autocomplete = "off";
+    const actions = document.createElement("div");
+    actions.className = "modal-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn";
+    cancel.textContent = "취소";
+    const ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "btn primary";
+    ok.textContent = opts.confirmLabel || "확인";
+    const finish = (val) => { modalCancel = null; closeModal(); resolve(val); };
+    const submit = () => {
+      const name = input.value.trim().replace(/\s+/g, " ").slice(0, MAX_FOLDER_NAME_LEN);
+      if (!name) { showToast("폴더 이름을 입력해 주세요"); input.focus(); return; }
+      if (folderNameTaken(name, opts.exceptId)) { showToast("같은 이름의 폴더가 있어요"); input.focus(); input.select(); return; }
+      finish(name);
+    };
+    ok.addEventListener("click", submit);
+    cancel.addEventListener("click", () => finish(null));
+    input.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") { e.preventDefault(); submit(); }
+    });
+    modalCancel = () => finish(null);
+    frag.append(h);
+    if (opts.body) frag.append(p);
+    frag.append(label, input, actions);
+    actions.append(cancel, ok);
+    openModal(frag);
+    setTimeout(() => { input.focus(); input.select(); }, 30);
+  });
+}
+
+async function createFolder() {
+  if (!canEdit()) return null;
+  const name = await folderNameDialog({
+    title: "새 폴더",
+    body: "메모를 묶어 둘 폴더의 이름을 정해 주세요.",
+    confirmLabel: "만들기"
+  });
+  if (!name) { restoreComposerFocus(); return null; }
+  const folder = { id: newFolderId(), name };
+  const ok = await writeFolders([...state.folders, folder]);
+  if (!ok) return null;
+  showToast("‘" + name + "’ 폴더를 만들었어요");
+  return folder;
+}
+
+async function renameFolder(folder) {
+  if (!canEdit() || !folderById(folder.id)) return;
+  const name = await folderNameDialog({
+    title: "폴더 이름 바꾸기",
+    body: "",
+    initial: folder.name,
+    confirmLabel: "저장",
+    exceptId: folder.id
+  });
+  if (name === null) { restoreComposerFocus(); return; }
+  if (!name || name === folder.name) return;
+  const ok = await writeFolders(state.folders.map((f) => (f.id === folder.id ? { ...f, name } : f)));
+  if (ok) showToast("폴더 이름을 바꿨어요");
+}
+
+async function askDeleteFolder(folder) {
+  if (!canEdit() || !folderById(folder.id)) return;
+  const affected = state.rooms.filter((r) => r.folder === folder.id);
+  const body = affected.length
+    ? "‘" + folder.name + "’ 폴더를 지울까요? 안의 메모 " + affected.length + "개는 지워지지 않고 폴더 밖으로 나와요."
+    : "‘" + folder.name + "’ 폴더를 지울까요?";
+  const ok = await confirmDialog("폴더 삭제", body, "삭제");
+  if (!ok) { restoreComposerFocus(); return; }
+  try {
+    const batch = writeBatch(db);
+    for (const room of affected) batch.update(doc(db, ROOMS_COLLECTION, room.id), { folder: "" });
+    batch.set(foldersDocRef(), {
+      folders: state.folders.filter((f) => f.id !== folder.id).map((f) => ({ id: f.id, name: f.name })),
+      updatedAt: serverTimestamp()
+    });
+    await batch.commit();
+    collapsedFolders.delete(folder.id);
+    persistCollapsedFolders();
+    renderSidebar();
+    showToast("‘" + folder.name + "’ 폴더를 지웠어요");
+  } catch (error) {
+    showToast(describeWriteError(error, "폴더를 지우지 못했어요"));
+  }
+}
+
+async function setRoomFolder(roomId, folderId) {
+  if (!canEdit()) return;
+  const room = state.rooms.find((r) => r.id === roomId);
+  if (!room) return;
+  const fid = folderId && folderById(folderId) ? folderId : "";
+  if ((room.folder || "") === fid) return;
+  try {
+    await updateDoc(doc(db, ROOMS_COLLECTION, roomId), { folder: fid });
+    if (fid) {
+      collapsedFolders.delete(fid);
+      persistCollapsedFolders();
+    }
+    renderSidebar();
+    showToast(fid ? "‘" + folderById(fid).name + "’ 폴더로 옮겼어요" : "폴더 밖으로 옮겼어요");
+  } catch (error) {
+    showToast(describeWriteError(error, "옮기지 못했어요"));
+  }
+}
+
+function openMoveModal(roomArg) {
+  if (!canEdit()) return;
+  const room = state.rooms.find((r) => r.id === roomArg.id);
+  if (!room) return;
+  const current = roomFolderId(room);
+  const frag = document.createElement("div");
+  const h = document.createElement("h3");
+  h.textContent = "폴더로 이동";
+  const p = document.createElement("p");
+  p.textContent = "‘" + room.name + "’ 메모를 어느 폴더에 넣을까요?";
+  const listEl = document.createElement("div");
+  listEl.className = "folder-pick-list";
+  const mkPick = (label, fid) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "folder-pick" + (fid === current ? " current" : "");
+    const t = document.createElement("span");
+    t.textContent = label;
+    const c = document.createElement("span");
+    c.className = "pick-count";
+    c.textContent = String(fid
+      ? state.rooms.filter((r) => r.folder === fid).length
+      : state.rooms.filter((r) => !roomFolderId(r)).length);
+    b.append(t, c);
+    b.addEventListener("click", async () => {
+      modalCancel = null;
+      closeModal();
+      await setRoomFolder(room.id, fid);
+      restoreComposerFocus();
+    });
+    return b;
+  };
+  listEl.appendChild(mkPick("폴더 없음", ""));
+  for (const folder of state.folders) listEl.appendChild(mkPick(folder.name, folder.id));
+  const newBtn = document.createElement("button");
+  newBtn.type = "button";
+  newBtn.className = "folder-pick new";
+  newBtn.textContent = "+ 새 폴더 만들어 여기에 넣기";
+  newBtn.addEventListener("click", async () => {
+    modalCancel = null;
+    closeModal();
+    const folder = await createFolder();
+    if (folder) await setRoomFolder(room.id, folder.id);
+    restoreComposerFocus();
+  });
+  listEl.appendChild(newBtn);
+  const actions = document.createElement("div");
+  actions.className = "modal-actions";
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "btn";
+  cancel.textContent = "닫기";
+  cancel.addEventListener("click", () => { modalCancel = null; closeModal(); restoreComposerFocus(); });
+  actions.append(cancel);
+  frag.append(h, p, listEl, actions);
+  modalCancel = () => { modalCancel = null; closeModal(); restoreComposerFocus(); };
+  openModal(frag);
+  setTimeout(() => { const first = listEl.querySelector(".folder-pick.current") || listEl.querySelector(".folder-pick"); if (first) first.focus(); }, 30);
 }
 
 /* ---------- 메시지 편집 / 삭제 / 화자 뒤집기 ---------- */
@@ -1389,7 +1826,8 @@ function bindEvents() {
   setHTML("exportBtn", ICONS.save);
   updateThemeButton();
 
-  on("newDocBtn", "click", createRoom);
+  on("newDocBtn", "click", () => createRoom());
+  on("newFolderBtn", "click", () => createFolder());
   const pickImportFile = () => {
     if (!canEdit()) return;
     const input = $("importJsonInput");
@@ -1486,10 +1924,12 @@ function init() {
   else sidebarCollapsed = isMobile();
   applySidebar();
 
+  readCollapsedFolders();
   bindEvents();
   render();
   autoResizeInput();
   startRoomsListener();
+  startFoldersListener();
   armRoomsTimeout();
 
   onAuthStateChanged(auth, handleAuth);

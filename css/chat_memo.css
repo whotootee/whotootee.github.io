@@ -692,6 +692,103 @@ body:not(.visitor) .visitor-only { display: none !important; }
   font-weight: 600;
 }
 
+/* ---------- Sidebar folders ---------- */
+.folder-bar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 7px 7px 0;
+}
+.folder-new-btn {
+  padding: 2px 8px 3px;
+  background: var(--btn-face);
+  color: var(--ink-btn-text);
+  border: 1px solid;
+  border-color: #ffffff #404040 #404040 #ffffff;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.folder-new-btn:hover { background: var(--bevel-soft); }
+.folder-new-btn:active { border-color: #404040 #ffffff #ffffff #404040; }
+.folder-group { display: block; }
+.folder-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 2px;
+  padding: 6px 6px 6px 3px;
+  color: var(--text);
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+}
+.folder-item:hover { background: #e8eefc; color: #181818; }
+.folder-item.drag-over { background: #fff7b0; color: #181818; border-color: #000080; border-style: dashed; }
+.folder-item:focus-visible { outline: 1px dotted var(--focus); outline-offset: -3px; }
+.folder-caret {
+  flex: 0 0 auto;
+  width: 10px;
+  color: inherit;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+}
+.folder-item:not(.collapsed) .folder-caret { transform: rotate(90deg); }
+.folder-ico { flex: 0 0 auto; width: 14px; height: 14px; display: grid; place-items: center; }
+.folder-ico svg { width: 14px; height: 14px; display: block; }
+.folder-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.folder-count { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+.folder-item:hover .folder-count { color: #3b4b6b; }
+.folder-tools { flex: 0 0 auto; display: flex; gap: 2px; opacity: 0; transition: none; }
+.folder-item:hover .folder-tools, .folder-item:focus-within .folder-tools { opacity: 1; }
+.folder-tools .mini-btn svg { width: 10px; height: 10px; }
+.room-item.in-folder { margin-left: 12px; }
+.room-item.dragging { opacity: .45; }
+.folder-gap { height: 0; margin: 4px 2px 5px; border-top: 1px dashed var(--rule); }
+
+/* ---------- Folder picker modal ---------- */
+.folder-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.folder-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--field-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.folder-pick:hover { background: var(--accent); color: var(--accent-on); border-color: var(--accent); }
+.folder-pick.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.folder-pick .pick-count { margin-left: auto; font-weight: 400; font-size: 11px; opacity: .8; }
+.folder-pick.new { background: transparent; border-style: dashed; }
+
 .backdrop { display: none; }
 
 /* =========================================================
@@ -1252,9 +1349,11 @@ kbd {
   .msg.editing .msg-inner { width: 90%; }
   .composer-wrap, .readonly-wrap { padding: 4px; }
   .room-tools { opacity: 1; }
+  .folder-tools { opacity: 1; }
   .statusbar { font-size: 11px; }
   .spk { max-width: 86px; }
 }
 @media (hover: none) {
   .room-tools { opacity: 1; }
+  .folder-tools { opacity: 1; }
 }
