@@ -31,6 +31,10 @@ textarea {
 }
 
 
+.scene {
+    display: flow-root;
+}
+
 .tray-section {
     position: relative;
 }
@@ -148,6 +152,68 @@ textarea {
   color: #333;
 
   transition: all 0.15s ease;
+}
+
+/* 홈 버튼 (97 입체) */
+.home-97 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  width: -webkit-fit-content;
+  width: fit-content;
+
+  margin: 36px auto 48px;
+  padding: 8px 14px;
+
+  background: #c0c0c0;
+
+  border: 2px solid;
+  border-color: #ffffff #3c3c3c #3c3c3c #ffffff;
+
+  box-shadow:
+    0 0 0 1px #000000,
+    inset 1px 1px 0 #dfdfdf,
+    inset -1px -1px 0 #808080;
+
+  color: #000000;
+  font-family: "Courier New", Courier, ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-97-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.home-97:hover {
+  background: #cacaca;
+}
+
+.home-97:active {
+  border-color: #3c3c3c #ffffff #ffffff #3c3c3c;
+  box-shadow:
+    0 0 0 1px #000000,
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #dfdfdf;
+  transform: translate(1px, 1px);
+}
+
+.home-97:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: 3px;
 }
 
 .modal {
@@ -336,6 +402,10 @@ textarea {
     .pagination button {
         font-size: 14px;
         padding: 5px 8px;
+    }
+
+    .home-97 {
+        margin: 28px auto 40px;
     }
 
     .mac-window {

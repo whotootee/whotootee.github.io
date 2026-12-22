@@ -121,6 +121,162 @@ textarea {
 
 
 /* =========================
+   HOME BUTTON (PPT GLASS)
+========================= */
+
+.home-btn {
+
+    position: absolute;
+
+    top: 18px;
+    left: 18px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 86px;
+    height: 36px;
+    padding: 0 18px;
+
+
+    border: 1px solid rgba(255,255,255,0.82);
+    border-radius: 13px;
+
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,0.48) 0%,
+            rgba(170,228,255,0.34) 52%,
+            rgba(110,198,255,0.28) 100%
+        );
+
+    color: white;
+
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1;
+
+    text-decoration: none;
+
+
+    text-shadow:
+        0 1px 2px rgba(10,70,120,0.55),
+        0 0 8px rgba(20,120,190,0.35);
+
+
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.85),
+        inset 0 -2px 3px rgba(20,110,180,0.22),
+        0 4px 14px rgba(0,40,80,0.22);
+
+
+    overflow: hidden;
+
+    cursor: pointer;
+
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    z-index: 10;
+
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.15s ease;
+
+}
+
+
+.home-btn span {
+
+    position: relative;
+
+    z-index: 1;
+
+}
+
+
+.home-btn::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 48%;
+
+
+    border-radius: 12px 12px 50% 50% / 12px 12px 100% 100%;
+
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,0.88) 0%,
+            rgba(255,255,255,0.38) 55%,
+            rgba(255,255,255,0) 100%
+        );
+
+
+    pointer-events: none;
+
+}
+
+
+.home-btn:hover {
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,0.62) 0%,
+            rgba(190,236,255,0.46) 52%,
+            rgba(140,214,255,0.36) 100%
+        );
+
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.95),
+        inset 0 -2px 3px rgba(20,110,180,0.18),
+        0 5px 16px rgba(0,40,80,0.28);
+
+}
+
+
+.home-btn:active {
+
+    transform: translateY(1px);
+
+
+    box-shadow:
+        inset 0 1px 2px rgba(20,90,150,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.55),
+        0 2px 8px rgba(0,40,80,0.2);
+
+}
+
+
+.home-btn:focus-visible {
+
+    outline: 2px solid rgba(255,255,255,0.95);
+    outline-offset: 2px;
+
+}
+
+
+/* =========================
    MUTE BUTTON
 ========================= */
 
@@ -790,6 +946,15 @@ textarea {
         max-height: none;
 
         margin: 0;
+
+    }
+
+
+
+    .home-btn {
+
+        top: 14px;
+        left: 14px;
 
     }
 
