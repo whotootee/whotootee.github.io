@@ -166,7 +166,7 @@ textarea {
   width: -webkit-fit-content;
   width: fit-content;
 
-  margin: 24px auto 12px;
+  margin: 28px auto 40px;
   padding: 8px 14px;
 
   background: #c0c0c0;
@@ -407,7 +407,7 @@ textarea {
     }
 
     .home-97 {
-        margin: 18px auto 8px;
+        margin: 24px auto 36px;
     }
 
     .mac-window {

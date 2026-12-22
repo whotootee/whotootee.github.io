@@ -121,7 +121,7 @@ textarea {
 
 
 /* =========================
-   HOME BUTTON (PPT GLASS)
+   HOME BUTTON (same design as #goose-mute)
 ========================= */
 
 .home-btn {
@@ -136,49 +136,45 @@ textarea {
     align-items: center;
     justify-content: center;
 
-    min-width: 86px;
-    height: 36px;
-    padding: 0 18px;
+    padding: 9px 18px;
 
 
-    border: 1px solid rgba(255,255,255,0.78);
-    border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.75);
+
+    border-radius: 999px;
 
 
-    background:
-        linear-gradient(
-            180deg,
-            rgba(255,255,255,0.42) 0%,
-            rgba(255,255,255,0.22) 52%,
-            rgba(255,255,255,0.32) 100%
-        );
+    background: rgba(255,255,255,0.22);
 
     color: white;
 
 
     font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    line-height: 1;
+
+    font-weight: 500;
+
+    line-height: normal;
+
+    letter-spacing: 0.3px;
 
     text-decoration: none;
 
 
     text-shadow:
-        0 1px 2px rgba(0,0,0,0.28);
+        0 1px 3px rgba(0,0,0,0.3);
 
 
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
+
+    -webkit-backdrop-filter: blur(8px);
 
 
     box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.85),
-        inset 0 -2px 3px rgba(0,0,0,0.10),
-        0 4px 14px rgba(0,0,0,0.18);
 
+        inset 0 1px 1px rgba(255,255,255,0.55),
 
-    overflow: hidden;
+        0 2px 10px rgba(0,0,0,0.12);
+
 
     cursor: pointer;
     user-select: none;
@@ -188,80 +184,26 @@ textarea {
 
 
     transition:
+
         background 0.2s ease,
-        box-shadow 0.2s ease,
-        transform 0.15s ease;
 
-}
+        transform 0.15s ease,
 
-
-.home-btn span {
-
-    position: relative;
-
-    z-index: 1;
-
-}
-
-
-.home-btn::before {
-
-    content: "";
-
-    position: absolute;
-
-    top: 0;
-    left: 0;
-    right: 0;
-
-    height: 48%;
-
-
-    border-radius: 12px 12px 50% 50% / 12px 12px 100% 100%;
-
-
-    background:
-        linear-gradient(
-            180deg,
-            rgba(255,255,255,0.88) 0%,
-            rgba(255,255,255,0.38) 55%,
-            rgba(255,255,255,0) 100%
-        );
-
-
-    pointer-events: none;
+        box-shadow 0.2s ease;
 
 }
 
 
 .home-btn:hover {
 
-    background:
-        linear-gradient(
-            180deg,
-            rgba(255,255,255,0.58) 0%,
-            rgba(255,255,255,0.38) 52%,
-            rgba(255,255,255,0.48) 100%
-        );
+    background: rgba(255,255,255,0.34);
 
 
     box-shadow:
-        inset 0 1px 0 rgba(255,255,255,0.95),
-        inset 0 -2px 3px rgba(0,0,0,0.08),
-        0 5px 16px rgba(0,0,0,0.22);
 
-}
+        inset 0 1px 1px rgba(255,255,255,0.7),
 
-
-.home-btn:active {
-
-    transform: translateY(1px);
-
-
-    box-shadow:
-        inset 0 1px 2px rgba(0,0,0,0.18),
-        inset 0 1px 0 rgba(255,255,255,0.55),
-        0 2px 8px rgba(0,0,0,0.16);
+        0 3px 14px rgba(0,0,0,0.16);
 
 }
 
@@ -939,8 +881,8 @@ textarea {
         width: 100%;
         max-width: 100%;
 
-        height: min(62vh, 540px);
-        height: min(62dvh, 540px);
+        height: min(78vh, 660px);
+        height: min(78dvh, 660px);
         max-height: none;
 
         margin: 0;
@@ -955,14 +897,6 @@ textarea {
         left: 50%;
         right: auto;
         transform: translateX(-50%);
-
-    }
-
-
-
-    .home-btn:active {
-
-        transform: translate(-50%, 1px);
 
     }
 
