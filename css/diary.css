@@ -302,24 +302,31 @@ textarea {
 
     .tray-area {
         margin-top: 20px;
-        height: 300px;
+        height: auto;
     }
 
     .tray-section + .tray-section .tray-area {
         margin-top: 4px;
     }
 
+    /* 모바일: 데스크톱과 같은 2:1 비율 유지 (tray.webp 원본 453x166, 데스크톱 800x400) */
     .tray {
+        position: relative;
+        left: auto;
+        transform: none;
+
         width: 100%;
-        height: 300px;
+        height: auto;
+        aspect-ratio: 2 / 1;
     }
 
+    /* 화면 폭에 따라 비율 유지: 390px에서 머핀 62px / 크루아상 70px, 데스크톱 크기(120/140px)를 넘지 않음 */
     .bread-btn img {
-        width: 70px;
+        width: clamp(50px, 15.9vw, 120px);
     }
 
     .bread-btn.croissant img {
-        width: 82px;
+        width: clamp(56px, 17.95vw, 140px);
     }
 
     .pagination {
