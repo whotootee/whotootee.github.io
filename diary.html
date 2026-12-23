@@ -8,33 +8,110 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/diary.css?v=20261223-sourdough">
+    <link rel="stylesheet" href="./css/diary.css?v=20261223-win98">
+    <link rel="stylesheet" href="./css/win98_frame.css?v=20261223-win98">
     <link rel="stylesheet" href="./css/effect.css">
 </head>
 
-<body>
+<body class="win98-page">
 
-<div class="scene">
+<div class="win98-desktop">
 
-    <header class="diary-topbar">
-        <a class="sourdough-home-btn" href="./index.html" aria-label="홈으로">
-            <img src="./img/sourdough.webp" alt="" width="382" height="357" draggable="false">
-        </a>
-    </header>
+    <div class="win98-window">
 
-    <section class="tray-section" data-tray="long">
-        <div class="tray-area">
-            <div id="tray-long" class="tray"></div>
+        <!-- =========================
+             TITLEBAR
+             ========================= -->
+
+        <div class="win98-titlebar">
+
+            <div class="win98-title-group">
+
+                <span class="win98-logo" aria-hidden="true">
+                    <img
+                        src="./img/pizza.webp"
+                        alt=""
+                        width="20"
+                        height="20"
+                        draggable="false"
+                    >
+                </span>
+
+                <span class="win98-title">DIARY.EXE</span>
+
+            </div>
+
+            <div class="win98-controls">
+
+                <span class="win-btn win-min" aria-hidden="true">_</span>
+                <span class="win-btn win-max" aria-hidden="true">□</span>
+                <a
+                    href="index.html"
+                    class="win-btn win-close"
+                    aria-label="홈으로 돌아가기"
+                    title="홈으로"
+                >×</a>
+
+            </div>
+
         </div>
-        <div id="pagination-long" class="pagination"></div>
-    </section>
 
-    <section class="tray-section" data-tray="short">
-        <div class="tray-area">
-            <div id="tray-short" class="tray"></div>
+
+        <!-- =========================
+             MENU STRIP
+             ========================= -->
+
+        <div class="win98-menubar">
+
+            <span class="win98-menulabel">BAKERY_LOG</span>
+
         </div>
-        <div id="pagination-short" class="pagination"></div>
-    </section>
+
+
+        <!-- =========================
+             SUNKEN VIEWPORT — TRAYS
+             ========================= -->
+
+        <div class="win98-viewport">
+
+            <div class="scene">
+
+                <section class="tray-section" data-tray="long">
+                    <div class="tray-area">
+                        <div id="tray-long" class="tray"></div>
+                    </div>
+                    <div id="pagination-long" class="pagination"></div>
+                </section>
+
+                <section class="tray-section" data-tray="short">
+                    <div class="tray-area">
+                        <div id="tray-short" class="tray"></div>
+                    </div>
+                    <div id="pagination-short" class="pagination"></div>
+                </section>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================
+             STATUS BAR
+             ========================= -->
+
+        <div class="win98-statusbar">
+
+            <div class="win98-status-cell win98-status-ready">READY</div>
+
+            <div class="win98-status-cell win98-status-live">
+                <span class="win98-led" aria-hidden="true">●</span>LIVE
+            </div>
+
+            <div class="win98-status-cell win98-status-count" id="diary-count">긴 다이어리 0 · 짧은 다이어리 0</div>
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -62,7 +139,7 @@
 </div>
 
 
-<script type="module" src="./js/diary.js?v=20261222a"></script>
+<script type="module" src="./js/diary.js?v=20261223-win98"></script>
 <script src="./js/effect.js"></script>
 
 </body>

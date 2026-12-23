@@ -26,6 +26,7 @@ const modal = document.getElementById("modal");
 const modalTitle = modal.querySelector(".title");
 const modalContent = document.getElementById("modalContent");
 const closeBtn = document.getElementById("close-modal");
+const diaryCount = document.getElementById("diary-count");
 
 
 // ======================
@@ -246,6 +247,10 @@ async function loadDiary() {
 
   if (found) {
     page[found.kind] = Math.floor(found.index / PER_TRAY);
+  }
+
+  if (diaryCount) {
+    diaryCount.textContent = `긴 다이어리 ${items.long.length} · 짧은 다이어리 ${items.short.length}`;
   }
 
   renderTray("long");

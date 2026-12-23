@@ -36,6 +36,9 @@ const angryGooseContainer =
 const gooseMuteButton =
     document.getElementById("goose-mute");
 
+const gooseCount =
+    document.getElementById("goose-count");
+
 // ======================
 // GOOSE BGM
 // ======================
@@ -501,6 +504,13 @@ function renderGeese() {
         createGoose(review);
 
     });
+
+
+    if (gooseCount) {
+
+        gooseCount.textContent = `거위 ${allReviews.length}마리`;
+
+    }
 
 }
 

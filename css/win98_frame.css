@@ -1,0 +1,396 @@
+/* =========================
+   WINDOWS 98 FRAME (shared: work.html / diary.html)
+   C안 — Classic Windows 98 Game Window
+========================= */
+
+html,
+body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body.win98-page {
+    background: #ffffff;
+    margin: 0;
+}
+
+.win98-desktop {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+    background: #ffffff;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+}
+
+.win98-window {
+    width: 100%;
+    max-width: 1400px;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+
+    padding: 3px;
+    background: #c0c0c0;
+
+    border: 2px solid #c0c0c0;
+    border-top-color: #ffffff;
+    border-left-color: #ffffff;
+    border-right-color: #404040;
+    border-bottom-color: #404040;
+    box-shadow:
+        inset 1px 1px 0 #dfdfdf,
+        inset -1px -1px 0 #808080;
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    font-family: "MS Sans Serif", "Tahoma", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+/* =========================
+   TITLEBAR
+========================= */
+
+.win98-titlebar {
+    flex: 0 0 auto;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+
+    padding: 0 4px 0 3px;
+
+    background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+    color: #ffffff;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.win98-title-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.win98-logo {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #fffdf2;
+    border: 1px solid #000000;
+    box-shadow:
+        inset 1px 1px 0 #ffffff,
+        inset -1px -1px 0 #808080;
+
+    overflow: hidden;
+}
+
+.win98-logo img {
+    width: 20px;
+    height: 20px;
+    display: block;
+
+    animation: win98-pizza-spin 14s linear infinite;
+    will-change: transform;
+    pointer-events: none;
+    user-select: none;
+}
+
+@keyframes win98-pizza-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.win98-title {
+    font-family: "Courier New", "Lucida Console", "Consolas", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    line-height: 1;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.win98-controls {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.win-btn {
+    width: 22px;
+    height: 22px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    background: #c0c0c0;
+    color: #000000;
+
+    border: 1px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow:
+        inset 1px 1px 0 #dfdfdf,
+        inset -1px -1px 0 #808080;
+
+    font-family: "Courier New", "Lucida Console", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+
+    text-decoration: none;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.win-btn.win-min,
+.win-btn.win-max {
+    font-size: 13px;
+}
+
+.win-btn.win-close {
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.win-btn.win-close:hover {
+    background: #d2d2d2;
+}
+
+.win-btn.win-close:active {
+    border-color: #404040 #ffffff #ffffff #404040;
+    box-shadow: inset 1px 1px 0 #808080;
+    padding: 1px 0 0 1px;
+}
+
+.win-btn.win-close:focus-visible {
+    outline: 2px solid #ffff00;
+    outline-offset: -3px;
+}
+
+/* =========================
+   MENU / ACTION STRIP
+========================= */
+
+.win98-menubar {
+    flex: 0 0 auto;
+    height: 34px;
+
+    margin-top: 2px;
+    padding: 0 4px 0 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    background: #c0c0c0;
+    border-bottom: 1px solid #808080;
+    box-shadow: 0 1px 0 #ffffff;
+}
+
+.win98-menulabel {
+    font-family: "Courier New", "Lucida Console", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #000000;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* =========================
+   SUNKEN VIEWPORT
+========================= */
+
+.win98-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 2px;
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #ffffff;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow:
+        inset 1px 1px 0 #404040,
+        inset -1px -1px 0 #dfdfdf;
+
+    overflow: hidden;
+}
+
+/* =========================
+   STATUS BAR
+========================= */
+
+.win98-statusbar {
+    flex: 0 0 auto;
+    height: 24px;
+    margin-top: 3px;
+
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+
+    font-family: "Courier New", "Apple SD Gothic Neo", "Malgun Gothic", monospace;
+    font-size: 11px;
+    line-height: 1;
+    color: #000000;
+
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.win98-status-cell {
+    display: flex;
+    align-items: center;
+
+    padding: 0 8px;
+    min-width: 0;
+
+    background: #c0c0c0;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px 0 #404040;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.win98-status-ready {
+    flex: 1 1 auto;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.win98-status-live {
+    flex: 0 0 auto;
+    gap: 4px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.win98-led {
+    color: #00c400;
+    font-size: 12px;
+    line-height: 1;
+    text-shadow: 0 0 3px rgba(0, 200, 0, 0.65);
+}
+
+.win98-status-count {
+    flex: 0 0 auto;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Courier New", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* =========================
+   REDUCED MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .win98-logo img {
+        animation: none;
+    }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 768px) {
+    .win98-desktop {
+        padding: 8px;
+    }
+
+    .win98-window {
+        max-width: none;
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        padding: 2px;
+    }
+
+    .win98-titlebar {
+        height: 30px;
+        padding: 0 3px 0 2px;
+    }
+
+    .win98-logo {
+        flex-basis: 22px;
+        width: 22px;
+        height: 22px;
+    }
+
+    .win98-logo img {
+        width: 19px;
+        height: 19px;
+    }
+
+    .win98-title {
+        font-size: 13px;
+        letter-spacing: 0.4px;
+    }
+
+    .win-btn {
+        width: 24px;
+        height: 24px;
+    }
+
+    .win98-menubar {
+        height: 34px;
+        padding: 0 3px 0 6px;
+    }
+
+    .win98-menulabel {
+        font-size: 10px;
+    }
+
+    .win98-statusbar {
+        height: 24px;
+        font-size: 10px;
+    }
+
+    .win98-status-cell {
+        padding: 0 5px;
+    }
+
+    .win98-status-live {
+        gap: 3px;
+    }
+
+    .win98-status-count {
+        font-size: 10px;
+    }
+}

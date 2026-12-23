@@ -38,14 +38,15 @@ textarea {
 
 .review-page {
 
-    min-height: 100vh;
-    min-height: 100dvh;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
 
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
 
-    padding: 24px;
+    padding: 0;
 
 }
 
@@ -58,14 +59,11 @@ textarea {
 
     position: relative;
 
-    width: 1100px;
+    width: 100%;
+    max-width: none;
 
-    max-width: 100%;
-
-    height: 75vh;
-
-    max-height: calc(100vh - 48px);
-    max-height: calc(100dvh - 48px);
+    height: 100%;
+    max-height: none;
 
     margin: 0;
 
@@ -121,228 +119,57 @@ textarea {
 
 
 /* =========================
-   SOURDOUGH HOME BUTTON
-   (빙글빙글 돌며 빛나는 사워도우 — index 피자 버튼과 같은 세계관)
-========================= */
-
-.sourdough-home-btn {
-
-    position: absolute;
-
-    top: 16px;
-    left: 16px;
-
-    width: 60px;
-
-    display: inline-block;
-
-    line-height: 0;
-
-    text-decoration: none;
-
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-
-    z-index: 10;
-
-    transition: transform 0.2s ease;
-
-}
-
-/* 따뜻한 금빛·크림빛 후광 — opacity/transform만 애니메이션해 GPU 컴포지터에서 처리 */
-.sourdough-home-btn::before {
-
-    content: "";
-
-    position: absolute;
-
-    inset: -20%;
-
-    border-radius: 50%;
-
-    background: radial-gradient(
-        circle closest-side,
-        rgba(255, 250, 215, 0.95) 0%,
-        rgba(255, 237, 170, 0.8) 28%,
-        rgba(255, 222, 120, 0.6) 48%,
-        rgba(255, 198, 50, 0.35) 66%,
-        rgba(255, 185, 20, 0.12) 78%,
-        rgba(255, 185, 20, 0) 88%
-    );
-
-    pointer-events: none;
-
-    z-index: 0;
-
-    animation: sourdough-glow 2.5s ease-in-out infinite;
-
-    will-change: opacity, transform;
-
-}
-
-.sourdough-home-btn img {
-
-    position: relative;
-
-    z-index: 1;
-
-    display: block;
-
-    width: 100%;
-    height: auto;
-
-    pointer-events: none;
-
-    animation: sourdough-spin 12s linear infinite;
-
-    will-change: transform;
-
-}
-
-/* 호버: 회전을 잠깐 멈추고 살짝 커지는 반응 */
-.sourdough-home-btn:hover {
-
-    transform: scale(1.08);
-
-}
-
-.sourdough-home-btn:hover img {
-
-    animation-play-state: paused;
-
-}
-
-.sourdough-home-btn:active {
-
-    transform: scale(0.96);
-
-}
-
-.sourdough-home-btn:focus-visible {
-
-    outline: 2px solid rgba(255,255,255,0.95);
-    outline-offset: 4px;
-    border-radius: 50%;
-
-}
-
-@keyframes sourdough-glow {
-
-    0%, 100% {
-        opacity: 0.65;
-        transform: scale(0.92);
-    }
-
-    50% {
-        opacity: 1;
-        transform: scale(1.08);
-    }
-
-}
-
-@keyframes sourdough-spin {
-
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .sourdough-home-btn img,
-    .sourdough-home-btn::before {
-        animation: none;
-    }
-
-    .sourdough-home-btn::before {
-        opacity: 0.8;
-    }
-
-}
-
-/* =========================
-   MUTE BUTTON
+   MUTE BUTTON (Win98 bevel button in menu strip)
 ========================= */
 
 #goose-mute {
 
-    position: absolute;
+    flex: 0 0 auto;
 
-    top: 18px;
-    right: 18px;
-    bottom: auto;
-    left: auto;
+    padding: 4px 12px;
+    min-height: 24px;
 
-    transform: none;
+    background: #c0c0c0;
+    color: #000000;
 
-    padding: 9px 18px;
-
-
-    border: 1px solid rgba(255,255,255,0.75);
-
-    border-radius: 999px;
-
-
-    background: rgba(255,255,255,0.22);
-
-    color: white;
-
+    border: 1px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow:
+        inset 1px 1px 0 #dfdfdf,
+        inset -1px -1px 0 #808080;
 
     font-size: 12px;
-
-    font-weight: 500;
-
-    letter-spacing: 0.3px;
-
-
-    text-shadow:
-        0 1px 3px rgba(0,0,0,0.3);
-
-
-    backdrop-filter: blur(8px);
-
-    -webkit-backdrop-filter: blur(8px);
-
-
-    box-shadow:
-
-        inset 0 1px 1px rgba(255,255,255,0.55),
-
-        0 2px 10px rgba(0,0,0,0.12);
-
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
 
     cursor: pointer;
-
-    z-index: 10;
-
-
-    transition:
-
-        background 0.2s ease,
-
-        transform 0.15s ease,
-
-        box-shadow 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
 
 }
 
 
 #goose-mute:hover {
 
-    background: rgba(255,255,255,0.34);
+    background: #d0d0d0;
+
+}
 
 
-    box-shadow:
+#goose-mute:active {
 
-        inset 0 1px 1px rgba(255,255,255,0.7),
+    border-color: #404040 #ffffff #ffffff #404040;
+    box-shadow: inset 1px 1px 0 #808080;
+    padding: 5px 11px 3px 13px;
 
-        0 3px 14px rgba(0,0,0,0.16);
+}
+
+
+#goose-mute:focus-visible {
+
+    outline: 1px dotted #000000;
+    outline-offset: -4px;
 
 }
 
@@ -916,109 +743,54 @@ textarea {
 
 @media (max-width: 768px) {
 
-
     .review-page {
-
-        padding: 16px;
-
+        padding: 0;
     }
-
-
 
     .goose-field {
-
         position: relative;
-
         width: 100%;
-        max-width: 100%;
-
-        height: min(78vh, 660px);
-        height: min(78dvh, 660px);
+        max-width: none;
+        height: 100%;
         max-height: none;
-
         margin: 0;
-
     }
-
-
-
-    .sourdough-home-btn {
-
-        top: 14px;
-        left: 14px;
-
-        width: 50px;
-
-    }
-
-
 
     #goose-mute {
-
-        top: auto;
-        right: auto;
-        bottom: 14px;
-        left: 50%;
-        transform: translateX(-50%);
-
+        font-size: 11px;
+        padding: 4px 9px;
+        min-height: 22px;
     }
 
-
+    #goose-mute:active {
+        padding: 5px 8px 3px 10px;
+    }
 
     .modal-window {
-
         width: 90%;
-
         height: 70vh;
-
     }
-
-
 
     .modal-header {
-
         height: 38px;
-
         min-height: 38px;
-
     }
-
-
 
     .modal-content {
-
         padding: 18px;
-
-
         font-size: 14px;
-
     }
-
-
 
     .modal-title {
-
         width: 65%;
-
-
         max-width: 65%;
-
-
         font-size: 12px;
-
     }
-
-
 
     .modal-review-title {
-
         font-size: 15px;
-
-
         margin-bottom: 45px;
-
     }
-
 
 }
 
