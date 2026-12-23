@@ -69,7 +69,16 @@ textarea {
     border-bottom: none;
 }
 
-.sourdough-btn {
+.bread-buttons {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.bread-nav-btn {
     flex: 0 0 auto;
 
     display: flex;
@@ -85,16 +94,28 @@ textarea {
     -webkit-tap-highlight-color: transparent;
 }
 
-.sourdough-btn img {
+.bread-nav-btn img {
     display: block;
 
-    height: 40px;
     width: auto;
-
     max-width: none;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
 }
 
-.sourdough-btn:focus-visible {
+/* 식빵 · 사워도우: 38px 높이로 나란히, 피자빵은 넓은 비율(1.66:1)이라 30px로 광학 균형 */
+.bread-nav-btn.whitebread-btn img,
+.bread-nav-btn.sourdough-btn img {
+    height: 38px;
+}
+
+.bread-nav-btn.pizzabread-btn img {
+    height: 30px;
+}
+
+.bread-nav-btn:focus-visible {
     outline: 1px solid #111111;
     outline-offset: 3px;
 }
@@ -460,8 +481,17 @@ textarea {
         font-size: 14px;
     }
 
-    .sourdough-btn img {
-        height: 36px;
+    .bread-buttons {
+        gap: 9px;
+    }
+
+    .bread-nav-btn.whitebread-btn img,
+    .bread-nav-btn.sourdough-btn img {
+        height: 32px;
+    }
+
+    .bread-nav-btn.pizzabread-btn img {
+        height: 25px;
     }
 
     .scene {

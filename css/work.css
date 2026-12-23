@@ -56,7 +56,7 @@ textarea {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 16px;
+    gap: 12px;
 }
 
 
@@ -73,7 +73,7 @@ textarea {
     gap: 16px;
 
     min-height: 32px;
-    padding-bottom: 12px;
+    padding-bottom: 0;
 
     border-bottom: none;
 }
@@ -223,7 +223,8 @@ textarea {
     justify-content: space-between;
     gap: 12px;
 
-    padding-top: 12px;
+    margin-top: 12px;
+    padding-top: 0;
 
     font-family: "SF Mono", "Courier New", "Courier", monospace;
     font-size: 12px;
@@ -589,12 +590,12 @@ textarea {
         padding: 14px 16px 16px;
 
         justify-content: flex-start;
-        gap: 12px;
+        gap: 10px;
     }
 
     .gallery-header {
         min-height: 30px;
-        padding-bottom: 10px;
+        padding-bottom: 0;
         gap: 10px;
     }
 
@@ -620,7 +621,8 @@ textarea {
     }
 
     .gallery-caption {
-        padding-top: 10px;
+        margin-top: 10px;
+        padding-top: 0;
         font-size: 11px;
     }
 
