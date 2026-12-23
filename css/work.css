@@ -61,7 +61,7 @@ textarea {
 
 
 /* =========================
-   TOP HAIRLINE HEADER
+   TOP HEADER
 ========================= */
 
 .gallery-header {
@@ -75,7 +75,7 @@ textarea {
     min-height: 32px;
     padding-bottom: 12px;
 
-    border-bottom: 1px solid #111111;
+    border-bottom: none;
 }
 
 .back-home {
@@ -106,7 +106,7 @@ textarea {
 
 
 /* =========================
-   MUTE BUTTON — flat 1px rectangle
+   MUTE BUTTON — solid black, white italic text
 ========================= */
 
 #goose-mute {
@@ -114,14 +114,15 @@ textarea {
 
     padding: 7px 14px;
 
-    background: #ffffff;
-    color: #111111;
+    background: #111111;
+    color: #ffffff;
 
     border: 1px solid #111111;
     border-radius: 0;
     box-shadow: none;
 
     font-size: 13px;
+    font-style: italic;
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -130,8 +131,6 @@ textarea {
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-
-    transition: background 0.15s ease, color 0.15s ease;
 }
 
 #goose-mute:hover,

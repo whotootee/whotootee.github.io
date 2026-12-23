@@ -52,7 +52,7 @@ textarea {
 
 
 /* =========================
-   TOP HAIRLINE HEADER
+   TOP HEADER
 ========================= */
 
 .gallery-header {
@@ -66,7 +66,37 @@ textarea {
     min-height: 32px;
     padding-bottom: 12px;
 
-    border-bottom: 1px solid #111111;
+    border-bottom: none;
+}
+
+.sourdough-btn {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sourdough-btn img {
+    display: block;
+
+    height: 40px;
+    width: auto;
+
+    max-width: none;
+}
+
+.sourdough-btn:focus-visible {
+    outline: 1px solid #111111;
+    outline-offset: 3px;
 }
 
 .back-home {
@@ -219,7 +249,13 @@ textarea {
 .pagination {
   width: min(600px, 100%);
   margin: 6px auto 0;
-  text-align: right;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
 }
 
 .pagination button {
@@ -422,6 +458,10 @@ textarea {
 
     .back-home {
         font-size: 14px;
+    }
+
+    .sourdough-btn img {
+        height: 36px;
     }
 
     .scene {
