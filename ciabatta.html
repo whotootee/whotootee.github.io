@@ -8,12 +8,12 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/ciabatta.css?v=20261223-ciabatta1">
+    <link rel="stylesheet" href="./css/ciabatta.css?v=20261223-ciabatta2">
 </head>
 
 <body>
 
-<div class="game" id="game" data-stage="MIX">
+<div class="game" id="game" data-stage="START">
 
     <!-- =========================
          TOP HUD BAR
@@ -31,8 +31,8 @@
         </div>
 
         <div class="hud-stage-wrap">
-            <span class="hud-stage" id="stageText">MIX</span>
-            <span class="hud-substage" id="stageSub">반죽 섞는 중…</span>
+            <span class="hud-stage" id="stageText">START</span>
+            <span class="hud-substage" id="stageSub">시작 버튼을 누르세요</span>
         </div>
     </header>
 
@@ -47,9 +47,19 @@
         <img class="prop prop-timer" src="./img/ciabatta/tomato_timer.webp" alt="토마토 타이머" draggable="false">
 
         <div class="dough-zone" id="doughZone" role="button" tabindex="0" aria-label="반죽 그릇">
-            <img class="bowl-img" id="bowlImg" src="./img/ciabatta/bowl_dough.webp" alt="반죽 그릇" draggable="false">
-            <div class="dough-slab" id="doughSlab" aria-hidden="true"></div>
-            <div class="toppings-layer" id="toppingsLayer"></div>
+            <div class="dough-body" id="doughBody">
+                <img class="bowl-img" id="bowlImg" src="./img/ciabatta/bowl_dough.webp" alt="반죽 그릇" draggable="false">
+                <div class="dough-slab" id="doughSlab" aria-hidden="true"></div>
+                <div class="toppings-layer" id="toppingsLayer"></div>
+                <div class="mix-fx" id="mixFx" aria-hidden="true"></div>
+                <div class="fold-flap" id="foldFlap" aria-hidden="true"></div>
+            </div>
+            <div class="fold-arrow" id="foldArrow" aria-hidden="true" hidden>↑</div>
+        </div>
+
+        <div class="fold-hint" id="foldHint" hidden>
+            <span class="fold-hint-text" id="foldHintText">↑ 위로 잡아당겨 접기</span>
+            <span class="fold-hint-count" id="foldHintCount">1/4</span>
         </div>
 
         <div class="oven-glow" id="ovenGlow" aria-hidden="true"></div>
@@ -57,6 +67,30 @@
             <span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
         <div class="flour-layer" id="flourLayer" aria-hidden="true"></div>
+
+        <section class="mix-panel" id="mixPanel" hidden>
+            <div class="mix-chips" id="mixChips" role="group" aria-label="기본 재료를 그릇에 넣으세요">
+                <button type="button" class="mix-chip" data-ingredient="flour" aria-pressed="false">
+                    <span class="chip-ico ico-flour" aria-hidden="true"></span>밀가루<span class="chip-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="mix-chip" data-ingredient="water" aria-pressed="false">
+                    <span class="chip-ico ico-water" aria-hidden="true"></span>물<span class="chip-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="mix-chip" data-ingredient="honey" aria-pressed="false">
+                    <span class="chip-ico ico-honey" aria-hidden="true"></span>꿀<span class="chip-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="mix-chip" data-ingredient="yeast" aria-pressed="false">
+                    <span class="chip-ico ico-yeast" aria-hidden="true"></span>이스트<span class="chip-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="mix-chip" data-ingredient="salt" aria-pressed="false">
+                    <span class="chip-ico ico-salt" aria-hidden="true"></span>소금<span class="chip-check" aria-hidden="true">✓</span>
+                </button>
+            </div>
+            <div class="mix-actions">
+                <span class="mix-count" id="mixCount">0/5</span>
+                <button class="win95-btn mix-start-btn" id="mixStartBtn" type="button" disabled>반죽 시작!</button>
+            </div>
+        </section>
 
         <section class="done-panel" id="donePanel" hidden>
             <div class="baked-wrap">
@@ -70,40 +104,51 @@
             </div>
         </section>
 
+        <div class="start-overlay" id="startOverlay">
+            <div class="start-card">
+                <div class="start-kicker">2001 FLASH COOKING GAME</div>
+                <h1 class="start-title">치아바타 굽기</h1>
+                <p class="start-sub">NO-KNEAD CIABATTA</p>
+                <p class="start-desc">재료를 넣고 · 접고 · 기다리면 갓 구운 치아바타!</p>
+                <button class="win95-btn start-btn" id="startBtn" type="button">START</button>
+            </div>
+        </div>
+
     </main>
 
 
     <!-- =========================
          BOTTOM TOPPING PANEL
          ========================= -->
-    <footer class="tray">
+    <footer class="tray" id="tray">
         <div class="topping-buttons" id="toppingButtons" role="group" aria-label="토핑 선택">
-            <button type="button" class="topping-btn" data-topping="olive" aria-pressed="false">
+            <button type="button" class="topping-btn" data-topping="olive" aria-pressed="false" disabled>
                 <img src="./img/ciabatta/olive.webp" alt="" draggable="false">
                 <span class="label">올리브</span>
             </button>
-            <button type="button" class="topping-btn" data-topping="cheese" aria-pressed="false">
+            <button type="button" class="topping-btn" data-topping="cheese" aria-pressed="false" disabled>
                 <img src="./img/ciabatta/cheese.webp" alt="" draggable="false">
                 <span class="label">체다치즈</span>
             </button>
-            <button type="button" class="topping-btn" data-topping="rosemary" aria-pressed="false">
+            <button type="button" class="topping-btn" data-topping="rosemary" aria-pressed="false" disabled>
                 <img src="./img/ciabatta/rosemary.webp" alt="" draggable="false">
                 <span class="label">로즈마리</span>
             </button>
-            <button type="button" class="topping-btn" data-topping="walnut" aria-pressed="false">
+            <button type="button" class="topping-btn" data-topping="walnut" aria-pressed="false" disabled>
                 <img src="./img/ciabatta/walnut.webp" alt="" draggable="false">
                 <span class="label">호두</span>
             </button>
-            <button type="button" class="topping-btn" data-topping="potato" aria-pressed="false">
+            <button type="button" class="topping-btn" data-topping="potato" aria-pressed="false" disabled>
                 <img src="./img/ciabatta/potato.webp" alt="" draggable="false">
                 <span class="label">감자</span>
             </button>
         </div>
+        <p class="tray-note" id="trayNote">START를 누르면 토핑을 고를 수 있어요</p>
     </footer>
 
 </div>
 
-<script src="./js/ciabatta.js?v=20261223-ciabatta1"></script>
+<script src="./js/ciabatta.js?v=20261223-ciabatta2"></script>
 </body>
 
 </html>
