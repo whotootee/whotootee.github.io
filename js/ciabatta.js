@@ -304,53 +304,75 @@ function mulberry32(seed) {
 }
 
 /* Scatter 6~9 single pieces per topping organically inside the dough ellipse.
-   A shared occupied list keeps every piece clear of all the others (no clumps). */
+   Uses a jittered + rotated hex lattice (random subset) so the pieces are always
+   well separated — no clumping, no overlapping piles. */
 function generateLayout(seed) {
     const rnd = mulberry32(seed);
-    const occupied = [];
     const out = {};
+    const ids = Object.keys(TOPPINGS);
+    const total = ids.reduce((sum, id) => sum + PIECE_COUNTS[id], 0);
 
-    const cx = 51, cy = 55.5, rx = 27.5, ry = 17.5;
+    const cx = 51, cy = 55.5, rx = 28.5, ry = 18.0;
     const aspect = 1.198; // dough-zone aspect ratio (720/601)
+    const a = rx * aspect;  // ellipse half-width in physical units
+    const b = ry;
 
-    Object.keys(TOPPINGS).forEach((id) => {
+    const theta = -0.35 + rnd() * 0.7;
+    const cosT = Math.cos(theta), sinT = Math.sin(theta);
+
+    let pts = [];
+    for (let spacing = 6.9; spacing >= 4.2; spacing -= 0.3) {
+        pts = [];
+        const colStep = spacing;
+        const rowStep = spacing * Math.sqrt(3) / 2;
+        const maxIv = Math.ceil(b / rowStep) + 1;
+        const maxIu = Math.ceil(a / colStep) + 1;
+        const jitterR = spacing * 0.16;
+
+        for (let iv = -maxIv; iv <= maxIv; iv++) {
+            const v0 = iv * rowStep;
+            const offset = (Math.abs(iv) % 2) ? colStep / 2 : 0;
+            for (let iu = -maxIu; iu <= maxIu; iu++) {
+                const u0 = iu * colStep + offset;
+                const u = u0 * cosT - v0 * sinT;
+                const v = u0 * sinT + v0 * cosT;
+                if ((u * u) / (a * a) + (v * v) / (b * b) > 0.88) continue;
+
+                const ja = rnd() * Math.PI * 2;
+                const jr = Math.sqrt(rnd()) * jitterR;
+                const ju = u + Math.cos(ja) * jr;
+                const jv = v + Math.sin(ja) * jr;
+                if ((ju * ju) / (a * a) + (jv * jv) / (b * b) > 0.95) continue;
+
+                pts.push({ x: cx + ju / aspect, y: cy + jv });
+            }
+        }
+        if (pts.length >= total) break;
+    }
+
+    // shuffle so every topping gets a random, even spread over the lattice
+    for (let i = pts.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        const tmp = pts[i]; pts[i] = pts[j]; pts[j] = tmp;
+    }
+
+    let cursor = 0;
+    ids.forEach((id) => {
         out[id] = [];
         const count = PIECE_COUNTS[id];
-        let minDist = 5.1;
-
         for (let i = 0; i < count; i++) {
-            let placed = null;
-
-            for (let attempt = 0; attempt < 900; attempt++) {
-                if (attempt === 450) minDist = 4.4;
-                if (attempt === 700) minDist = 3.8;
-
+            let p = pts[cursor];
+            cursor++;
+            if (!p) {
                 const ang = rnd() * Math.PI * 2;
-                const rad = Math.sqrt(rnd()) * 0.94;
-                const x = cx + Math.cos(ang) * rx * rad;
-                const y = cy + Math.sin(ang) * ry * rad;
-
-                let ok = true;
-                for (let j = 0; j < occupied.length; j++) {
-                    const dx = (x - occupied[j].x) * aspect;
-                    const dy = y - occupied[j].y;
-                    if (dx * dx + dy * dy < minDist * minDist) { ok = false; break; }
-                }
-                if (ok) { placed = { x, y }; break; }
+                const rad = Math.sqrt(rnd()) * 0.85;
+                p = { x: cx + Math.cos(ang) * rx * rad, y: cy + Math.sin(ang) * ry * rad };
             }
-
-            if (!placed) {
-                const ang = rnd() * Math.PI * 2;
-                const rad = Math.sqrt(rnd()) * 0.9;
-                placed = { x: cx + Math.cos(ang) * rx * rad, y: cy + Math.sin(ang) * ry * rad };
-            }
-            occupied.push(placed);
-
             const rot = Math.round((rnd() * 360 - 180) * 10) / 10;
             const scale = Math.round((0.78 + rnd() * 0.42) * 100) / 100;
             out[id].push({
-                x: Math.round(placed.x * 10) / 10,
-                y: Math.round(placed.y * 10) / 10,
+                x: Math.round(p.x * 10) / 10,
+                y: Math.round(p.y * 10) / 10,
                 rot: rot,
                 scale: scale,
             });
