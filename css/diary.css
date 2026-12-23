@@ -18,8 +18,8 @@ html, body {
 
 body {
     background: #ffffff;
+    color: #111111;
     overflow-x: hidden;
-    overflow-y: auto;
 
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
 }
@@ -31,53 +31,106 @@ textarea {
 }
 
 
-.scene {
-    flex: 1 1 auto;
+/* =========================
+   GALLERY FRAME
+========================= */
+
+.gallery {
     width: 100%;
-    min-height: 0;
-    padding: 10px 16px;
+    max-width: 740px; /* 680px content + 30px side padding */
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    margin: 0 auto;
+    padding: 32px 30px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+
+/* =========================
+   TOP HAIRLINE HEADER
+========================= */
+
+.gallery-header {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    min-height: 32px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid #111111;
+}
+
+.back-home {
+    flex: 0 0 auto;
+
+    color: #111111;
+
+    font-family: inherit;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.back-home:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.back-home:focus-visible {
+    outline: 1px solid #111111;
+    outline-offset: 4px;
+}
+
+
+/* =========================
+   TRAYS
+========================= */
+
+.scene {
+    flex: 0 0 auto;
+    width: 100%;
+
+    padding: 28px 0 0;
 
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-
-    overflow-x: hidden;
-    overflow-y: auto;
-}
-
-/* 가운데 정렬용 스페이서 — 내용이 넘치면 0으로 줄어 스크롤 */
-.scene::before,
-.scene::after {
-    content: "";
-    flex: 1 1 0;
-    width: 100%;
+    gap: 24px;
 }
 
 .tray-section {
-    position: relative;
-    flex: 0 0 auto;
-    width: min(500px, 100%);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .tray-area {
-    position: relative;
-    margin-top: 10px;
+    width: min(600px, 100%);
     height: auto;
-}
-
-.tray-section + .tray-section .tray-area {
-    margin-top: 4px;
+    margin: 0 auto;
 }
 
 .tray {
     position: relative;
-    left: auto;
-    transform: none;
 
     width: 100%;
     margin: 0 auto;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 453 / 166;
     height: auto;
 
     background-image: url("../img/tray.webp");
@@ -135,7 +188,7 @@ textarea {
 
 /* 두 줄로 자연스럽게 */
 .steam::after {
-  box-shadow: 0 0 6px rgba(255,255,255,0.3);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
   left: 30%;
   animation-delay: 1.2s;
   opacity: 0.7;
@@ -159,9 +212,14 @@ textarea {
   }
 }
 
+/* =========================
+   PAGINATION — tiny underlined numbers
+========================= */
+
 .pagination {
-  text-align: center;
-  margin-top: 6px;
+  width: min(600px, 100%);
+  margin: 6px auto 0;
+  text-align: right;
 }
 
 .pagination button {
@@ -169,18 +227,39 @@ textarea {
   border: none;
   cursor: pointer;
 
-  font-size: 15px;
-  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 2px 3px;
 
-  color: #333;
+  color: #777777;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 
-  transition: all 0.15s ease;
+  transition: color 0.15s ease;
 }
+
+.pagination button:hover {
+  color: #111111;
+}
+
+.pagination button[aria-current="page"] {
+  color: #111111;
+  font-weight: 700;
+}
+
+.pagination button:focus-visible {
+  outline: 1px solid #111111;
+  outline-offset: 2px;
+}
+
+/* =========================
+   MODAL
+========================= */
 
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.35);
+  background: rgba(0, 0, 0, 0.35);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -198,7 +277,7 @@ textarea {
   height: min(420px, 72vh);
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -210,7 +289,7 @@ textarea {
   flex-shrink: 0;
 
   background: #f3f3f3;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -321,37 +400,47 @@ textarea {
 }
 
 
+/* =========================
+   MOBILE
+========================= */
+
 @media (max-width: 768px) {
 
     html, body {
         width: 100%;
     }
 
+    .gallery {
+        max-width: none;
+        padding: 14px 16px 20px;
+    }
+
+    .gallery-header {
+        min-height: 30px;
+        padding-bottom: 10px;
+    }
+
+    .back-home {
+        font-size: 14px;
+    }
+
     .scene {
-        padding: 8px 10px;
+        padding: 18px 0 0;
+        gap: 18px;
     }
 
     .tray-area {
-        margin-top: 8px;
-        height: auto;
+        width: 100%;
     }
 
-    .tray-section + .tray-section .tray-area {
-        margin-top: 4px;
-    }
-
-    /* 모바일: 데스크톱과 같은 2:1 비율 유지 (tray.webp 원본 453x166) */
+    /* 모바일: 2:1 비율 유지 */
     .tray {
-        position: relative;
-        left: auto;
-        transform: none;
-
         width: 100%;
         height: auto;
         aspect-ratio: 2 / 1;
     }
 
-    /* 화면 폭에 따라 비율 유지: 390px에서 머핀 62px / 크루아상 70px, 데스크톱 크기(120/140px)를 넘지 않음 */
+    /* 화면 폭에 따라 비율 유지: 390px에서 머핀 62px / 크루아상 70px */
     .bread-btn img {
         width: clamp(50px, 15.9vw, 120px);
     }
@@ -361,12 +450,13 @@ textarea {
     }
 
     .pagination {
+        width: 100%;
         margin-top: 4px;
     }
 
     .pagination button {
-        font-size: 14px;
-        padding: 4px 8px;
+        font-size: 11px;
+        padding: 2px 3px;
     }
 
     .mac-window {

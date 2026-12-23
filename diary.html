@@ -8,110 +8,46 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/diary.css?v=20261223-win98">
-    <link rel="stylesheet" href="./css/win98_frame.css?v=20261223-win98">
+    <link rel="stylesheet" href="./css/diary.css?v=20261223-gallery">
     <link rel="stylesheet" href="./css/effect.css">
 </head>
 
-<body class="win98-page">
+<body>
 
-<div class="win98-desktop">
+<div class="gallery">
 
-    <div class="win98-window">
+    <!-- =========================
+         TOP HAIRLINE HEADER
+         ========================= -->
 
-        <!-- =========================
-             TITLEBAR
-             ========================= -->
+    <header class="gallery-header">
 
-        <div class="win98-titlebar">
+        <a href="index.html" class="back-home">← 메인으로…</a>
 
-            <div class="win98-title-group">
+    </header>
 
-                <span class="win98-logo" aria-hidden="true">
-                    <img
-                        src="./img/pizza.webp"
-                        alt=""
-                        width="20"
-                        height="20"
-                        draggable="false"
-                    >
-                </span>
 
-                <span class="win98-title">DIARY.EXE</span>
+    <!-- =========================
+         TRAYS
+         ========================= -->
 
+    <main class="scene">
+
+        <section class="tray-section" data-tray="long">
+            <div class="tray-area">
+                <div id="tray-long" class="tray"></div>
             </div>
+            <div id="pagination-long" class="pagination"></div>
+        </section>
 
-            <div class="win98-controls">
-
-                <span class="win-btn win-min" aria-hidden="true">_</span>
-                <span class="win-btn win-max" aria-hidden="true">□</span>
-                <a
-                    href="index.html"
-                    class="win-btn win-close"
-                    aria-label="홈으로 돌아가기"
-                    title="홈으로"
-                >×</a>
-
+        <section class="tray-section" data-tray="short">
+            <div class="tray-area">
+                <div id="tray-short" class="tray"></div>
             </div>
+            <div id="pagination-short" class="pagination"></div>
+        </section>
 
-        </div>
-
-
-        <!-- =========================
-             MENU STRIP
-             ========================= -->
-
-        <div class="win98-menubar">
-
-            <span class="win98-menulabel">BAKERY_LOG</span>
-
-        </div>
-
-
-        <!-- =========================
-             SUNKEN VIEWPORT — TRAYS
-             ========================= -->
-
-        <div class="win98-viewport">
-
-            <div class="scene">
-
-                <section class="tray-section" data-tray="long">
-                    <div class="tray-area">
-                        <div id="tray-long" class="tray"></div>
-                    </div>
-                    <div id="pagination-long" class="pagination"></div>
-                </section>
-
-                <section class="tray-section" data-tray="short">
-                    <div class="tray-area">
-                        <div id="tray-short" class="tray"></div>
-                    </div>
-                    <div id="pagination-short" class="pagination"></div>
-                </section>
-
-            </div>
-
-        </div>
-
-
-        <!-- =========================
-             STATUS BAR
-             ========================= -->
-
-        <div class="win98-statusbar">
-
-            <div class="win98-status-cell win98-status-ready">READY</div>
-
-            <div class="win98-status-cell win98-status-live">
-                <span class="win98-led" aria-hidden="true">●</span>LIVE
-            </div>
-
-            <div class="win98-status-cell win98-status-count" id="diary-count">긴 다이어리 0 · 짧은 다이어리 0</div>
-
-        </div>
-
-    </div>
+    </main>
 
 </div>
 
@@ -139,7 +75,7 @@
 </div>
 
 
-<script type="module" src="./js/diary.js?v=20261223-win98"></script>
+<script type="module" src="./js/diary.js?v=20261223-gallery"></script>
 <script src="./js/effect.js"></script>
 
 </body>

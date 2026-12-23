@@ -508,7 +508,10 @@ function renderGeese() {
 
     if (gooseCount) {
 
-        gooseCount.textContent = `거위 ${allReviews.length}마리`;
+        const count = allReviews.length;
+
+        gooseCount.textContent =
+            count === 1 ? "1 goose" : `${count} geese`;
 
     }
 
