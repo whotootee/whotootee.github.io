@@ -1,0 +1,1071 @@
+/* =========================================================
+   🥖 치아바타 뽀모도로 — 2001 Japanese Flash collage style
+   ========================================================= */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow-x: hidden;
+    overflow-y: hidden;
+    background: #6d6d6d;
+
+    color: #111111;
+    font-family: "Arial Black", "Arial Bold", "Helvetica Neue", Arial,
+        "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    font-family: inherit;
+}
+
+img {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+
+
+/* =========================
+   GAME SHELL
+========================= */
+
+.game {
+    position: relative;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: #6d6d6d;
+    background-image: url("../img/ciabatta/bg_granite.webp");
+    background-repeat: repeat;
+    background-size: 480px 480px;
+    background-position: center top;
+}
+
+
+/* =========================
+   TOP HUD BAR
+========================= */
+
+.hud {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    min-height: 84px;
+    padding: 8px 22px;
+
+    background: #5A3B23;
+    border-bottom: 3px solid #2c1c0e;
+    box-shadow: inset 0 2px 0 rgba(255, 220, 170, 0.16), 0 4px 0 rgba(0, 0, 0, 0.30);
+
+    position: relative;
+    z-index: 30;
+}
+
+.hud-back {
+    flex: 0 0 auto;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+
+    color: #f0e0cb;
+    opacity: 0.62;
+
+    font-family: Arial, "Malgun Gothic", sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1;
+
+    text-decoration: none;
+
+    border: 1px solid rgba(255, 235, 205, 0.28);
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.16);
+
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.hud-back:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.32);
+}
+
+.hud-back:focus-visible {
+    outline: 2px solid #FFE63B;
+    outline-offset: 2px;
+}
+
+.hud-timer-wrap {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.hud-timer {
+    display: inline-block;
+
+    color: #FFE63B;
+    font-family: Impact, "Arial Black", "Arial Bold", "Courier New", monospace;
+    font-weight: 900;
+    font-size: 46px;
+    line-height: 1;
+    letter-spacing: 2px;
+
+    text-shadow:
+        2px 0 0 #2a1808,
+        -2px 0 0 #2a1808,
+        0 2px 0 #2a1808,
+        0 -2px 0 #2a1808,
+        3px 3px 0 #2a1808,
+        4px 4px 0 rgba(0, 0, 0, 0.45);
+
+    transition: opacity 0.2s ease;
+}
+
+.hud-timer.idle {
+    opacity: 0.42;
+}
+
+.hud-timer-label {
+    color: #ecdcc6;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+/* 2001 glossy bevel green progress bar */
+.hud-progress {
+    flex: 1 1 auto;
+    min-width: 60px;
+    max-width: 560px;
+    height: 30px;
+
+    padding: 2px;
+
+    background: #35251a;
+    border: 2px solid #9c7b5c;
+    border-radius: 10px;
+    box-shadow:
+        inset 0 3px 5px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(255, 230, 200, 0.18);
+
+    overflow: hidden;
+}
+
+.hud-progress-fill {
+    position: relative;
+
+    height: 100%;
+    width: 0%;
+
+    border-radius: 7px;
+
+    background: linear-gradient(
+        #d6ffa0 0%,
+        #8bf748 20%,
+        #3fda13 48%,
+        #17a900 51%,
+        #43dd16 76%,
+        #a6ff6c 100%
+    );
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.9),
+        0 0 9px rgba(90, 255, 40, 0.55);
+
+    transition: width 0.3s linear;
+}
+
+.hud-progress-fill::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 2px;
+    height: 38%;
+
+    border-radius: 5px;
+    background: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.02));
+
+    pointer-events: none;
+}
+
+.hud-stage-wrap {
+    flex: 0 0 auto;
+    margin-left: auto;
+    text-align: right;
+    min-width: 140px;
+}
+
+.hud-stage {
+    display: block;
+
+    color: #ffffff;
+    font-family: "Arial Black", "Arial Bold", Impact, sans-serif;
+    font-weight: 900;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: 1px;
+    white-space: nowrap;
+
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.hud-substage {
+    display: block;
+    margin-top: 3px;
+
+    color: #f2e4d1;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+
+
+/* =========================
+   CENTER STAGE
+========================= */
+
+.stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+
+    background-image: url("../img/ciabatta/bg_granite.webp");
+    background-repeat: repeat;
+    background-size: 480px 480px;
+    background-position: center top;
+}
+
+.prop {
+    position: absolute;
+
+    height: auto;
+    pointer-events: none;
+
+    filter: drop-shadow(5px 9px 0 rgba(0, 0, 0, 0.30));
+    z-index: 2;
+}
+
+.prop-flour {
+    left: 8%;
+    top: 8%;
+    width: min(19vw, 235px);
+    transform: rotate(-3deg);
+}
+
+.prop-oil {
+    right: 7%;
+    top: 5%;
+    width: min(15vw, 185px);
+    transform: rotate(2deg);
+}
+
+.prop-timer {
+    right: 10%;
+    top: 56%;
+    width: min(11.5vw, 142px);
+    transform: rotate(3deg);
+    z-index: 3;
+}
+
+/* 토마토 타이머: 시간이 흐르는 동안 살짝 흔들흔들 */
+.game[data-stage="MIX"] .prop-timer,
+.game[data-stage="OVEN"] .prop-timer {
+    animation: timerWobble 0.42s linear infinite;
+}
+
+@keyframes timerWobble {
+    0%   { transform: rotate(3deg) translateY(0); }
+    25%  { transform: rotate(-4deg) translateY(-3px); }
+    50%  { transform: rotate(4deg) translateY(0); }
+    75%  { transform: rotate(-2deg) translateY(2px); }
+    100% { transform: rotate(3deg) translateY(0); }
+}
+
+
+/* =========================
+   DOUGH ZONE (bowl → slab)
+========================= */
+
+.dough-zone {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+
+    width: min(40vw, 470px);
+    aspect-ratio: 720 / 601;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: default;
+    z-index: 5;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+
+.dough-zone:focus-visible {
+    outline: 2px dashed #fff;
+    outline-offset: 6px;
+    border-radius: 50%;
+}
+
+.game[data-stage^="FOLD"] .dough-zone,
+.game[data-stage="SHAPE"] .dough-zone:not(.shaped) {
+    cursor: pointer;
+}
+
+/* tap hint ring during FOLD / SHAPE */
+.dough-zone.tappable::before {
+    content: "";
+    position: absolute;
+    left: 14%;
+    top: 10%;
+    right: 14%;
+    bottom: 10%;
+
+    border-radius: 50%;
+    border: 4px dashed rgba(255, 255, 255, 0.88);
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.45));
+
+    animation: ringPulse 1.15s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 9;
+}
+
+.dough-zone.shaped.tappable::before {
+    display: none;
+}
+
+@keyframes ringPulse {
+    0%, 100% { opacity: 0.30; transform: scale(0.97); }
+    50%      { opacity: 0.95; transform: scale(1.03); }
+}
+
+.bowl-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+
+    filter: drop-shadow(6px 11px 0 rgba(0, 0, 0, 0.32));
+    transition: opacity 0.3s ease, transform 0.35s ease;
+    pointer-events: none;
+}
+
+.dough-slab {
+    position: absolute;
+    left: 18%;
+    top: 37%;
+    width: 64%;
+    height: 37%;
+
+    border-radius: 22px;
+    border: 1px solid rgba(95, 65, 35, 0.30);
+
+    background-image: url("../img/ciabatta/bowl_dough.webp");
+    background-repeat: no-repeat;
+    background-size: 260% 260%;
+    background-position: 50% 62%;
+
+    box-shadow:
+        5px 9px 0 rgba(0, 0, 0, 0.28),
+        inset 0 -8px 14px rgba(255, 255, 255, 0.14),
+        inset 0 5px 10px rgba(90, 60, 30, 0.25);
+
+    opacity: 0;
+    transform: scale(0.55) rotate(-6deg);
+    transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+
+.dough-zone.shaped .bowl-img {
+    opacity: 0;
+    transform: scale(0.82);
+}
+
+.dough-zone.shaped .dough-slab {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+}
+
+/* squash & stretch on fold tap */
+.dough-zone.squash {
+    animation: doughSquash 0.46s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+@keyframes doughSquash {
+    0%   { transform: translate(-50%, -50%) scale(1, 1); }
+    22%  { transform: translate(-50%, -46%) scale(1.16, 0.76); }
+    48%  { transform: translate(-50%, -53%) scale(0.90, 1.12); }
+    70%  { transform: translate(-50%, -49%) scale(1.06, 0.96); }
+    86%  { transform: translate(-50%, -50.5%) scale(0.98, 1.02); }
+    100% { transform: translate(-50%, -50%) scale(1, 1); }
+}
+
+/* toppings inside the dough */
+.toppings-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 50%;
+    z-index: 6;
+}
+
+.dough-zone.shaped .toppings-layer {
+    border-radius: 0;
+}
+
+.topping {
+    position: absolute;
+
+    width: clamp(26px, 4vw, 44px);
+    height: auto;
+
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+    transform-origin: center;
+
+    filter: drop-shadow(1px 3px 0 rgba(0, 0, 0, 0.32));
+
+    animation: toppingPop 0.28s ease-out;
+    pointer-events: none;
+}
+
+@keyframes toppingPop {
+    0%   { opacity: 0; margin-top: -12px; }
+    100% { opacity: 1; margin-top: 0; }
+}
+
+
+/* =========================
+   OVEN GLOW + STEAM
+========================= */
+
+.oven-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+
+    background:
+        radial-gradient(ellipse 72% 62% at 50% 58%,
+            rgba(255, 196, 90, 0.34) 0%,
+            rgba(255, 138, 28, 0.26) 42%,
+            rgba(120, 44, 0, 0.42) 100%),
+        linear-gradient(rgba(255, 120, 20, 0.10), rgba(90, 26, 0, 0.26));
+}
+
+.game[data-stage="OVEN"] .oven-glow {
+    opacity: 1;
+    animation: ovenPulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes ovenPulse {
+    from { opacity: 0.82; }
+    to   { opacity: 1; }
+}
+
+.steam-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.game[data-stage="OVEN"] .steam-layer {
+    opacity: 1;
+}
+
+.steam-layer span {
+    position: absolute;
+    bottom: 44%;
+    left: 50%;
+
+    width: 54px;
+    height: 54px;
+    margin-left: -27px;
+
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 68%);
+
+    animation: steamRise 2.3s ease-in infinite;
+    opacity: 0;
+}
+
+.steam-layer span:nth-child(1) { left: 40%; animation-delay: 0s; }
+.steam-layer span:nth-child(2) { left: 46%; animation-delay: 0.5s; width: 70px; height: 70px; }
+.steam-layer span:nth-child(3) { left: 52%; animation-delay: 0.9s; }
+.steam-layer span:nth-child(4) { left: 58%; animation-delay: 1.3s; width: 62px; height: 62px; }
+.steam-layer span:nth-child(5) { left: 49%; animation-delay: 1.7s; }
+.steam-layer span:nth-child(6) { left: 55%; animation-delay: 2.0s; width: 46px; height: 46px; }
+
+@keyframes steamRise {
+    0%   { transform: translateY(10px) scale(0.55); opacity: 0; }
+    18%  { opacity: 0.85; }
+    70%  { opacity: 0.4; }
+    100% { transform: translateY(-170px) scale(1.7); opacity: 0; }
+}
+
+
+/* =========================
+   FLOUR DUST PARTICLES (SHAPE)
+========================= */
+
+.flour-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.flour-particle {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+
+    width: var(--size, 6px);
+    height: var(--size, 6px);
+
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.75);
+
+    animation: flourFall var(--dur, 1.3s) linear forwards;
+}
+
+@keyframes flourFall {
+    0%   { transform: translate3d(0, -12px, 0) scale(0.7); opacity: 0; }
+    12%  { opacity: 0.95; }
+    100% { transform: translate3d(var(--dx, 0px), var(--dy, 120px), 0) scale(1.1); opacity: 0; }
+}
+
+
+/* =========================
+   DONE PANEL
+========================= */
+
+.done-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    padding: 10px 18px 20px;
+}
+
+.done-panel[hidden] {
+    display: none;
+}
+
+.game[data-stage="DONE"] .prop,
+.game[data-stage="DONE"] .dough-zone {
+    display: none;
+}
+
+.baked-wrap {
+    position: relative;
+    width: min(48vw, 500px);
+}
+
+.baked-img {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    filter: drop-shadow(7px 13px 0 rgba(0, 0, 0, 0.34));
+    animation: bakedIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes bakedIn {
+    0%   { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+}
+
+.done-badge {
+    position: absolute;
+    top: -20px;
+    right: -34px;
+
+    width: 112px;
+    height: 112px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    border: 4px solid #b3321a;
+
+    background: radial-gradient(circle at 35% 30%, #fff68e 0%, #ffd520 55%, #e79a00 100%);
+    box-shadow:
+        3px 5px 0 rgba(0, 0, 0, 0.38),
+        inset 0 0 0 4px #fff6b0,
+        inset 0 0 0 7px #e5a300;
+
+    transform: rotate(12deg);
+
+    color: #b3321a;
+    font-family: "Arial Black", "Malgun Gothic", sans-serif;
+    font-weight: 900;
+    font-size: 27px;
+    letter-spacing: -0.04em;
+
+    text-shadow: 1px 1px 0 #fff6b0;
+
+    animation: badgePop 0.5s 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    pointer-events: none;
+}
+
+@keyframes badgePop {
+    0%   { transform: rotate(12deg) scale(0); opacity: 0; }
+    100% { transform: rotate(12deg) scale(1); opacity: 1; }
+}
+
+.done-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    padding: 12px 26px 16px;
+
+    background: #f7e9cd;
+    border: 3px solid #5A3B23;
+    box-shadow:
+        4px 5px 0 rgba(0, 0, 0, 0.36),
+        inset 0 0 0 2px #fff8e6;
+}
+
+.done-title {
+    color: #3d2410;
+    font-family: "Arial Black", "Malgun Gothic", sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-align: center;
+}
+
+.done-toppings {
+    color: #4a3220;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.3;
+    text-align: center;
+    word-break: keep-all;
+}
+
+.win95-btn {
+    margin-top: 6px;
+    padding: 10px 26px;
+
+    background: #D4D0C8;
+    color: #111111;
+
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Arial Black", sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+
+    border: 2px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow:
+        inset -1px -1px 0 #808080,
+        inset 1px 1px 0 #ffffff,
+        3px 3px 0 rgba(0, 0, 0, 0.38);
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.win95-btn:hover {
+    background: #e2ded6;
+}
+
+.win95-btn:active {
+    border-color: #404040 #ffffff #ffffff #404040;
+    box-shadow:
+        inset 1px 1px 0 #808080,
+        inset -1px -1px 0 #ffffff;
+    transform: translate(2px, 2px);
+}
+
+.win95-btn:focus-visible {
+    outline: 2px dotted #111111;
+    outline-offset: 3px;
+}
+
+
+/* =========================
+   BOTTOM TRAY (Win95 gray bar)
+========================= */
+
+.tray {
+    flex: 0 0 auto;
+
+    padding: 14px 18px 16px;
+
+    background: #D4D0C8;
+    border-top: 3px solid #1f1f1f;
+    box-shadow:
+        inset 0 2px 0 #ffffff,
+        inset 0 -2px 0 #8a8a8a,
+        0 -4px 0 rgba(0, 0, 0, 0.28);
+
+    position: relative;
+    z-index: 30;
+}
+
+.topping-buttons {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 22px;
+
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.topping-btn {
+    flex: 0 0 auto;
+
+    width: 136px;
+    height: 114px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+
+    padding: 6px 4px;
+
+    background: #D4D0C8;
+    border: 2px solid #2b2b2b;
+    box-shadow:
+        inset 2px 2px 0 #ffffff,
+        inset -2px -2px 0 #8b8880,
+        2px 2px 0 rgba(0, 0, 0, 0.22);
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    transition: background 0.08s linear;
+}
+
+.topping-btn:hover {
+    background: #e2ded6;
+}
+
+.topping-btn:focus-visible {
+    outline: 2px dotted #111111;
+    outline-offset: 2px;
+}
+
+/* pressed / sunken Win95 bevel when selected */
+.topping-btn[aria-pressed="true"] {
+    background: #b8b4ac;
+    box-shadow:
+        inset 3px 3px 0 #6f6b64,
+        inset -2px -2px 0 #efeeea;
+    transform: translate(1px, 1px);
+}
+
+.topping-btn img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    display: block;
+
+    filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.28));
+    pointer-events: none;
+}
+
+.topping-btn .label {
+    color: #111111;
+
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+
+    pointer-events: none;
+}
+
+
+/* =========================
+   MOBILE (≤ 768px)
+========================= */
+
+@media (max-width: 768px) {
+
+    .game {
+        background-size: 300px 300px;
+    }
+
+    .hud {
+        min-height: 58px;
+        padding: 6px 8px;
+        gap: 8px;
+    }
+
+    .hud-back {
+        min-width: 24px;
+        height: 24px;
+        padding: 0 4px;
+        font-size: 14px;
+    }
+
+    .hud-timer-wrap {
+        gap: 4px;
+    }
+
+    .hud-timer {
+        font-size: 27px;
+        letter-spacing: 1px;
+        text-shadow:
+            1px 0 0 #2a1808,
+            -1px 0 0 #2a1808,
+            0 1px 0 #2a1808,
+            0 -1px 0 #2a1808,
+            2px 2px 0 #2a1808;
+    }
+
+    .hud-timer-label {
+        display: none;
+    }
+
+    .hud-progress {
+        height: 18px;
+        border-radius: 7px;
+        border-width: 1px;
+        padding: 1px;
+        min-width: 40px;
+    }
+
+    .hud-progress-fill {
+        border-radius: 5px;
+    }
+
+    .hud-stage-wrap {
+        min-width: 0;
+    }
+
+    .hud-stage {
+        font-size: 16px;
+        letter-spacing: 0.4px;
+        text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .hud-substage {
+        display: none;
+    }
+
+    .stage {
+        background-size: 300px 300px;
+    }
+
+    .prop-flour {
+        left: 2%;
+        top: 4%;
+        width: 25vw;
+    }
+
+    .prop-oil {
+        right: 2%;
+        top: 5%;
+        width: 21vw;
+    }
+
+    .prop-timer {
+        right: 2%;
+        top: 49%;
+        width: 19vw;
+        z-index: 7;
+    }
+
+    .dough-zone {
+        left: 47%;
+        top: 43%;
+        width: 70vw;
+    }
+
+    .topping {
+        width: 27px;
+    }
+
+    .done-panel {
+        gap: 10px;
+        padding: 6px 10px 14px;
+    }
+
+    .baked-wrap {
+        width: 80vw;
+    }
+
+    .done-badge {
+        top: -12px;
+        right: -6px;
+        width: 76px;
+        height: 76px;
+        border-width: 3px;
+        font-size: 18px;
+        box-shadow:
+            2px 3px 0 rgba(0, 0, 0, 0.38),
+            inset 0 0 0 3px #fff6b0,
+            inset 0 0 0 5px #e5a300;
+    }
+
+    .done-info {
+        padding: 10px 18px 13px;
+        gap: 4px;
+        border-width: 2px;
+        box-shadow:
+            3px 4px 0 rgba(0, 0, 0, 0.36),
+            inset 0 0 0 2px #fff8e6;
+    }
+
+    .done-title {
+        font-size: 19px;
+    }
+
+    .done-toppings {
+        font-size: 13px;
+    }
+
+    .win95-btn {
+        margin-top: 5px;
+        padding: 9px 20px;
+        font-size: 15px;
+    }
+
+    .tray {
+        padding: 10px 8px 12px;
+    }
+
+    .topping-buttons {
+        gap: 6px;
+    }
+
+    .topping-btn {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        height: 88px;
+        padding: 4px 2px;
+        gap: 1px;
+    }
+
+    .topping-btn img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .topping-btn .label {
+        font-size: 11.5px;
+        letter-spacing: -0.04em;
+    }
+}
+
+
+/* =========================
+   SHORT WIDE SCREENS (landscape phones)
+========================= */
+
+@media (max-height: 520px) and (min-width: 600px) {
+
+    .hud {
+        min-height: 52px;
+        padding: 4px 14px;
+    }
+
+    .hud-timer {
+        font-size: 28px;
+    }
+
+    .hud-stage {
+        font-size: 20px;
+    }
+
+    .hud-substage {
+        display: none;
+    }
+
+    .prop-flour { width: 16vw; }
+    .prop-oil { width: 12vw; }
+    .prop-timer { width: 10vw; top: 50%; }
+    .dough-zone { width: 30vw; }
+
+    .tray {
+        padding: 6px 10px 8px;
+    }
+
+    .topping-btn {
+        width: 100px;
+        height: 66px;
+    }
+
+    .topping-btn img {
+        width: 34px;
+        height: 34px;
+    }
+
+    .topping-btn .label {
+        font-size: 12px;
+    }
+}
