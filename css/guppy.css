@@ -1,8 +1,9 @@
 /* =========================
-   구피 어항 게임 (guppy.html) v5
+   구피 어항 게임 (guppy.html) v6
    순백 + 무테 실사 유리 어항 (tank_rimless.webp)
    - 물고기·수초가 자갈 바닥 앞~뒤 깊이까지 이동·배치됨
-   - 수초 제거 버튼 / 성체 150 경고 창 / 성체 200 전멸 부유
+   - 수초 / 수초 제거(빨간 X 수초 아이콘) 버튼 같은 높이
+   - 성체 80 경고 창 / 성체 120 전멸 부유 + 생존 시간·이름 기록(전멸 시에만)
 ========================= */
 
 html {
@@ -412,23 +413,70 @@ button {
     align-items: center;
     gap: 7px;
 
+    height: 49px;
+
     background: #ffffff;
     color: #111111;
     border: 1px solid #1a1a1a;
     border-radius: 0;
     box-shadow: 1px 1px 0 #1a1a1a;
 
-    padding: 7px 13px 7px 9px;
+    padding: 0 13px 0 9px;
     font-size: 15px;
     line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
 }
 
 .plant-btn img {
     width: 20px;
-    height: auto;
+    height: 33px;
+    object-fit: contain;
     display: block;
     pointer-events: none;
+}
+
+/* 수초 제거 버튼: 수초 이미지 위에 빨간 X 오버레이 */
+.plant-btn .plant-ico {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 33px;
+    pointer-events: none;
+}
+
+.plant-btn .plant-ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.plant-btn .x-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    pointer-events: none;
+}
+
+.plant-btn .x-mark path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.plant-btn .x-mark .x-halo {
+    stroke: #ffffff;
+    stroke-width: 6.6;
+}
+
+.plant-btn .x-mark .x-stroke {
+    stroke: #e01515;
+    stroke-width: 3.4;
 }
 
 .plant-btn:hover:not(:disabled) {
@@ -447,7 +495,7 @@ button {
 }
 
 .remove-btn {
-    padding: 7px 13px;
+    padding: 0 13px 0 9px;
 }
 
 .counter {
@@ -458,23 +506,132 @@ button {
     white-space: nowrap;
 }
 
-.float-panel {
+/* =========================
+   EXTINCT (전멸 시에만: 기록·이름·기록 목록)
+========================= */
+
+.extinct-row {
     position: relative;
     z-index: 10000;
     margin-top: 22px;
-    padding: 14px 24px 16px;
+
+    width: 100%;
+    max-width: 820px;
+
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 14px;
+}
+
+.float-panel {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 16px 20px 18px;
     text-align: center;
     background: #ffffff;
+    border: 1px solid #1a1a1a;
 }
 
 .float-msg {
     font-size: 16px;
     color: #111111;
     letter-spacing: -0.01em;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+}
+
+.record-time {
+    font-size: 15px;
+    color: #111111;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 12px;
+}
+
+.record-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.record-label {
+    font-size: 14px;
+    color: #111111;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.record-input {
+    width: 140px;
+    max-width: 100%;
+    min-width: 0;
+
+    background: #ffffff;
+    color: #111111;
+    border: 1px solid #1a1a1a;
+    border-radius: 0;
+
+    padding: 8px 9px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.record-input::placeholder {
+    color: #9a9a9a;
+}
+
+.record-input:focus {
+    outline: none;
+    box-shadow: 1px 1px 0 #1a1a1a;
+}
+
+.record-input:disabled {
+    background: #f6f6f6;
+    color: #6b6b6b;
+}
+
+.record-save-btn {
+    background: #ffffff;
+    color: #111111;
+    border: 1px solid #1a1a1a;
+    border-radius: 0;
+    box-shadow: 1px 1px 0 #1a1a1a;
+
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.record-save-btn:hover:not(:disabled) {
+    background: #f3f3f3;
+}
+
+.record-save-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+}
+
+.record-save-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+.record-hint {
+    margin-top: 7px;
+    font-size: 12px;
+    color: #c81e1e;
+    line-height: 1.2;
 }
 
 .reset-btn {
+    margin-top: 14px;
+
     background: #ffffff;
     color: #111111;
     border: 1px solid #1a1a1a;
@@ -494,6 +651,69 @@ button {
 .reset-btn:active {
     transform: translate(1px, 1px);
     box-shadow: none;
+}
+
+.record-board {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 14px 20px 14px;
+    background: #ffffff;
+    border: 1px solid #1a1a1a;
+    text-align: left;
+}
+
+.record-list-title {
+    font-size: 14px;
+    color: #111111;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+}
+
+.record-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.record-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 4px 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: #111111;
+}
+
+.record-list li + li {
+    border-top: 1px solid #e3e3e3;
+}
+
+.record-rank {
+    flex: 0 0 auto;
+    width: 16px;
+    color: #8a8a8a;
+    font-variant-numeric: tabular-nums;
+}
+
+.record-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.record-time-val {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.record-list li.record-empty {
+    color: #8a8a8a;
+    padding: 4px 0;
 }
 
 
@@ -520,16 +740,43 @@ button {
     }
 
     .plant-btn {
-        padding: 6px 11px 6px 8px;
+        height: 42px;
+        padding: 0 11px 0 8px;
         font-size: 14px;
     }
 
     .plant-btn img {
         width: 17px;
+        height: 28px;
+    }
+
+    .plant-btn .plant-ico {
+        width: 17px;
+        height: 28px;
+    }
+
+    .plant-btn .x-mark {
+        width: 15px;
+        height: 15px;
     }
 
     .remove-btn {
-        padding: 6px 10px;
+        padding: 0 11px 0 8px;
+    }
+
+    .extinct-row {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 16px;
+        gap: 10px;
+    }
+
+    .float-panel {
+        padding: 14px 14px 16px;
+    }
+
+    .record-board {
+        padding: 12px 14px;
     }
 
     .counter {

@@ -1,11 +1,13 @@
 /* =========================
-   구피 어항 게임 (guppy.js) v5
+   구피 어항 게임 (guppy.js) v6
    - 방문자마다 새 어항 (완전 클라이언트 로컬)
    - 시작 전 안내 창 [확인] 후에만 시간이 흐름
    - 성체 노란 암컷 구피 1마리로 시작
    - 10초마다 출산 / 60초면 새끼가 성체로 성장
-   - 성체 150마리: 과밀로 인한 산소 부족 알림 창 (수초를 제거하세요)
-   - 성체 200마리: 모든 구피가 뒤집혀 수면에 둥둥 부유 (전멸)
+   - 성체 80마리: 과밀로 인한 산소 부족 알림 창 (수초를 제거하세요)
+   - 성체 120마리: 모든 구피가 뒤집혀 수면에 둥둥 부유 (전멸)
+   - 생존 시간·이름 기록은 전멸했을 때만 표시 (플레이 중에는 타이머 없음)
+   - 기록 저장: Firestore guppy_records 우선, 읽기/쓰기 거부 시 localStorage 폴백
    - 무테 실사 유리 어항(tank_rimless.webp) 안쪽 영역(자갈 앞쪽 표면 위까지)에서 헤엄
    - 수초는 자갈 뒷선~앞쪽 깊이(depth)에 골고루 심고, 앞쪽일수록 크게 + Y 깊이로 z-index 정렬
    - 수초 제거: 가장 최근에 심은 수초 1개 제거, 그 수초에 숨던 새끼는 노출
@@ -19,8 +21,8 @@
     // ---- 게임 규칙 ----
     var BIRTH_INTERVAL_MS = 10000;   // 성체 암컷 1마리당 출산 간격
     var GROW_MS = 60000;             // 새끼가 성체로 자라는 시간
-    var ADULT_WARN = 150;            // 과밀 산소 부족 알림 기준 성체 마릿수
-    var ADULT_FLOAT = 200;           // 전멸 부유 기준 성체 마릿수
+    var ADULT_WARN = 80;             // 과밀 산소 부족 알림 기준 성체 마릿수
+    var ADULT_FLOAT = 120;           // 전멸 부유 기준 성체 마릿수
     var MAX_PLANTS = 30;             // 심을 수 있는 수초 최대 개수
     var BIRTH_MIN = 1;               // 한 번에 낳는 새끼 수 (최소)
     var BIRTH_MAX = 2;               // 한 번에 낳는 새끼 수 (최대)
@@ -81,6 +83,12 @@
     var WATER_TOP_FRAC = 0.02;       // 물 수면 바로 아래
     var WATER_BOTTOM_FRAC = 0.985;   // 앞쪽 자갈 바로 위
 
+    // ---- 기록 (전멸 시에만 표시) ----
+    var RECORD_COLLECTION = 'guppy_records';
+    var RECORD_STORAGE_KEY = 'guppy_records_v1';
+    var RECORD_TOP_N = 10;
+    var RECORD_NAME_MAX = 20;
+
     // ---- DOM ----
     var tankWrap = document.getElementById('tankWrap');
     var tank = document.getElementById('tank');
@@ -91,7 +99,14 @@
     var removePlantBtn = document.getElementById('removePlantBtn');
     var counterEl = document.getElementById('counter');
     var controlsEl = document.getElementById('controls');
+    var extinctRow = document.getElementById('extinctRow');
     var floatPanel = document.getElementById('floatPanel');
+    var recordTimeEl = document.getElementById('recordTime');
+    var recordNameInput = document.getElementById('recordName');
+    var recordSaveBtn = document.getElementById('recordSaveBtn');
+    var recordHint = document.getElementById('recordHint');
+    var recordBoard = document.getElementById('recordBoard');
+    var recordListEl = document.getElementById('recordList');
     var resetBtn = document.getElementById('resetBtn');
     var introModal = document.getElementById('introModal');
     var introBtn = document.getElementById('introBtn');
@@ -106,11 +121,23 @@
     var plants = [];
     var adultCount = 0;
     var fryCount = 0;
-    var warned150 = false;           // 성체 150마리 경고를 이미 띄웠는지
+    var warnedOxygen = false;        // 성체 80마리 경고를 이미 띄웠는지
     var rafId = 0;
     var lastFrame = 0;
     var plantBins = [];
     var plantDepthBins = [];
+
+    // ---- 생존 시간 (시작 안내 [확인]부터, 경고 창 동안 정지, 전멸 순간 정지) ----
+    var elapsedMs = 0;
+    var segmentStart = 0;            // 현재 running 구간 시작 시각 (performance.now), 0이면 정지
+
+    // ---- 기록 상태 ----
+    var saving = false;
+    var savedThisRound = false;
+    var cloudAvailable = null;       // null=미확인, true=Firestore 사용 가능, false=localStorage 폴백
+    var cloudRecords = [];
+    var localRecords = [];
+    var firestoreReady = null;
 
     // ---- 유틸 ----
     function rand(a, b) { return a + Math.random() * (b - a); }
@@ -144,6 +171,26 @@
 
     function updateCounter() {
         counterEl.textContent = '성체 ' + adultCount + ' · 새끼 ' + fryCount;
+    }
+
+    // ---- 생존 시간 ----
+    function pauseTimer() {
+        if (segmentStart > 0) {
+            elapsedMs += Math.max(0, performance.now() - segmentStart);
+            segmentStart = 0;
+        }
+    }
+
+    function resumeTimer() {
+        segmentStart = performance.now();
+    }
+
+    // n분 nn초 (60초 미만이면 0분 nn초, 초는 항상 두 자리)
+    function formatElapsed(ms) {
+        var total = Math.max(0, Math.floor(ms / 1000));
+        var m = Math.floor(total / 60);
+        var s = total % 60;
+        return m + '분 ' + (s < 10 ? '0' + s : String(s)) + '초';
     }
 
     // 물 영역 로컬 Y(px) → 깊이 z-index (앞쪽 = Y 큼 = 위 레이어)
@@ -502,9 +549,9 @@
         placeFish(f);
 
         if (state === 'running') {
-            if (adultCount < ADULT_WARN) warned150 = false;
+            if (adultCount < ADULT_WARN) warnedOxygen = false;
             if (adultCount >= ADULT_FLOAT) enterFloat();
-            else if (adultCount >= ADULT_WARN && !warned150) showWarn150();
+            else if (adultCount >= ADULT_WARN && !warnedOxygen) showWarnOxygen();
         }
     }
 
@@ -830,12 +877,13 @@
     }
 
     // =========================
-    //  과밀 경고 (성체 150) · 전멸 부유 (성체 200)
+    //  과밀 경고 (성체 80) · 전멸 부유 (성체 120)
     // =========================
 
-    function showWarn150() {
-        if (state !== 'running' || warned150) return;
-        warned150 = true;
+    function showWarnOxygen() {
+        if (state !== 'running' || warnedOxygen) return;
+        warnedOxygen = true;
+        pauseTimer();                // 경고 창이 떠 있는 동안 생존 시간 정지
         state = 'warn';
         warnModal.hidden = false;
         syncControls();
@@ -846,6 +894,7 @@
         warnModal.hidden = true;
         state = 'running';
         lastFrame = performance.now();
+        resumeTimer();               // 확인 후 이어서 누적
         syncControls();
         rafId = requestAnimationFrame(frame);
     }
@@ -859,6 +908,7 @@
 
     function enterFloat() {
         if (state !== 'running' && state !== 'warn') return;
+        pauseTimer();                // 전멸 순간 정확히 멈춤
         state = 'floated';
         warnModal.hidden = true;
 
@@ -886,7 +936,9 @@
         }
 
         controlsEl.hidden = true;
-        floatPanel.hidden = false;
+        extinctRow.hidden = false;
+        recordBoard.hidden = false;
+        onExtinction();
         lastFrame = performance.now();
         rafId = requestAnimationFrame(floatFrame);
     }
@@ -937,13 +989,220 @@
     }
 
     // =========================
+    //  전멸 기록 (전멸 시에만 표시 · Firestore 우선, localStorage 폴백)
+    // =========================
+
+    function resetRecordForm() {
+        saving = false;
+        savedThisRound = false;
+        recordNameInput.value = '';
+        recordNameInput.disabled = false;
+        recordSaveBtn.disabled = false;
+        recordSaveBtn.textContent = '저장';
+        recordHint.hidden = true;
+    }
+
+    function onExtinction() {
+        recordTimeEl.textContent = '당신의 기록: ' + formatElapsed(elapsedMs);
+        resetRecordForm();
+        loadRecords();
+    }
+
+    function loadLocalRecords() {
+        try {
+            var raw = localStorage.getItem(RECORD_STORAGE_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) arr = [];
+            localRecords = [];
+            for (var i = 0; i < arr.length; i++) {
+                var r = arr[i];
+                if (!r || typeof r.name !== 'string' || typeof r.elapsedMs !== 'number' || !isFinite(r.elapsedMs)) continue;
+                localRecords.push({
+                    name: r.name.slice(0, RECORD_NAME_MAX),
+                    elapsedMs: Math.max(0, r.elapsedMs),
+                    createdAt: typeof r.createdAt === 'number' ? r.createdAt : null
+                });
+            }
+        } catch (e) {
+            localRecords = [];
+        }
+    }
+
+    function saveLocalRecords() {
+        try {
+            localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(localRecords.slice(0, 50)));
+        } catch (e) {
+            // 저장소를 쓸 수 없으면 조용히 무시
+        }
+    }
+
+    function getFirestoreApi() {
+        if (!firestoreReady) {
+            firestoreReady = Promise.all([
+                import('./firebase.js'),
+                import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
+            ]).then(function (mods) {
+                return { db: mods[0].db, fs: mods[1] };
+            }).catch(function () {
+                return null;
+            });
+        }
+        return firestoreReady;
+    }
+
+    function fetchCloudRecords() {
+        return getFirestoreApi().then(function (api) {
+            if (!api) throw new Error('firebase unavailable');
+            var fs = api.fs;
+            var q = fs.query(
+                fs.collection(api.db, RECORD_COLLECTION),
+                fs.orderBy('elapsedMs', 'desc'),
+                fs.limit(RECORD_TOP_N)
+            );
+            return fs.getDocs(q);
+        }).then(function (snap) {
+            var out = [];
+            snap.forEach(function (doc) {
+                var d = doc.data() || {};
+                if (typeof d.elapsedMs !== 'number' || !isFinite(d.elapsedMs)) return;
+                out.push({
+                    name: typeof d.name === 'string' ? d.name.slice(0, RECORD_NAME_MAX) : '',
+                    elapsedMs: Math.max(0, d.elapsedMs),
+                    createdAt: null
+                });
+            });
+            return out;
+        });
+    }
+
+    function renderRecords() {
+        var all = cloudRecords.concat(localRecords);
+        all.sort(function (a, b) { return b.elapsedMs - a.elapsedMs; });
+        var top = all.slice(0, RECORD_TOP_N);
+
+        recordListEl.innerHTML = '';
+
+        if (!top.length) {
+            var empty = document.createElement('li');
+            empty.className = 'record-empty';
+            empty.textContent = '아직 기록이 없습니다.';
+            recordListEl.appendChild(empty);
+            return;
+        }
+
+        for (var i = 0; i < top.length; i++) {
+            var r = top[i];
+            var li = document.createElement('li');
+
+            var rank = document.createElement('span');
+            rank.className = 'record-rank';
+            rank.textContent = String(i + 1);
+
+            var name = document.createElement('span');
+            name.className = 'record-name';
+            name.textContent = r.name || '이름 없음';
+
+            var time = document.createElement('span');
+            time.className = 'record-time-val';
+            time.textContent = formatElapsed(r.elapsedMs);
+
+            li.appendChild(rank);
+            li.appendChild(name);
+            li.appendChild(time);
+            recordListEl.appendChild(li);
+        }
+    }
+
+    function loadRecords() {
+        loadLocalRecords();
+        renderRecords();
+
+        if (cloudAvailable === false) return;
+
+        fetchCloudRecords().then(function (list) {
+            cloudAvailable = true;
+            cloudRecords = list;
+            renderRecords();
+        }).catch(function () {
+            // 권한/규칙/네트워크 문제로 읽기 거부 → 조용히 localStorage 폴백
+            cloudAvailable = false;
+            cloudRecords = [];
+            renderRecords();
+        });
+    }
+
+    function saveRecord() {
+        if (saving || savedThisRound || state !== 'floated') return;
+
+        var name = recordNameInput.value.trim().slice(0, RECORD_NAME_MAX);
+        if (!name) {
+            recordHint.hidden = false;
+            recordNameInput.focus();
+            return;
+        }
+
+        recordHint.hidden = true;
+        saving = true;
+        recordSaveBtn.disabled = true;
+        recordSaveBtn.textContent = '저장 중…';
+        recordNameInput.disabled = true;
+
+        var rec = { name: name, elapsedMs: Math.round(elapsedMs), createdAt: Date.now() };
+
+        function finish() {
+            saving = false;
+            savedThisRound = true;
+            recordSaveBtn.textContent = '저장됨';
+            recordSaveBtn.disabled = true;
+            renderRecords();
+        }
+
+        function finishLocal() {
+            cloudAvailable = false;          // 이후 이 세션에서는 Firestore 재시도 없이 로컬로만
+            localRecords.push({ name: rec.name, elapsedMs: rec.elapsedMs, createdAt: rec.createdAt });
+            localRecords.sort(function (a, b) { return b.elapsedMs - a.elapsedMs; });
+            if (localRecords.length > 50) localRecords = localRecords.slice(0, 50);
+            saveLocalRecords();
+            finish();
+        }
+
+        if (cloudAvailable === false) {
+            finishLocal();
+            return;
+        }
+
+        getFirestoreApi().then(function (api) {
+            if (!api) throw new Error('firebase unavailable');
+            var fs = api.fs;
+            return fs.addDoc(fs.collection(api.db, RECORD_COLLECTION), {
+                name: rec.name,
+                elapsedMs: rec.elapsedMs,
+                createdAt: fs.serverTimestamp()
+            });
+        }).then(function () {
+            cloudAvailable = true;
+            return fetchCloudRecords().then(function (list) {
+                cloudRecords = list;
+                finish();
+            }).catch(function () {
+                cloudRecords.push(rec);
+                finish();
+            });
+        }).catch(function () {
+            // 쓰기 거부 → 조용히 localStorage 폴백
+            finishLocal();
+        });
+    }
+
+    // =========================
     //  새 어항 / 리셋 / 시작
     // =========================
 
     function clearTankContents() {
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
 
-        floatPanel.hidden = true;
+        extinctRow.hidden = true;
+        recordBoard.hidden = true;
         warnModal.hidden = true;
         controlsEl.hidden = false;
 
@@ -953,9 +1212,17 @@
         plantLayer.innerHTML = '';
         adultCount = 0;
         fryCount = 0;
-        warned150 = false;
+        warnedOxygen = false;
         plantBins = [];
         plantDepthBins = [];
+
+        // 생존 시간·기록 폼·기록 목록 초기화
+        elapsedMs = 0;
+        segmentStart = 0;
+        recordTimeEl.textContent = '당신의 기록: ' + formatElapsed(0);
+        resetRecordForm();
+        recordListEl.innerHTML = '';
+        cloudRecords = [];
     }
 
     function setupTank() {
@@ -967,6 +1234,8 @@
 
     function startRunning() {
         state = 'running';
+        elapsedMs = 0;
+        resumeTimer();
         lastFrame = performance.now();
         syncControls();
         rafId = requestAnimationFrame(frame);
@@ -1037,6 +1306,16 @@
         startRunning();
     });
     warnBtn.addEventListener('click', resumeFromWarn);
+    recordSaveBtn.addEventListener('click', saveRecord);
+    recordNameInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            saveRecord();
+        }
+    });
+    recordNameInput.addEventListener('input', function () {
+        recordHint.hidden = true;
+    });
     window.addEventListener('resize', onResize);
 
     bootIntro();

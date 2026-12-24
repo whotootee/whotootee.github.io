@@ -8,7 +8,7 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy5">
+    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy6">
 </head>
 
 <body>
@@ -56,21 +56,41 @@
                 <span>수초</span>
             </button>
             <button type="button" class="plant-btn remove-btn" id="removePlantBtn">
+                <span class="plant-ico" aria-hidden="true">
+                    <img src="./img/guppy/plant_1.webp" alt="" draggable="false">
+                    <svg class="x-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path class="x-halo" d="M5.2 5.2 L18.8 18.8 M18.8 5.2 L5.2 18.8"></path>
+                        <path class="x-stroke" d="M5.2 5.2 L18.8 18.8 M18.8 5.2 L5.2 18.8"></path>
+                    </svg>
+                </span>
                 <span>수초 제거</span>
             </button>
             <span class="counter" id="counter">성체 1 · 새끼 0</span>
         </div>
 
-        <div class="float-panel" id="floatPanel" hidden>
-            <p class="float-msg">과밀로 전멸했습니다.</p>
-            <button type="button" class="reset-btn" id="resetBtn">새 어항</button>
+        <div class="extinct-row" id="extinctRow" hidden>
+            <div class="float-panel" id="floatPanel">
+                <p class="float-msg">과밀로 전멸했습니다.</p>
+                <p class="record-time" id="recordTime">당신의 기록: 0분 00초</p>
+                <div class="record-form">
+                    <label class="record-label" for="recordName">당신의 이름:</label>
+                    <input class="record-input" id="recordName" type="text" maxlength="20" placeholder="입력하세요…" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <button type="button" class="record-save-btn" id="recordSaveBtn">저장</button>
+                </div>
+                <p class="record-hint" id="recordHint" hidden>이름을 입력하세요.</p>
+                <button type="button" class="reset-btn" id="resetBtn">새 어항</button>
+            </div>
+            <div class="record-board" id="recordBoard" hidden>
+                <p class="record-list-title">기록 목록</p>
+                <ol class="record-list" id="recordList"></ol>
+            </div>
         </div>
 
     </main>
 
 </div>
 
-<script src="./js/guppy.js?v=20261224-guppy5"></script>
+<script src="./js/guppy.js?v=20261224-guppy6"></script>
 
 </body>
 </html>
