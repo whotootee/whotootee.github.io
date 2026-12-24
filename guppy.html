@@ -8,7 +8,7 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy2">
+    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy3">
 </head>
 
 <body>
@@ -24,131 +24,22 @@
         <div class="tank-wrap" id="tankWrap">
             <div class="tank" id="tank">
 
-                <!-- 뒤쪽 유리 · 수조 내부(뒷벽 · 옆벽 · 수면) -->
-                <svg class="tank-back" viewBox="0 0 1000 645" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="gRim" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#fbfdfd"/>
-                            <stop offset="1" stop-color="#e6eff1"/>
-                        </linearGradient>
-                        <linearGradient id="gOpening" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#f3f9fa"/>
-                            <stop offset="1" stop-color="#dceef2"/>
-                        </linearGradient>
-                        <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#e9f5f8"/>
-                            <stop offset=".42" stop-color="#d7edf3"/>
-                            <stop offset="1" stop-color="#c2dfe8"/>
-                        </linearGradient>
-                        <linearGradient id="gBackWall" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#f5fbfc"/>
-                            <stop offset=".6" stop-color="#e3f3f6"/>
-                            <stop offset="1" stop-color="#d2e9ef"/>
-                        </linearGradient>
-                        <linearGradient id="gSideL" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stop-color="#9fc6cf" stop-opacity=".55"/>
-                            <stop offset="1" stop-color="#e8f4f6" stop-opacity=".18"/>
-                        </linearGradient>
-                        <linearGradient id="gSideR" x1="1" y1="0" x2="0" y2="0">
-                            <stop offset="0" stop-color="#9fc6cf" stop-opacity=".55"/>
-                            <stop offset="1" stop-color="#e8f4f6" stop-opacity=".18"/>
-                        </linearGradient>
-                        <linearGradient id="gSurface" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#f7fcfd" stop-opacity=".94"/>
-                            <stop offset="1" stop-color="#d2eaf0" stop-opacity=".48"/>
-                        </linearGradient>
-                    </defs>
+                <!-- 무테 실사 유리 어항 (유리벽 · 수면 · 자갈 · 그림자) -->
+                <img class="tank-photo" id="tankPhoto" src="./img/guppy/tank_rimless.webp" alt="" draggable="false">
 
-                    <!-- 유리 상단 테두리(뒤 → 앞으로 벌어지는 사다리꼴) -->
-                    <polygon points="116,30 884,30 982,118 18,118" fill="url(#gRim)"/>
-                    <!-- 상단 개구부 -->
-                    <polygon points="134,46 866,46 944,122 56,122" fill="url(#gOpening)"/>
-                    <!-- 앞면 물 영역 바탕 -->
-                    <rect x="18" y="118" width="964" height="498" fill="url(#gWater)"/>
-                    <!-- 안쪽 뒷벽 -->
-                    <polygon points="140,66 860,66 892,150 892,574 108,574 108,150" fill="url(#gBackWall)" opacity=".85"/>
-                    <!-- 안쪽 좌우 벽면 -->
-                    <polygon points="18,118 134,46 108,150 108,574 18,616" fill="url(#gSideL)"/>
-                    <polygon points="982,118 866,46 892,150 892,574 982,616" fill="url(#gSideR)"/>
-                    <!-- 수면(잔물결) -->
-                    <polygon points="140,66 860,66 964,150 36,150" fill="url(#gSurface)"/>
-                    <path class="ripple ripple-1" d="M 156 88 Q 250 80 350 88 T 550 88 T 750 88 T 850 88"/>
-                    <path class="ripple ripple-2" d="M 92 120 Q 220 111 350 120 T 600 120 T 850 120 T 916 120"/>
-                    <path class="ripple ripple-3" d="M 60 142 Q 200 136 340 142 T 640 142 T 940 142"/>
-                    <line x1="36" y1="150" x2="964" y2="150" stroke="#ffffff" stroke-width="2.4" opacity=".92"/>
-                    <line x1="36" y1="153" x2="964" y2="153" stroke="#86b3be" stroke-width="1.3" opacity=".42"/>
-                </svg>
-
-                <!-- 뒤쪽 자갈(원근감) -->
-                <div class="gravel gravel-back" aria-hidden="true"></div>
-
-                <!-- 물고기 헤엄 영역 -->
+                <!-- 물고기 헤엄 영역 (실사 어항 안쪽 물 영역) -->
                 <div class="water-box" id="waterBox">
                     <div class="layer fish-layer" id="fishLayer"></div>
                 </div>
 
-                <!-- 앞쪽 자갈 -->
-                <div class="gravel gravel-front" aria-hidden="true"></div>
-
-                <!-- 수초 -->
+                <!-- 수초 (자갈 윗면에 뿌리 고정) -->
                 <div class="layer plant-layer" id="plantLayer"></div>
 
-                <!-- 앞면 유리 테두리 · 실리콘 · 반사광 -->
-                <svg class="tank-front" viewBox="0 0 1000 645" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="gSheen" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0" stop-color="#ffffff" stop-opacity=".62"/>
-                            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-                        </linearGradient>
-                        <linearGradient id="gSheenR" x1="1" y1="0" x2="0" y2="0">
-                            <stop offset="0" stop-color="#ffffff" stop-opacity=".5"/>
-                            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-                        </linearGradient>
-                        <linearGradient id="gCorner" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#5d8b96" stop-opacity=".18"/>
-                            <stop offset="1" stop-color="#5d8b96" stop-opacity="0"/>
-                        </linearGradient>
-                    </defs>
+                <!-- 전면 유리 미세 반사 -->
+                <div class="tank-glass" aria-hidden="true"></div>
 
-                    <!-- 유리 측면 두께 -->
-                    <polygon points="116,30 134,46 56,122 18,118" fill="#e2f1f5" opacity=".85"/>
-                    <polygon points="884,30 866,46 944,122 982,118" fill="#e2f1f5" opacity=".85"/>
-
-                    <!-- 안쪽 모서리 실리콘 선 -->
-                    <g class="silicone">
-                        <path d="M 40 152 L 40 606 L 960 606 L 960 152"/>
-                        <path d="M 108 152 L 108 572" opacity=".5"/>
-                        <path d="M 892 152 L 892 572" opacity=".5"/>
-                    </g>
-
-                    <!-- 안쪽 모서리 음영 -->
-                    <rect x="18" y="118" width="60" height="498" fill="url(#gCorner)" opacity=".55"/>
-                    <rect x="922" y="118" width="60" height="498" fill="url(#gCorner)" opacity=".55"/>
-
-                    <!-- 유리 반사광 -->
-                    <polygon points="62,150 132,150 468,606 398,606" fill="url(#gSheen)" opacity=".5"/>
-                    <polygon points="172,150 190,150 522,606 504,606" fill="#ffffff" opacity=".2"/>
-                    <polygon points="958,150 958,600 924,600 924,150" fill="url(#gSheenR)" opacity=".3"/>
-
-                    <!-- 테두리 선 -->
-                    <polyline points="18,118 116,30 884,30 982,118 982,616 18,616 18,118" fill="none" stroke="#5d8a95" stroke-width="2.4" stroke-linejoin="round"/>
-                    <line x1="18" y1="118" x2="982" y2="118" stroke="#5d8a95" stroke-width="1.6" opacity=".6"/>
-                    <line x1="134" y1="46" x2="866" y2="46" stroke="#93b8c1" stroke-width="1.2" opacity=".7"/>
-                    <polyline points="22,114 118,34 882,34 978,114" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".75"/>
-
-                    <!-- 앞면 상단 유리 두께 하이라이트 -->
-                    <line x1="26" y1="123" x2="974" y2="123" stroke="#ffffff" stroke-width="2" opacity=".85"/>
-                    <line x1="24" y1="130" x2="976" y2="130" stroke="#7fa9b3" stroke-width="1" opacity=".35"/>
-                    <!-- 바닥 유리 두께 -->
-                    <line x1="24" y1="611" x2="976" y2="611" stroke="#ffffff" stroke-width="1.6" opacity=".5"/>
-                </svg>
-
-                <div class="tank-glare" aria-hidden="true"></div>
-
-                <svg class="cracks" id="cracks" viewBox="0 0 100 64.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <svg class="cracks" id="cracks" viewBox="0 0 100 69.3" preserveAspectRatio="none" aria-hidden="true"></svg>
             </div>
-
-            <div class="tank-shadow" aria-hidden="true"></div>
 
             <div class="intro-modal" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introMsg">
                 <p class="intro-msg" id="introMsg">수초를 심어 새끼를 보호하세요.</p>
@@ -161,7 +52,7 @@
                 <img src="./img/guppy/plant_3.webp" alt="" draggable="false">
                 <span>수초</span>
             </button>
-            <span class="counter" id="counter">성체 1 · 새끼 0 / 80</span>
+            <span class="counter" id="counter">성체 1 · 새끼 0</span>
         </div>
 
         <div class="collapse-panel" id="collapsePanel" hidden>
@@ -175,7 +66,7 @@
 
 <div class="fall-layer" id="fallLayer" aria-hidden="true"></div>
 
-<script src="./js/guppy.js?v=20261224-guppy2"></script>
+<script src="./js/guppy.js?v=20261224-guppy3"></script>
 
 </body>
 </html>

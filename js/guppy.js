@@ -1,9 +1,10 @@
 /* =========================
-   구피 어항 게임 (guppy.js) v2
+   구피 어항 게임 (guppy.js) v3
    - 방문자마다 새 어항 (완전 클라이언트 로컬)
    - 시작 전 안내 창 [확인] 후에만 시간이 흐름
    - 성체 노란 암컷 구피 1마리로 시작
-   - 10초마다 출산 / 60초면 새끼가 성체로 성장 / 80마리에서 어항 붕괴
+   - 10초마다 출산 / 60초면 새끼가 성체로 성장 / 성체 100마리에서 어항 붕괴
+   - 무테 실사 유리 어항(tank_rimless.webp) 안쪽 물 영역에서 헤엄
    - 어미는 수초 밖 새끼를 어항 어디서든 찾아 쫓고 잡아먹음 (수초 0개면 개체수 유지 불가)
    - 새끼는 수초로 피신해 숨음 (수초 안에서는 먹히지 않음)
 ========================= */
@@ -14,7 +15,7 @@
     // ---- 게임 규칙 ----
     var BIRTH_INTERVAL_MS = 10000;   // 성체 암컷 1마리당 출산 간격
     var GROW_MS = 60000;             // 새끼가 성체로 자라는 시간
-    var MAX_FISH = 80;               // 어항 붕괴 기준 마릿수
+    var ADULT_COLLAPSE = 100;        // 어항 붕괴 기준 성체 마릿수
     var MAX_PLANTS = 30;             // 심을 수 있는 수초 최대 개수
     var BIRTH_MIN = 1;               // 한 번에 낳는 새끼 수 (최소)
     var BIRTH_MAX = 2;               // 한 번에 낳는 새끼 수 (최대)
@@ -66,6 +67,8 @@
     // ---- DOM ----
     var tankWrap = document.getElementById('tankWrap');
     var tank = document.getElementById('tank');
+    var tankPhoto = document.getElementById('tankPhoto');
+    var TANK_SRC = tankPhoto ? tankPhoto.getAttribute('src') : './img/guppy/tank_rimless.webp';
     var waterBox = document.getElementById('waterBox');
     var fishLayer = document.getElementById('fishLayer');
     var plantLayer = document.getElementById('plantLayer');
@@ -122,7 +125,7 @@
     }
 
     function updateCounter() {
-        counterEl.textContent = '성체 ' + adultCount + ' · 새끼 ' + fryCount + ' / ' + MAX_FISH;
+        counterEl.textContent = '성체 ' + adultCount + ' · 새끼 ' + fryCount;
     }
 
     function placeFish(f) {
@@ -214,10 +217,6 @@
         fryCount++;
         updateCounter();
         return f;
-    }
-
-    function totalFish() {
-        return adultCount + fryCount;
     }
 
     // =========================
@@ -355,12 +354,10 @@
         adult.restMs = POST_BIRTH_REST_MS;
         var n = randInt(BIRTH_MIN, BIRTH_MAX);
         for (var i = 0; i < n; i++) {
-            if (totalFish() >= MAX_FISH) break;
             var bx = adult.x - Math.cos(adult.angle) * adultW * 0.24 + rand(-5, 5);
             var by = adult.y + adultH * 0.38 + rand(-4, 6);
             spawnFry(bx, by, true);
         }
-        if (totalFish() >= MAX_FISH) triggerCollapse();
     }
 
     function growUp(f) {
@@ -384,6 +381,7 @@
         adultCount++;
         updateCounter();
         placeFish(f);
+        if (adultCount >= ADULT_COLLAPSE && state === 'running') triggerCollapse();
     }
 
     function eat(adult, fry) {
@@ -665,7 +663,10 @@
             if (f.kind === 'fry') {
                 f.age += dtMs;
                 if (f.graceMs > 0) f.graceMs -= dtMs;
-                if (f.age >= GROW_MS) growUp(f);
+                if (f.age >= GROW_MS) {
+                    growUp(f);
+                    if (state !== 'running') return;   // 성체 100마리 도달 → 붕괴 시작
+                }
             }
         }
 
@@ -711,7 +712,7 @@
         cracksSvg.innerHTML = '';
         var NS = 'http://www.w3.org/2000/svg';
         var impacts = [
-            [15, 15], [84, 22], [52, 60], [9, 46], [70, 52]
+            [15, 16], [84, 24], [52, 63], [9, 49], [70, 56]
         ];
         for (var i = 0; i < impacts.length; i++) {
             var ox = impacts[i][0], oy = impacts[i][1];
@@ -727,7 +728,7 @@
                     x += Math.cos(ang) * len;
                     y += Math.sin(ang) * len;
                     x = clamp(x, 0, 100);
-                    y = clamp(y, 0, 64.5);
+                    y = clamp(y, 0, 69.3);
                     d += ' L ' + x.toFixed(1) + ' ' + y.toFixed(1);
                     len *= rand(0.62, 0.9);
                 }
@@ -794,10 +795,63 @@
         else fallRaf = 0;
     }
 
+    // 어항 사진을 깨진 유리 조각처럼 쪼개어 떨어뜨림
+    function dropTankPieces(rect) {
+        var cols = 4, rows = 3;
+        var cw = rect.width / cols, ch = rect.height / rows;
+        for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+                var pad = 1.5;
+                var px = rect.left + c * cw - pad;
+                var py = rect.top + r * ch - pad;
+                var pw = cw + pad * 2, ph = ch + pad * 2;
+                var el = document.createElement('div');
+                el.className = 'faller-tank';
+                el.style.width = pw.toFixed(1) + 'px';
+                el.style.height = ph.toFixed(1) + 'px';
+                el.style.backgroundImage = 'url("' + TANK_SRC + '")';
+                el.style.backgroundSize = rect.width.toFixed(1) + 'px ' + rect.height.toFixed(1) + 'px';
+                el.style.backgroundPosition = (-(c * cw - pad)).toFixed(1) + 'px ' + (-(r * ch - pad)).toFixed(1) + 'px';
+                // 조각마다 울퉁불퉁한 깨진 단면
+                var j = function () { return (rand(-9, 9)).toFixed(1); };
+                el.style.clipPath = 'polygon(' +
+                    j() + '% ' + j() + '%, ' +
+                    (50 + rand(-15, 15)).toFixed(1) + '% ' + j() + '%, ' +
+                    (100 + rand(-6, 6)).toFixed(1) + '% ' + (50 + rand(-12, 12)).toFixed(1) + '%, ' +
+                    (55 + rand(-14, 14)).toFixed(1) + '% 100%, ' +
+                    j() + '% 100%, ' + j() + '% 50%)';
+                fallLayer.appendChild(el);
+                var cx = c * cw + cw / 2;
+                var out = (cx - rect.width / 2) / (rect.width / 2);
+                startFall({
+                    el: el, x: px, y: py, rot: 0, vrot: rand(-95, 95),
+                    vx: out * rand(90, 260) + rand(-60, 60), vy: rand(-180, 20),
+                    g: 1650
+                });
+            }
+        }
+    }
+
     function burst() {
         var rect = tank.getBoundingClientRect();
         tank.style.visibility = 'hidden';
         tankWrap.classList.add('is-collapsed');
+
+        // 어항 유리(실사 어항 사진) 조각
+        dropTankPieces(rect);
+
+        // 쏟아지는 물 한 덩어리 (구피·수초 아래에 깔리도록 먼저 추가)
+        var sheet = document.createElement('div');
+        sheet.className = 'faller-sheet';
+        var sheetW = rect.width * 0.96, sheetH = rect.height * 0.62;
+        sheet.style.width = sheetW.toFixed(0) + 'px';
+        sheet.style.height = sheetH.toFixed(0) + 'px';
+        fallLayer.appendChild(sheet);
+        startFall({
+            el: sheet, x: rect.left + rect.width * 0.02, y: rect.top + rect.height * 0.30,
+            rot: 0, vrot: rand(-6, 6), vx: rand(-30, 30), vy: rand(-120, -40),
+            g: 1500, kind: 'sheet', life: 1.15
+        });
 
         // 구피들
         for (var i = 0; i < fishes.length; i++) {
@@ -810,6 +864,7 @@
             img.draggable = false;
             img.style.width = r.width.toFixed(1) + 'px';
             img.style.height = r.height.toFixed(1) + 'px';
+            if (f.kind === 'fry') img.style.filter = 'contrast(1.22) saturate(1.45) brightness(0.93)';
             fallLayer.appendChild(img);
             var fcx = r.left + r.width / 2;
             var outF = (fcx - (rect.left + rect.width / 2)) / (rect.width / 2);
@@ -879,19 +934,6 @@
                 vx: rand(-170, 170), vy: rand(-330, -40), g: 1850
             });
         }
-
-        // 쏟아지는 물 한 덩어리
-        var sheet = document.createElement('div');
-        sheet.className = 'faller-sheet';
-        var sheetW = rect.width * 0.96, sheetH = rect.height * 0.62;
-        sheet.style.width = sheetW.toFixed(0) + 'px';
-        sheet.style.height = sheetH.toFixed(0) + 'px';
-        fallLayer.appendChild(sheet);
-        startFall({
-            el: sheet, x: rect.left + rect.width * 0.02, y: rect.top + rect.height * 0.30,
-            rot: 0, vrot: rand(-6, 6), vx: rand(-30, 30), vy: rand(-120, -40),
-            g: 1500, kind: 'sheet', life: 1.15
-        });
 
         // 어항 안 정리
         for (var n = 0; n < fishes.length; n++) fishes[n].el.remove();

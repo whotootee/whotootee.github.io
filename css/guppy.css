@@ -1,6 +1,6 @@
 /* =========================
-   구피 어항 게임 (guppy.html)
-   순백 + 실사 누끼 콜라주 + 입체 유리 수조
+   구피 어항 게임 (guppy.html) v3
+   순백 + 무테 실사 유리 어항 (tank_rimless.webp)
 ========================= */
 
 html {
@@ -94,7 +94,8 @@ button {
 
 
 /* =========================
-   TANK (입체 유리 수조)
+   TANK (무테 실사 유리 어항)
+   tank_rimless.webp : 964 x 668
 ========================= */
 
 .tank-wrap {
@@ -105,104 +106,30 @@ button {
 .tank {
     position: relative;
     width: 100%;
-    aspect-ratio: 1.55 / 1;
+    aspect-ratio: 964 / 668;
     overflow: hidden;
     background: transparent;
 
-    /* 물고기가 헤엄치는 물 영역 (1000x645 씬 기준 x 36~964, y 150~576) */
-    --wb-left: 3.6%;
-    --wb-top: 23.26%;
-    --wb-width: 92.8%;
-    --wb-height: 66.05%;
+    /* 물고기·수초가 움직이는 실제 내부 물 영역
+       (실사 어항 안쪽: 좌우 두꺼운 유리벽 안쪽 / 수면선 아래 / 자갈 윗면) */
+    --wb-left: 8.71%;
+    --wb-top: 20.96%;
+    --wb-width: 82.68%;
+    --wb-height: 46.71%;
 }
 
-.tank-back,
-.tank-front {
+.tank-photo {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     display: block;
     pointer-events: none;
-}
+    z-index: 1;
 
-.tank-back { z-index: 1; }
-.tank-front { z-index: 6; }
-
-/* 잔물결 */
-.ripple {
-    fill: none;
-    stroke: rgba(255, 255, 255, 0.85);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    will-change: transform, opacity;
-    animation: rippleMove 7.5s ease-in-out infinite alternate;
-}
-
-.ripple-2 {
-    stroke-opacity: 0.7;
-    animation-duration: 10s;
-    animation-direction: alternate-reverse;
-}
-
-.ripple-3 {
-    stroke-opacity: 0.6;
-    animation-duration: 8.5s;
-}
-
-@keyframes rippleMove {
-    from { transform: translateX(-7px); opacity: 0.55; }
-    to   { transform: translateX(7px);  opacity: 0.95; }
-}
-
-/* 실리콘 모서리 선 */
-.silicone path {
-    fill: none;
-    stroke: rgba(66, 106, 116, 0.42);
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-}
-
-/* 자갈 */
-.gravel {
-    position: absolute;
-    pointer-events: none;
-    background-image: url("../img/guppy/gravel.webp");
-    background-repeat: no-repeat;
-}
-
-.gravel-back {
-    left: 10.6%;
-    width: 78.8%;
-    top: 77.2%;
-    height: 13.2%;
-    z-index: 2;
-
-    background-size: 34% auto;
-    background-repeat: repeat;
-    background-position: center bottom;
-
-    clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
-    filter: brightness(1.05) saturate(0.78);
-    opacity: 0.94;
-
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.92) 26%, #000 100%);
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.92) 26%, #000 100%);
-}
-
-.gravel-front {
-    left: 1.8%;
-    width: 96.4%;
-    top: 88.7%;
-    height: 7.1%;
-    z-index: 4;
-
-    background-size: 100% 100%;
-    box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.28),
-        inset 0 -3px 5px rgba(30, 40, 40, 0.2),
-        0 -1px 0 rgba(86, 116, 124, 0.28);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
 }
 
 .water-box {
@@ -235,28 +162,19 @@ button {
     z-index: 1;
 }
 
-.tank-glare {
+/* 전면 유리 미세 반사 (아주 얇은 빛줄기만) */
+.tank-glass {
     position: absolute;
-    inset: 0;
-    z-index: 7;
+    left: var(--wb-left);
+    top: var(--wb-top);
+    width: var(--wb-width);
+    height: var(--wb-height);
+    z-index: 6;
     pointer-events: none;
 
     background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0, rgba(255, 255, 255, 0) 5%),
-        linear-gradient(105deg, transparent 0 9%, rgba(255, 255, 255, 0.20) 9.3% 11%, transparent 11.4% 100%);
-}
-
-.tank-wrap.is-collapsed .tank-shadow {
-    visibility: hidden;
-}
-
-.tank-shadow {
-    height: 14px;
-    margin: 8px 5% 0;
-    border-radius: 50%;
-
-    background: radial-gradient(ellipse at center, rgba(30, 46, 52, 0.22) 0%, rgba(30, 46, 52, 0.10) 42%, rgba(0, 0, 0, 0) 72%);
-    filter: blur(2.5px);
+        linear-gradient(103deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 7%, rgba(255, 255, 255, 0.11) 9%, rgba(255, 255, 255, 0.03) 15%, rgba(255, 255, 255, 0) 22%),
+        linear-gradient(103deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0) 78%, rgba(255, 255, 255, 0.06) 84%, rgba(255, 255, 255, 0) 91%);
 }
 
 
@@ -591,6 +509,15 @@ button {
     z-index: 9999;
     pointer-events: none;
     overflow: hidden;
+}
+
+.faller-tank {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    background-repeat: no-repeat;
+    pointer-events: none;
 }
 
 .faller-shard {
