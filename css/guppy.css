@@ -1,6 +1,7 @@
 /* =========================
-   구피 어항 게임 (guppy.html) v3
+   구피 어항 게임 (guppy.html) v4
    순백 + 무테 실사 유리 어항 (tank_rimless.webp)
+   - 물고기·수초가 자갈 바닥 앞~뒤 깊이까지 이동·배치됨
 ========================= */
 
 html {
@@ -110,12 +111,18 @@ button {
     overflow: hidden;
     background: transparent;
 
-    /* 물고기·수초가 움직이는 실제 내부 물 영역
-       (실사 어항 안쪽: 좌우 두꺼운 유리벽 안쪽 / 수면선 아래 / 자갈 윗면) */
+    /* 물고기·수초가 움직이는 실제 내부 영역
+       (실사 어항 안쪽: 좌우 두꺼운 유리벽 안쪽 / 수면선 아래 / 자갈 앞쪽 표면까지)
+       tank_rimless.webp(964x668) 실측: 물 표면 y≈140px(20.96%),
+       자갈 뒷선 y≈457px(68.4%), 자갈 앞쪽 표면 y≈574px(85.9%) */
     --wb-left: 8.71%;
     --wb-top: 20.96%;
     --wb-width: 82.68%;
-    --wb-height: 46.71%;
+    --wb-height: 65.14%;
+
+    /* 자식(물고기·수초) z-index가 물고기/수초를 가로질러 겹쳐지도록
+       각 레이어는 독립 stacking context를 만들지 않는다 */
+    isolation: isolate;
 }
 
 .tank-photo {
@@ -138,7 +145,6 @@ button {
     top: var(--wb-top);
     width: var(--wb-width);
     height: var(--wb-height);
-    z-index: 3;
     pointer-events: none;
 }
 
@@ -148,7 +154,6 @@ button {
     top: var(--wb-top);
     width: var(--wb-width);
     height: var(--wb-height);
-    z-index: 5;
     pointer-events: none;
 }
 
@@ -159,7 +164,6 @@ button {
 
 .fish-layer {
     inset: 0;
-    z-index: 1;
 }
 
 /* 전면 유리 미세 반사 (아주 얇은 빛줄기만) */
@@ -169,7 +173,7 @@ button {
     top: var(--wb-top);
     width: var(--wb-width);
     height: var(--wb-height);
-    z-index: 6;
+    z-index: 5000;
     pointer-events: none;
 
     background:
@@ -186,6 +190,7 @@ button {
     position: absolute;
     left: 0;
     top: 0;
+    /* z-index는 JS가 Y 깊이 기준으로 매 프레임 정렬 */
     will-change: transform;
     pointer-events: none;
 }
@@ -256,12 +261,32 @@ button {
     transform: translateX(-50%) rotate(var(--tilt, 0deg));
     transform-origin: 50% 100%;
     will-change: transform;
+    /* z-index는 JS가 뿌리 기준선 Y 깊이로 지정 */
+}
+
+/* 뿌리 밑동이 자갈에 닿는 자리 흙빛 그림자 */
+.plant::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: var(--bury, 10px);
+    width: 82%;
+    height: 7px;
+    transform: translate(-50%, 45%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(44, 33, 18, 0.45) 0%, rgba(44, 33, 18, 0.16) 48%, rgba(44, 33, 18, 0) 72%);
+    pointer-events: none;
+    z-index: -1;
 }
 
 .plant img {
     display: block;
     height: 100%;
     width: auto;
+
+    /* 뿌리 밑동(--bury px)이 자갈 속으로 사라지듯 아래쪽을 알파 페이드 */
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--bury-top, 14px)), rgba(0, 0, 0, 0.55) calc(100% - var(--bury-mid, 5px)), rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - var(--bury-top, 14px)), rgba(0, 0, 0, 0.55) calc(100% - var(--bury-mid, 5px)), rgba(0, 0, 0, 0) 100%);
 
     user-select: none;
     -webkit-user-select: none;
@@ -351,7 +376,7 @@ button {
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 20;
+    z-index: 6000;
     pointer-events: none;
     opacity: 0;
     overflow: visible;

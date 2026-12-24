@@ -1,10 +1,11 @@
 /* =========================
-   구피 어항 게임 (guppy.js) v3
+   구피 어항 게임 (guppy.js) v4
    - 방문자마다 새 어항 (완전 클라이언트 로컬)
    - 시작 전 안내 창 [확인] 후에만 시간이 흐름
    - 성체 노란 암컷 구피 1마리로 시작
    - 10초마다 출산 / 60초면 새끼가 성체로 성장 / 성체 100마리에서 어항 붕괴
-   - 무테 실사 유리 어항(tank_rimless.webp) 안쪽 물 영역에서 헤엄
+   - 무테 실사 유리 어항(tank_rimless.webp) 안쪽 영역(자갈 앞쪽 표면 위까지)에서 헤엄
+   - 수초는 자갈 뒷선~앞쪽 깊이(depth)에 골고루 심고, 앞쪽일수록 크게 + Y 깊이로 z-index 정렬
    - 어미는 수초 밖 새끼를 어항 어디서든 찾아 쫓고 잡아먹음 (수초 0개면 개체수 유지 불가)
    - 새끼는 수초로 피신해 숨음 (수초 안에서는 먹히지 않음)
 ========================= */
@@ -49,7 +50,19 @@
     var PLANT_BINS = 18;             // 가로를 18칸으로 나눠 한 바퀴씩 고르게 심음
     var PLANT_EDGE_L = 0.045;        // 심기 가능 구간 좌우 여백 (비율)
     var PLANT_EDGE_R = 0.045;
-    var PLANT_ROOT_DIP = 0.032;      // 수초 뿌리가 앞쪽 자갈 속에 들어가는 깊이 (물 영역 높이 대비)
+    var PLANT_DEPTH_BINS = 6;        // 자갈 뒷선~앞쪽 깊이를 6단계로 나눠 한 바퀴씩 고르게 심음
+    // tank_rimless.webp(964x668) 실측 자갈 바닥: 뒷선 y≈457px(68.4%) ~ 앞쪽 표면 y≈574px(85.9%)
+    // 뿌리 기준선을 자갈 뒷선~전면 유리 바로 안쪽(555px≈83.2%)까지 배치 (waterBox 높이 H 대비)
+    var DEPTH_BACK_FRAC = 0.728;     // depth 0 (자갈 뒷선)
+    var DEPTH_FRONT_FRAC = 0.955;    // depth 1 (자갈 앞쪽, 전면 유리 바로 안쪽)
+    var PLANT_SCALE_BACK = 0.85;     // 뒤쪽 수초 크기
+    var PLANT_SCALE_FRONT = 1.12;    // 앞쪽 수초 크기 (원근감)
+    var PLANT_ROOT_DIP = 0.024;      // 뿌리 기준선 아래 자갈 속으로 묻히는 깊이 (H 대비)
+    var PLANT_H_BASE = 0.717;        // v3 물 영역 높이(46.71%) → v4 확장 높이(65.14%) 환산 비율
+
+    // ---- 깊이 정렬(z-index) ----
+    var Z_BASE = 10;                 // 물고기·수초 z-index 시작값 (어항 사진 z-index 1 위)
+    var Z_SPAN = 2000;               // Y가 클수록(앞쪽일수록) 커짐 (유리 5000 · 금 6000 아래)
 
     // ---- 에셋 비율 (원본 이미지 가로 / 세로) ----
     var ADULT_SRC = './img/guppy/guppy_female_yellow.webp';
@@ -93,6 +106,7 @@
     var rafId = 0;
     var lastFrame = 0;
     var plantBins = [];
+    var plantDepthBins = [];
 
     // ---- 유틸 ----
     function rand(a, b) { return a + Math.random() * (b - a); }
@@ -128,10 +142,32 @@
         counterEl.textContent = '성체 ' + adultCount + ' · 새끼 ' + fryCount;
     }
 
+    // 물 영역 로컬 Y(px) → 깊이 z-index (앞쪽 = Y 큼 = 위 레이어)
+    function depthZ(y) {
+        var fr = clamp(y / Math.max(1, H), 0, 1);
+        return Z_BASE + Math.round(fr * Z_SPAN);
+    }
+
     function placeFish(f) {
         var w = f.kind === 'adult' ? adultW : fryW;
         var h = f.kind === 'adult' ? adultH : fryH;
         f.el.style.transform = 'translate3d(' + (f.x - w / 2).toFixed(1) + 'px,' + (f.y - h / 2).toFixed(1) + 'px,0)';
+        updateFishZ(f);
+    }
+
+    // 은신 중인 새끼는 해당 수초 바로 뒤 레이어(+반투명), 그 외에는 Y 깊이 순서
+    function updateFishZ(f) {
+        var z;
+        if (f.kind === 'fry' && f.hidden) {
+            var hp = f.plantRef || hiddenPlant(f);
+            z = hp ? Math.max(2, hp.z - 1) : depthZ(f.y);
+        } else {
+            z = depthZ(f.y);
+        }
+        if (f.z !== z) {
+            f.z = z;
+            f.el.style.zIndex = String(z);
+        }
     }
 
     // =========================
@@ -191,6 +227,7 @@
             plantRef: null,
             homeX: 0,
             homeY: 0,
+            z: 0,
             dead: false
         };
         placeFish(f);
@@ -237,18 +274,40 @@
         return clamp(PLANT_EDGE_L + unit * span, PLANT_EDGE_L, 1 - PLANT_EDGE_R);
     }
 
+    // 깊이(depth): 0=자갈 뒷선 ~ 1=자갈 앞쪽. 6칸 섞은 순열에서 하나씩 뽑아 앞뒤로 고르게
+    function nextPlantDepth() {
+        if (!plantDepthBins.length) {
+            plantDepthBins = [];
+            for (var i = 0; i < PLANT_DEPTH_BINS; i++) plantDepthBins.push(i);
+            shuffle(plantDepthBins);
+        }
+        var bin = plantDepthBins.pop();
+        return clamp((bin + 0.5 + rand(-0.35, 0.35)) / PLANT_DEPTH_BINS, 0, 1);
+    }
+
     function layoutPlant(p) {
-        p.h = H * p.spec.hFrac;
+        var d = p.spec.depth;
+        p.scale = PLANT_SCALE_BACK + (PLANT_SCALE_FRONT - PLANT_SCALE_BACK) * d;
+        p.rootFrac = DEPTH_BACK_FRAC + (DEPTH_FRONT_FRAC - DEPTH_BACK_FRAC) * d;
+        p.h = H * p.spec.hFrac * p.scale;
         p.w = p.h * PLANT_ASPECT[p.spec.type];
         p.x = p.spec.nx * W;
-        p.bottom = H * (1 + PLANT_ROOT_DIP);
+        p.rootY = H * p.rootFrac;                     // 뿌리가 자갈에 닿는 기준선 (px)
+        p.bottom = H * (p.rootFrac + PLANT_ROOT_DIP); // 이미지 밑동(자갈 속에 묻히는 부분 포함)
         p.top = p.bottom - p.h;
         p.zoneHalf = Math.max(p.w * 0.48, 12);
+        p.z = depthZ(p.rootY);
+
+        var bury = H * PLANT_ROOT_DIP;
 
         // 위치·높이 모두 퍼센트 + translateX(-50%) 기준 → 컨테이너 폭/리사이즈와 무관
-        p.el.style.height = (p.spec.hFrac * 100).toFixed(2) + '%';
+        p.el.style.height = (p.spec.hFrac * p.scale * 100).toFixed(2) + '%';
         p.el.style.left = (p.spec.nx * 100).toFixed(2) + '%';
-        p.el.style.bottom = (-PLANT_ROOT_DIP * 100).toFixed(2) + '%';
+        p.el.style.bottom = ((1 - p.rootFrac - PLANT_ROOT_DIP) * 100).toFixed(2) + '%';
+        p.el.style.zIndex = String(p.z);
+        p.el.style.setProperty('--bury', bury.toFixed(1) + 'px');
+        p.el.style.setProperty('--bury-top', Math.max(bury, p.h * 0.17).toFixed(1) + 'px');
+        p.el.style.setProperty('--bury-mid', Math.max(bury * 0.4, p.h * 0.06).toFixed(1) + 'px');
     }
 
     function addPlant() {
@@ -256,14 +315,15 @@
 
         var type = randInt(1, 3);
         var hFrac;
-        if (type === 2) hFrac = rand(0.24, 0.36);
-        else if (type === 1) hFrac = rand(0.20, 0.32);
-        else hFrac = rand(0.17, 0.29);
+        if (type === 2) hFrac = rand(0.24, 0.36) * PLANT_H_BASE;
+        else if (type === 1) hFrac = rand(0.20, 0.32) * PLANT_H_BASE;
+        else hFrac = rand(0.17, 0.29) * PLANT_H_BASE;
 
         var spec = {
             type: type,
             hFrac: hFrac,
             nx: nextPlantNx(),
+            depth: nextPlantDepth(),
             tilt: rand(-4, 4)
         };
 
@@ -277,7 +337,7 @@
         plantLayer.appendChild(el);
 
         var p = {
-            el: el, spec: spec, x: 0, w: 0, h: 0, top: 0, bottom: 0, zoneHalf: 0
+            el: el, spec: spec, x: 0, w: 0, h: 0, top: 0, bottom: 0, rootY: 0, rootFrac: 0, scale: 1, z: 0, zoneHalf: 0
         };
         el.style.setProperty('--tilt', spec.tilt.toFixed(1) + 'deg');
         layoutPlant(p);
@@ -293,18 +353,23 @@
         }
     }
 
-    function isHidden(f) {
+    // 수초 은신 판정: 확장된 Y 좌표계에서 수초의 실제 위치·높이(top~뿌리 기준선) 기준
+    function hiddenPlant(f) {
         for (var i = 0; i < plants.length; i++) {
             var p = plants[i];
-            if (Math.abs(f.x - p.x) <= p.zoneHalf && f.y >= p.top && f.y <= p.bottom) return true;
+            if (Math.abs(f.x - p.x) <= p.zoneHalf && f.y >= p.top && f.y <= p.rootY) return p;
         }
-        return false;
+        return null;
+    }
+
+    function isHidden(f) {
+        return hiddenPlant(f) !== null;
     }
 
     function hidePoint(p) {
         return {
             x: p.x,
-            y: clamp(p.top + (p.bottom - p.top) * 0.45, waterTop + fryH, waterBottom - fryH)
+            y: clamp(p.top + (p.rootY - p.top) * 0.45, waterTop + fryH, waterBottom - fryH)
         };
     }
 
@@ -367,6 +432,7 @@
         f.kind = 'adult';
         f.mode = 'free';
         f.hidden = false;
+        f.plantRef = null;
         f.el.classList.remove('fry', 'hidden');
         f.el.classList.add('adult');
         f.el.style.width = adultW.toFixed(1) + 'px';
@@ -551,7 +617,7 @@
                     f.plantTimer -= dt;
                     if (f.plantTimer <= 0) {
                         f.homeX = home.x + rand(-0.5, 0.5) * home.zoneHalf;
-                        f.homeY = clamp(home.top + rand(0.25, 0.85) * (home.bottom - home.top), y0, y1);
+                        f.homeY = clamp(home.top + rand(0.25, 0.85) * (home.rootY - home.top), y0, y1);
                         f.plantTimer = rand(0.5, 1.4);
                     }
                     f.targetAngle = Math.atan2(f.homeY - f.y, f.homeX - f.x);
@@ -643,6 +709,7 @@
         }
 
         f.el.style.transform = 'translate3d(' + (f.x - w / 2).toFixed(1) + 'px,' + (f.y - h / 2).toFixed(1) + 'px,0)';
+        updateFishZ(f);
         var dir = Math.cos(f.angle) >= 0 ? 1 : -1;
         if (dir !== f.dir) {
             f.dir = dir;
@@ -992,6 +1059,7 @@
         adultCount = 0;
         fryCount = 0;
         plantBins = [];
+        plantDepthBins = [];
     }
 
     function setupTank() {
