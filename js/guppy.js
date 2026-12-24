@@ -1,8 +1,11 @@
 /* =========================
-   구피 어항 게임 (guppy.js)
+   구피 어항 게임 (guppy.js) v2
    - 방문자마다 새 어항 (완전 클라이언트 로컬)
+   - 시작 전 안내 창 [확인] 후에만 시간이 흐름
    - 성체 노란 암컷 구피 1마리로 시작
    - 10초마다 출산 / 60초면 새끼가 성체로 성장 / 80마리에서 어항 붕괴
+   - 어미는 수초 밖 새끼를 어항 어디서든 찾아 쫓고 잡아먹음 (수초 0개면 개체수 유지 불가)
+   - 새끼는 수초로 피신해 숨음 (수초 안에서는 먹히지 않음)
 ========================= */
 
 (function () {
@@ -17,8 +20,35 @@
     var BIRTH_MAX = 2;               // 한 번에 낳는 새끼 수 (최대)
     var SHAKE_MS = 1100;             // 붕괴 전 덜덜 떨림
     var CRACK_MS = 900;              // 금 가는 시간
-    var NEWBORN_GRACE_MS = 2500;     // 갓 태어난 새끼가 잡아먹히지 않는 유예 시간
-    var SIGHT_FRAC = 0.13;           // 어항 너비 대비 성체가 새끼를 발견하는 거리
+    var NEWBORN_GRACE_MS = 800;      // 갓 태어난 새끼가 잡아먹히지 않는 유예 시간 (0.8초)
+    var POST_BIRTH_REST_MS = 450;    // 출산 직후 포식 재개까지의 짧은 휴식 (0.45초)
+    var EAT_COOLDOWN_MIN = 0.25;     // 한 마리 먹은 뒤 다음 사냥까지
+    var EAT_COOLDOWN_MAX = 0.5;
+    var ESCAPE_COOLDOWN_MIN = 0.15;  // 놓친 새끼가 수초에 숨었을 때 재탐색까지
+    var ESCAPE_COOLDOWN_MAX = 0.35;
+    var CHASE_LIMIT_S = 8;           // 한 새끼를 쫓는 최대 시간
+    var SIGHT_FRAC = 1.2;            // 어미 시야: 물 영역 가로폭의 1.2배 (어항 전 범위)
+
+    // ---- 속도 상수 (물 영역 가로폭 W 비율 / 초) ----
+    var ADULT_BASE_FRAC = 0.088;     // 성체 기본 헤엄 (새끼 기본의 1.52배)
+    var FRY_BASE_FRAC = 0.058;       // 새끼 기본 헤엄
+    var ADULT_CHASE_MULT = 2.0;      // 성체 추격 (새끼 최고 속도의 약 2.0배)
+    var FRY_FLEE_MULT = 1.5;         // 새끼 도주 (기본의 1.5배)
+    var FRY_SEEK_MULT = 1.35;        // 새끼가 수초로 향할 때 (기본의 1.35배)
+    var FRY_HIDDEN_MULT = 0.42;      // 수초 안 은신 중 천천히
+
+    // ---- 새끼 행동 상수 ----
+    var FRY_THREAT_FRAC = 0.26;      // 성체가 이 거리 안에 오면 놀라서 수초로 피신
+    var FRY_LINGER_MIN = 5.0;        // 수초 안 은신 유지 (초)
+    var FRY_LINGER_MAX = 13.0;
+    var FRY_AWAY_MIN = 1.2;          // 잠깐 밖으로 나왔다 돌아오는 시간 (초)
+    var FRY_AWAY_MAX = 3.0;
+
+    // ---- 수초 배치 상수 ----
+    var PLANT_BINS = 18;             // 가로를 18칸으로 나눠 한 바퀴씩 고르게 심음
+    var PLANT_EDGE_L = 0.045;        // 심기 가능 구간 좌우 여백 (비율)
+    var PLANT_EDGE_R = 0.045;
+    var PLANT_ROOT_DIP = 0.032;      // 수초 뿌리가 앞쪽 자갈 속에 들어가는 깊이 (물 영역 높이 대비)
 
     // ---- 에셋 비율 (원본 이미지 가로 / 세로) ----
     var ADULT_SRC = './img/guppy/guppy_female_yellow.webp';
@@ -26,12 +56,17 @@
     var ADULT_ASPECT = 360 / 137;
     var FRY_ASPECT = 240 / 80;
     var PLANT_ASPECT = { 1: 150 / 420, 2: 213 / 420, 3: 252 / 420 };
-    var GRAVEL_FRAC = 0.12;          // 어항 높이 대비 자갈 높이
-    var WATER_TOP_FRAC = 0.075;      // 물 수면 위치
+
+    // ---- 물고기 크기 (물 영역 가로폭 W 대비) ----
+    var ADULT_W_FRAC = 0.100;        // 820px 어항(물 영역 약 761px)에서 성체 약 76px
+    var FRY_W_FRAC = 0.040;          // 새끼 약 30px
+    var WATER_TOP_FRAC = 0.02;       // 물 수면 바로 아래
+    var WATER_BOTTOM_FRAC = 0.985;   // 앞쪽 자갈 바로 위
 
     // ---- DOM ----
     var tankWrap = document.getElementById('tankWrap');
     var tank = document.getElementById('tank');
+    var waterBox = document.getElementById('waterBox');
     var fishLayer = document.getElementById('fishLayer');
     var plantLayer = document.getElementById('plantLayer');
     var cracksSvg = document.getElementById('cracks');
@@ -41,10 +76,12 @@
     var collapsePanel = document.getElementById('collapsePanel');
     var resetBtn = document.getElementById('resetBtn');
     var fallLayer = document.getElementById('fallLayer');
+    var introModal = document.getElementById('introModal');
+    var introBtn = document.getElementById('introBtn');
 
     // ---- 상태 ----
-    var state = 'idle';              // idle | running | collapsing | collapsed
-    var W = 0, H = 0, gravelH = 0, waterTop = 0, waterBottom = 0;
+    var state = 'intro';             // intro | running | collapsing | collapsed
+    var W = 0, H = 0, waterTop = 0, waterBottom = 0;
     var adultW = 0, adultH = 0, fryW = 0, fryH = 0;
     var fishes = [];
     var plants = [];
@@ -52,6 +89,7 @@
     var fryCount = 0;
     var rafId = 0;
     var lastFrame = 0;
+    var plantBins = [];
 
     // ---- 유틸 ----
     function rand(a, b) { return a + Math.random() * (b - a); }
@@ -62,27 +100,35 @@
         while (a < -Math.PI) a += Math.PI * 2;
         return a;
     }
-
-    // ---- 크기 측정 ----
-    function measure() {
-        var r = tank.getBoundingClientRect();
-        W = r.width;
-        H = r.height;
-        gravelH = H * GRAVEL_FRAC;
-        waterTop = H * WATER_TOP_FRAC;
-        waterBottom = H - gravelH - 2;
-        adultW = Math.max(26, W * 0.066);
-        adultH = adultW / ADULT_ASPECT;
-        fryW = Math.max(13, W * 0.030);
-        fryH = fryW / FRY_ASPECT;
+    function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
     }
 
-    function speedScale() {
-        return clamp(W / 820, 0.42, 1.15);
+    // ---- 크기 측정 (물 영역 기준) ----
+    function measure() {
+        var r = waterBox.getBoundingClientRect();
+        W = r.width;
+        H = r.height;
+        waterTop = H * WATER_TOP_FRAC;
+        waterBottom = H * WATER_BOTTOM_FRAC;
+        adultW = Math.max(30, W * ADULT_W_FRAC);
+        adultH = adultW / ADULT_ASPECT;
+        fryW = Math.max(13, W * FRY_W_FRAC);
+        fryH = fryW / FRY_ASPECT;
     }
 
     function updateCounter() {
         counterEl.textContent = '성체 ' + adultCount + ' · 새끼 ' + fryCount + ' / ' + MAX_FISH;
+    }
+
+    function placeFish(f) {
+        var w = f.kind === 'adult' ? adultW : fryW;
+        var h = f.kind === 'adult' ? adultH : fryH;
+        f.el.style.transform = 'translate3d(' + (f.x - w / 2).toFixed(1) + 'px,' + (f.y - h / 2).toFixed(1) + 'px,0)';
     }
 
     // =========================
@@ -111,7 +157,9 @@
         fishLayer.appendChild(el);
 
         var ang = rand(0, Math.PI * 2);
-        var sp = speedScale();
+        var dir = Math.cos(ang) >= 0 ? 1 : -1;
+        el.style.setProperty('--dir', String(dir));
+
         var f = {
             kind: kind,
             el: el,
@@ -121,18 +169,28 @@
             angle: ang,
             targetAngle: ang,
             turnTimer: rand(0.6, 2.4),
-            speed: kind === 'adult' ? rand(26, 40) * sp : rand(17, 27) * sp,
-            dir: 0,
+            spdMul: kind === 'adult' ? rand(0.95, 1.06) : rand(0.96, 1.05),
+            dir: dir,
             age: 0,
             birthAcc: 0,
             prey: null,
             chaseTimer: 0,
-            chaseCooldown: 0,
+            restMs: 0,
+            retargetDelay: 0,
             graceMs: kind === 'fry' ? NEWBORN_GRACE_MS : 0,
             predator: null,
             hidden: false,
+            mode: kind === 'fry' ? (plants.length ? 'seek' : 'free') : 'free',
+            hideTimer: 0,
+            awayTimer: 0,
+            awayAngle: 0,
+            plantTimer: 0,
+            plantRef: null,
+            homeX: 0,
+            homeY: 0,
             dead: false
         };
+        placeFish(f);
         return f;
     }
 
@@ -166,17 +224,32 @@
     //  수초
     // =========================
 
+    // 가로를 PLANT_BINS 칸으로 나눈 섞인 순열에서 하나씩 뽑아
+    // 연속 클릭에도 왼쪽·가운데·오른쪽이 고르게 채워지도록 함
+    function nextPlantNx() {
+        if (!plantBins.length) {
+            plantBins = [];
+            for (var i = 0; i < PLANT_BINS; i++) plantBins.push(i);
+            shuffle(plantBins);
+        }
+        var bin = plantBins.pop();
+        var span = 1 - PLANT_EDGE_L - PLANT_EDGE_R;
+        var unit = (bin + 0.5 + rand(-0.32, 0.32)) / PLANT_BINS;
+        return clamp(PLANT_EDGE_L + unit * span, PLANT_EDGE_L, 1 - PLANT_EDGE_R);
+    }
+
     function layoutPlant(p) {
         p.h = H * p.spec.hFrac;
         p.w = p.h * PLANT_ASPECT[p.spec.type];
-        p.bottomPx = gravelH * 0.6;
-        p.x = clamp(p.spec.nx * W, p.w * 0.45, W - p.w * 0.45);
-        p.el.style.width = p.w.toFixed(1) + 'px';
-        p.el.style.left = (p.x - p.w / 2).toFixed(1) + 'px';
-        p.el.style.bottom = p.bottomPx.toFixed(1) + 'px';
-        p.top = H - p.bottomPx - p.h * 0.92;
-        p.bottom = H - gravelH + 4;
-        p.zoneHalf = Math.max(p.w * 0.5, 14);
+        p.x = p.spec.nx * W;
+        p.bottom = H * (1 + PLANT_ROOT_DIP);
+        p.top = p.bottom - p.h;
+        p.zoneHalf = Math.max(p.w * 0.48, 12);
+
+        // 위치·높이 모두 퍼센트 + translateX(-50%) 기준 → 컨테이너 폭/리사이즈와 무관
+        p.el.style.height = (p.spec.hFrac * 100).toFixed(2) + '%';
+        p.el.style.left = (p.spec.nx * 100).toFixed(2) + '%';
+        p.el.style.bottom = (-PLANT_ROOT_DIP * 100).toFixed(2) + '%';
     }
 
     function addPlant() {
@@ -191,8 +264,8 @@
         var spec = {
             type: type,
             hFrac: hFrac,
-            nx: rand(0.06, 0.94),
-            tilt: rand(-5, 5)
+            nx: nextPlantNx(),
+            tilt: rand(-4, 4)
         };
 
         var el = document.createElement('div');
@@ -204,7 +277,9 @@
         el.appendChild(img);
         plantLayer.appendChild(el);
 
-        var p = { el: el, spec: spec, x: 0, w: 0, h: 0, bottomPx: 0, top: 0, bottom: 0, zoneHalf: 0 };
+        var p = {
+            el: el, spec: spec, x: 0, w: 0, h: 0, top: 0, bottom: 0, zoneHalf: 0
+        };
         el.style.setProperty('--tilt', spec.tilt.toFixed(1) + 'deg');
         layoutPlant(p);
 
@@ -227,13 +302,57 @@
         return false;
     }
 
+    function hidePoint(p) {
+        return {
+            x: p.x,
+            y: clamp(p.top + (p.bottom - p.top) * 0.45, waterTop + fryH, waterBottom - fryH)
+        };
+    }
+
+    function nearestPlant(f) {
+        var best = null;
+        var bd = Infinity;
+        for (var i = 0; i < plants.length; i++) {
+            var p = plants[i];
+            var hp = hidePoint(p);
+            var dx = hp.x - f.x;
+            var dy = hp.y - f.y;
+            var d2 = dx * dx + dy * dy;
+            if (d2 < bd) {
+                bd = d2;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    function fryThreat(f) {
+        var range = W * FRY_THREAT_FRAC;
+        var r2 = range * range;
+        var best = null;
+        var bd = r2;
+        for (var i = 0; i < fishes.length; i++) {
+            var a = fishes[i];
+            if (a.kind !== 'adult' || a.dead) continue;
+            var dx = a.x - f.x;
+            var dy = a.y - f.y;
+            var d2 = dx * dx + dy * dy;
+            if (d2 < bd) {
+                bd = d2;
+                best = a;
+            }
+        }
+        return best;
+    }
+
     // =========================
     //  출산 · 성장 · 포식
     // =========================
 
     function giveBirth(adult) {
         if (state !== 'running') return;
-        adult.chaseCooldown = Math.max(adult.chaseCooldown, rand(2.0, 3.5));
+        dropPrey(adult);
+        adult.restMs = POST_BIRTH_REST_MS;
         var n = randInt(BIRTH_MIN, BIRTH_MAX);
         for (var i = 0; i < n; i++) {
             if (totalFish() >= MAX_FISH) break;
@@ -249,16 +368,22 @@
         if (f.predator && f.predator.prey === f) f.predator.prey = null;
         f.predator = null;
         f.kind = 'adult';
-        f.el.classList.remove('fry');
+        f.mode = 'free';
+        f.hidden = false;
+        f.el.classList.remove('fry', 'hidden');
         f.el.classList.add('adult');
         f.el.style.width = adultW.toFixed(1) + 'px';
         f.img.src = ADULT_SRC;
         f.age = 0;
         f.birthAcc = 0;
-        f.speed = rand(26, 40) * speedScale();
+        f.spdMul = rand(0.95, 1.06);
+        f.prey = null;
+        f.restMs = 0;
+        f.retargetDelay = 0;
         fryCount--;
         adultCount++;
         updateCounter();
+        placeFish(f);
     }
 
     function eat(adult, fry) {
@@ -275,43 +400,60 @@
     function dropPrey(adult) {
         if (adult.prey && adult.prey.predator === adult) adult.prey.predator = null;
         adult.prey = null;
+        adult.chaseTimer = 0;
     }
 
     function updatePredation(adult, dt) {
-        if (adult.prey && (adult.prey.dead || adult.prey.hidden)) dropPrey(adult);
+        var dtMs = dt * 1000;
+
+        if (adult.prey && (adult.prey.dead || adult.prey.hidden)) {
+            var escaped = adult.prey.hidden;
+            dropPrey(adult);
+            adult.retargetDelay = escaped ? rand(ESCAPE_COOLDOWN_MIN, ESCAPE_COOLDOWN_MAX) : 0;
+        }
 
         if (adult.prey) {
             adult.chaseTimer -= dt;
             if (adult.chaseTimer <= 0) {
                 dropPrey(adult);
-                adult.chaseCooldown = rand(1.0, 2.2);
-                return;
-            }
-            var p = adult.prey;
-            var d = Math.sqrt((p.x - adult.x) * (p.x - adult.x) + (p.y - adult.y) * (p.y - adult.y));
-            if (d < adultW * 0.28) {
-                eat(adult, p);
-                adult.prey = null;
-                adult.chaseCooldown = rand(0.7, 1.6);
+                adult.retargetDelay = rand(0.25, 0.45);
+            } else {
+                var p = adult.prey;
+                var dx = p.x - adult.x;
+                var dy = p.y - adult.y;
+                var d = Math.sqrt(dx * dx + dy * dy);
+                if (d < adultW * 0.30) {
+                    eat(adult, p);
+                    adult.prey = null;
+                    adult.chaseTimer = 0;
+                    adult.retargetDelay = rand(EAT_COOLDOWN_MIN, EAT_COOLDOWN_MAX);
+                }
             }
             return;
         }
 
-        if (adult.chaseCooldown > 0) {
-            adult.chaseCooldown -= dt;
-            return;
+        if (adult.restMs > 0) {
+            adult.restMs -= dtMs;
+            if (adult.restMs > 0) return;
+            adult.restMs = 0;
         }
 
+        if (adult.retargetDelay > 0) {
+            adult.retargetDelay -= dt;
+            if (adult.retargetDelay > 0) return;
+            adult.retargetDelay = 0;
+        }
+
+        // 어항 전 범위에서 수초 밖(노출된) 새끼 중 가장 가까운 한 마리를 노림
         var sight = W * SIGHT_FRAC;
-        var sight2 = sight * sight;
+        var bd = sight * sight;
         var best = null;
-        var bd = sight2;
         for (var i = 0; i < fishes.length; i++) {
             var f = fishes[i];
             if (f.kind !== 'fry' || f.hidden || f.dead || f.graceMs > 0) continue;
-            var dx = f.x - adult.x;
-            var dy = f.y - adult.y;
-            var d2 = dx * dx + dy * dy;
+            var fx = f.x - adult.x;
+            var fy = f.y - adult.y;
+            var d2 = fx * fx + fy * fy;
             if (d2 < bd) {
                 bd = d2;
                 best = f;
@@ -320,77 +462,164 @@
         if (best) {
             adult.prey = best;
             best.predator = adult;
-            adult.chaseTimer = rand(2.4, 4.0);
+            adult.chaseTimer = CHASE_LIMIT_S;
         }
-    }
-
-    function nearestHidePoint(f) {
-        var best = null;
-        var bd = Infinity;
-        for (var i = 0; i < plants.length; i++) {
-            var p = plants[i];
-            var hy = p.bottom - (p.bottom - p.top) * 0.45;
-            var dx = p.x - f.x;
-            var dy = hy - f.y;
-            var d2 = dx * dx + dy * dy;
-            if (d2 < bd) {
-                bd = d2;
-                best = { x: p.x, y: hy };
-            }
-        }
-        return best;
     }
 
     // =========================
     //  헤엄 물리
     // =========================
 
+    function wanderBoundary(f, w, h, x0, x1, y0, y1) {
+        var lookX = w * 1.25;
+        var lookY = h * 2.0;
+        var a = f.targetAngle;
+        if (f.x - x0 < lookX && Math.cos(a) < -0.15) {
+            f.targetAngle = Math.atan2(Math.sin(a), -Math.cos(a));
+        } else if (x1 - f.x < lookX && Math.cos(a) > 0.15) {
+            f.targetAngle = Math.atan2(Math.sin(a), -Math.cos(a));
+        }
+        a = f.targetAngle;
+        if (f.y - y0 < lookY && Math.sin(a) < -0.15) {
+            f.targetAngle = Math.atan2(-Math.sin(a), Math.cos(a));
+        } else if (y1 - f.y < lookY && Math.sin(a) > 0.15) {
+            f.targetAngle = Math.atan2(-Math.sin(a), Math.cos(a));
+        }
+    }
+
+    function wanderSteer(f, dt, w, h, x0, x1, y0, y1) {
+        f.turnTimer -= dt;
+        if (f.turnTimer <= 0) {
+            f.targetAngle = f.angle + rand(-1.1, 1.1);
+            if (Math.random() < 0.3) f.targetAngle = rand(0, Math.PI * 2);
+            f.turnTimer = rand(0.9, 2.8);
+        }
+        wanderBoundary(f, w, h, x0, x1, y0, y1);
+    }
+
     function steerAndMove(f, dt) {
         var isAdult = f.kind === 'adult';
         var w = isAdult ? adultW : fryW;
         var h = isAdult ? adultH : fryH;
-        var padX = Math.max(7, w * 0.42);
-        var padY = Math.max(5, h * 0.55);
+        var padX = Math.max(6, w * 0.40);
+        var padY = Math.max(4, h * 0.52);
         var x0 = padX, x1 = W - padX;
         var y0 = waterTop + padY, y1 = waterBottom - padY;
 
-        if (f.kind === 'fry' && f.predator && !f.predator.dead && f.predator.prey === f) {
-            // 쫓기면 가까운 수초로 숨으러 도망 (수초가 없으면 성체 반대 방향)
-            var safe = nearestHidePoint(f);
-            if (safe) f.targetAngle = Math.atan2(safe.y - f.y, safe.x - f.x);
-            else f.targetAngle = Math.atan2(f.y - f.predator.y, f.x - f.predator.x);
-        } else if (f.prey && !f.prey.dead) {
-            f.targetAngle = Math.atan2(f.prey.y - f.y, f.prey.x - f.x);
+        // 숨김 상태 갱신 (수초 영역 안이면 숨음)
+        var hid = isHidden(f);
+        if (hid !== f.hidden) {
+            f.hidden = hid;
+            f.el.classList.toggle('hidden', hid);
+        }
+
+        var mult = 1;
+        var maxTurn = 2.3;
+
+        if (isAdult) {
+            if (f.prey && !f.prey.dead) {
+                f.targetAngle = Math.atan2(f.prey.y - f.y, f.prey.x - f.x);
+                mult = ADULT_CHASE_MULT;
+                maxTurn = 4.6;
+            } else {
+                wanderSteer(f, dt, w, h, x0, x1, y0, y1);
+            }
         } else {
-            f.turnTimer -= dt;
-            if (f.turnTimer <= 0) {
-                f.targetAngle = f.angle + rand(-1.1, 1.1);
-                if (Math.random() < 0.3) f.targetAngle = rand(0, Math.PI * 2);
-                f.turnTimer = rand(0.9, 2.8);
+            var threat = fryThreat(f);
+            var targeted = !!(f.predator && !f.predator.dead && f.predator.prey === f);
+            var scared = targeted || !!threat;
+            var plant = plants.length ? nearestPlant(f) : null;
+
+            if (f.mode !== 'hide' && !plant) f.mode = 'free';
+            if (f.mode === 'free' && plant) f.mode = 'seek';
+            if (f.mode === 'hide' && !f.hidden) f.mode = 'seek';
+
+            if (f.mode === 'hide' && plant) {
+                var home = f.plantRef || plant;
+                f.hideTimer -= dt;
+                if (scared) f.hideTimer = Math.max(f.hideTimer, 1.6);
+
+                if (f.hideTimer <= 0) {
+                    // 잠깐 수초 밖으로 나와 헤엄
+                    var hp0 = hidePoint(home);
+                    var ax = f.x - hp0.x;
+                    var ay = f.y - hp0.y;
+                    f.awayAngle = (Math.abs(ax) + Math.abs(ay) > 4) ? Math.atan2(ay, ax) : rand(0, Math.PI * 2);
+                    f.awayTimer = rand(FRY_AWAY_MIN, FRY_AWAY_MAX);
+                    f.turnTimer = rand(0.5, 1.2);
+                    f.mode = 'away';
+                } else {
+                    // 수초 안에서 천천히 은신
+                    f.plantTimer -= dt;
+                    if (f.plantTimer <= 0) {
+                        f.homeX = home.x + rand(-0.5, 0.5) * home.zoneHalf;
+                        f.homeY = clamp(home.top + rand(0.25, 0.85) * (home.bottom - home.top), y0, y1);
+                        f.plantTimer = rand(0.5, 1.4);
+                    }
+                    f.targetAngle = Math.atan2(f.homeY - f.y, f.homeX - f.x);
+                    mult = FRY_HIDDEN_MULT;
+                    maxTurn = 3.2;
+                }
+            } else if (f.mode === 'away') {
+                if (f.hidden) {
+                    f.mode = 'hide';
+                    f.hideTimer = rand(FRY_LINGER_MIN, FRY_LINGER_MAX);
+                    f.plantRef = plant;
+                    f.plantTimer = 0;
+                } else if (scared && plant) {
+                    f.mode = 'seek';
+                } else {
+                    f.awayTimer -= dt;
+                    f.turnTimer -= dt;
+                    if (f.turnTimer <= 0) {
+                        f.awayAngle += rand(-0.8, 0.8);
+                        f.turnTimer = rand(0.5, 1.2);
+                    }
+                    f.targetAngle = f.awayAngle;
+                    if (f.awayTimer <= 0) f.mode = plant ? 'seek' : 'free';
+                    mult = 1.0;
+                    wanderBoundary(f, w, h, x0, x1, y0, y1);
+                }
             }
 
-            // 벽에 가까워지면 미리 부드럽게 방향을 꺾음
-            var lookX = w * 1.15;
-            var lookY = h * 1.9;
-            if (f.x - x0 < lookX && Math.cos(f.angle) < -0.15) {
-                f.targetAngle = Math.atan2(Math.sin(f.angle), -Math.cos(f.angle));
-            } else if (x1 - f.x < lookX && Math.cos(f.angle) > 0.15) {
-                f.targetAngle = Math.atan2(Math.sin(f.angle), -Math.cos(f.angle));
+            if (f.mode === 'seek' && plant) {
+                var hp = hidePoint(plant);
+                f.targetAngle = Math.atan2(hp.y - f.y, hp.x - f.x);
+                mult = scared ? FRY_FLEE_MULT : FRY_SEEK_MULT;
+                maxTurn = scared ? 4.0 : 3.0;
+            } else if (f.mode === 'free' || (f.mode === 'away' && !scared)) {
+                if (f.mode === 'free') {
+                    if (scared) {
+                        var src = threat || f.predator;
+                        if (src) {
+                            var dxa = f.x - src.x;
+                            var dya = f.y - src.y;
+                            if (dxa === 0 && dya === 0) dxa = rand(-1, 1);
+                            f.targetAngle = Math.atan2(dya, dxa);
+                        }
+                        mult = FRY_FLEE_MULT;
+                        maxTurn = 4.0;
+                    } else {
+                        wanderSteer(f, dt, w, h, x0, x1, y0, y1);
+                    }
+                }
             }
-            if (f.y - y0 < lookY && Math.sin(f.angle) < -0.15) {
-                f.targetAngle = Math.atan2(-Math.sin(f.angle), Math.cos(f.angle));
-            } else if (y1 - f.y < lookY && Math.sin(f.angle) > 0.15) {
-                f.targetAngle = Math.atan2(-Math.sin(f.angle), Math.cos(f.angle));
+
+            // 수초에 닿으면 은신 모드로
+            if (f.mode === 'seek' && f.hidden && plant) {
+                f.mode = 'hide';
+                f.hideTimer = rand(FRY_LINGER_MIN, FRY_LINGER_MAX);
+                f.plantRef = plant;
+                f.plantTimer = 0;
             }
         }
 
         var diff = normAngle(f.targetAngle - f.angle);
-        var maxTurn = (f.prey ? 3.8 : 2.2) * dt;
-        f.angle = normAngle(f.angle + clamp(diff, -maxTurn, maxTurn));
+        var maxTurnRad = maxTurn * dt;
+        f.angle = normAngle(f.angle + clamp(diff, -maxTurnRad, maxTurnRad));
 
-        var sp = f.speed * (f.prey ? 1.42 : 1);
-        if (f.kind === 'fry' && f.predator) sp *= 1.45;
-        if (f.hidden) sp *= 0.55;
+        var base = isAdult ? ADULT_BASE_FRAC * W * f.spdMul : FRY_BASE_FRAC * W * f.spdMul;
+        var sp = base * mult;
 
         f.x += Math.cos(f.angle) * sp * dt;
         f.y += Math.sin(f.angle) * sp * dt;
@@ -433,18 +662,10 @@
         for (var i = 0; i < fishes.length; i++) {
             var f = fishes[i];
             if (f.dead) continue;
-
             if (f.kind === 'fry') {
                 f.age += dtMs;
                 if (f.graceMs > 0) f.graceMs -= dtMs;
                 if (f.age >= GROW_MS) growUp(f);
-                if (f.kind === 'fry') {
-                    var hid = isHidden(f);
-                    if (hid !== f.hidden) {
-                        f.hidden = hid;
-                        f.el.classList.toggle('hidden', hid);
-                    }
-                }
             }
         }
 
@@ -704,10 +925,10 @@
     }
 
     // =========================
-    //  새 어항 / 리셋
+    //  새 어항 / 리셋 / 시작
     // =========================
 
-    function resetTank() {
+    function clearTankContents() {
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         if (fallRaf) { cancelAnimationFrame(fallRaf); fallRaf = 0; }
         fallers = [];
@@ -728,16 +949,35 @@
         plantLayer.innerHTML = '';
         adultCount = 0;
         fryCount = 0;
+        plantBins = [];
+    }
 
+    function setupTank() {
         measure();
-        state = 'running';
-
         // 성체 노란 암컷 구피 1마리로 시작
         spawnAdult(W * 0.42, waterTop + (waterBottom - waterTop) * 0.46);
         updateCounter();
+    }
 
+    function startRunning() {
+        state = 'running';
+        plantBtn.disabled = false;
         lastFrame = performance.now();
         rafId = requestAnimationFrame(frame);
+    }
+
+    function resetTank() {
+        clearTankContents();
+        setupTank();
+        startRunning();
+    }
+
+    function bootIntro() {
+        clearTankContents();
+        setupTank();
+        state = 'intro';
+        plantBtn.disabled = true;
+        introModal.hidden = false;
     }
 
     // =========================
@@ -745,7 +985,7 @@
     // =========================
 
     function onResize() {
-        if (state !== 'running' && state !== 'collapsing') {
+        if (state === 'collapsed') {
             measure();
             return;
         }
@@ -759,10 +999,9 @@
         for (var i = 0; i < fishes.length; i++) {
             var f = fishes[i];
             f.x = clamp(f.x * rx, fryW * 0.5, W - fryW * 0.5);
-            f.y = waterTop + (f.y - oldWT) * ry;
-            f.y = clamp(f.y, waterTop + fryH * 0.5, waterBottom - fryH * 0.5);
+            f.y = clamp(waterTop + (f.y - oldWT) * ry, waterTop + fryH * 0.5, waterBottom - fryH * 0.5);
             f.el.style.width = (f.kind === 'adult' ? adultW : fryW).toFixed(1) + 'px';
-            f.speed = (f.kind === 'adult' ? rand(26, 40) : rand(17, 27)) * speedScale();
+            placeFish(f);
         }
         for (var j = 0; j < plants.length; j++) layoutPlant(plants[j]);
     }
@@ -775,8 +1014,13 @@
     resetBtn.addEventListener('click', function () {
         if (state === 'collapsed') resetTank();
     });
+    introBtn.addEventListener('click', function () {
+        if (state !== 'intro') return;
+        introModal.hidden = true;
+        startRunning();
+    });
     window.addEventListener('resize', onResize);
 
-    resetTank();
+    bootIntro();
 
 })();
