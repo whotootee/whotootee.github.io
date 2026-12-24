@@ -864,25 +864,25 @@ body:not(.editor) .room-title:hover { background: transparent; }
   letter-spacing: 0;
   line-height: 1.25;
 }
-/* ---------- 메모 비공개 잠금 토글 (헤더 우측 끝) ---------- */
+/* ---------- 메모 비공개 잠금 토글 (헤더 우측 끝, 자물쇠 아이콘만) ---------- */
 .privacy-toggle {
   flex: 0 0 auto;
   margin-left: auto;
-  min-height: 26px;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   background: var(--btn-face);
   color: var(--ink-btn-text);
   border: 2px solid;
   border-color: var(--bevel-hi) var(--bevel-dark) var(--bevel-dark) var(--bevel-hi);
   box-shadow: inset 1px 1px 0 var(--bevel-soft);
-  font-family: var(--font-ui);
-  font-size: 11.5px;
-  font-weight: 700;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.3;
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -890,6 +890,7 @@ body:not(.editor) .room-title:hover { background: transparent; }
 .privacy-toggle:active {
   border-color: var(--bevel-dark) var(--bevel-hi) var(--bevel-hi) var(--bevel-dark);
   box-shadow: none;
+  padding: 1px 0 0 1px;
 }
 .privacy-toggle.is-private {
   background: var(--accent);
@@ -1387,7 +1388,7 @@ kbd {
   .topbar { min-height: 34px; padding: 2px 4px; gap: 4px; }
   .room-title { max-width: 44vw; font-size: 14px; }
   .room-title-input { width: 44vw; font-size: 14px; }
-  .privacy-toggle { min-height: 24px; padding: 2px 6px; font-size: 11px; }
+  .privacy-toggle { width: 26px; height: 26px; font-size: 13px; }
   .notice-wrap { padding: 4px 4px 0; }
   .notice { flex-direction: column; gap: 5px; }
   .notice-actions { flex-direction: row; justify-content: flex-end; }
