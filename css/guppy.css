@@ -1,0 +1,561 @@
+/* =========================
+   구피 어항 게임 (guppy.html)
+   순백 + 실사 누끼 콜라주
+========================= */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+html, body {
+    min-height: 100%;
+    margin: 0;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background: #ffffff;
+    color: #111111;
+    overflow-x: hidden;
+
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+button {
+    font-family: inherit;
+}
+
+
+/* =========================
+   PAGE FRAME
+========================= */
+
+.guppy-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 26px 18px 46px;
+}
+
+.guppy-header {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.back-diary {
+    color: #111111;
+
+    font-family: inherit;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.back-diary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.back-diary:focus-visible {
+    outline: 1px solid #111111;
+    outline-offset: 4px;
+}
+
+.guppy-main {
+    flex: 1 1 auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding-top: 16px;
+}
+
+
+/* =========================
+   TANK
+========================= */
+
+.tank-wrap {
+    width: min(72vw, 820px);
+}
+
+.tank {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.55 / 1;
+    overflow: hidden;
+
+    background: linear-gradient(
+        180deg,
+        #fbfdfe 0%,
+        #f8fcfd 4.4%,
+        #e9f6f9 5%,
+        #dcf0f5 34%,
+        #d2eaf1 72%,
+        #c9e4ec 100%
+    );
+
+    border: 2px solid rgba(78, 122, 132, 0.85);
+    border-radius: 2px;
+
+    box-shadow:
+        inset 0 0 0 3px rgba(255, 255, 255, 0.62),
+        inset 0 14px 18px rgba(255, 255, 255, 0.5),
+        inset 0 -12px 16px rgba(60, 110, 120, 0.10);
+}
+
+/* 물 수면 선 */
+.tank::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4.6%;
+    height: 2px;
+    z-index: 24;
+    pointer-events: none;
+
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0.95) 9%,
+        rgba(255, 255, 255, 0.72) 52%,
+        rgba(255, 255, 255, 0.95) 100%
+    );
+    box-shadow: 0 1px 0 rgba(108, 152, 162, 0.38);
+}
+
+.gravel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12%;
+    z-index: 6;
+
+    background-image: url("../img/guppy/gravel.webp");
+    background-position: center bottom;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+
+    box-shadow: inset 0 -4px 6px rgba(30, 40, 40, 0.18);
+}
+
+.layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.fish-layer {
+    z-index: 10;
+}
+
+.plant-layer {
+    z-index: 20;
+}
+
+.tank-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0.16) 1.1%, rgba(255, 255, 255, 0) 2.2%),
+        linear-gradient(270deg, rgba(255, 255, 255, 0.6) 0, rgba(255, 255, 255, 0.12) 1.1%, rgba(255, 255, 255, 0) 2.2%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 1.4%),
+        linear-gradient(112deg, transparent 0 15%, rgba(255, 255, 255, 0.32) 15.2% 17.6%, transparent 17.8% 100%);
+}
+
+.tank-wrap.is-collapsed .tank-shadow {
+    visibility: hidden;
+}
+
+.tank-shadow {
+    height: 12px;
+    margin: 9px 7% 0;
+    border-radius: 50%;
+
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0) 70%);
+    filter: blur(2px);
+}
+
+
+/* =========================
+   FISH
+========================= */
+
+.fish {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.fish-wig {
+    display: block;
+    transform-origin: 50% 50%;
+    animation-name: fishWig;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+.fish img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: scaleX(var(--dir, 1));
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+
+    transition: opacity 0.25s ease;
+}
+
+.fish.fry.hidden img {
+    opacity: 0.5;
+}
+
+.fish.newborn .fish-wig {
+    animation: fryPop 0.4s ease-out;
+}
+
+.fish.eaten img {
+    opacity: 0;
+    transition: opacity 0.16s ease;
+}
+
+.fish.eaten .fish-wig {
+    transform: scale(0.2);
+    transition: transform 0.16s ease;
+    animation: none;
+}
+
+@keyframes fishWig {
+    from { transform: rotate(-2.6deg) translateY(-0.5px); }
+    to   { transform: rotate(2.6deg) translateY(0.5px); }
+}
+
+@keyframes fryPop {
+    0%   { transform: scale(0.15); }
+    70%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+
+
+/* =========================
+   PLANTS
+========================= */
+
+.plant {
+    position: absolute;
+    transform-origin: 50% 100%;
+    transform: rotate(var(--tilt, 0deg));
+    will-change: transform;
+}
+
+.plant img {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+
+.plant.dropping {
+    animation: plantDrop 0.46s cubic-bezier(0.25, 1.25, 0.55, 1) both;
+}
+
+@keyframes plantDrop {
+    0% {
+        opacity: 0;
+        transform: translateY(-72px) rotate(-7deg);
+    }
+    25% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--tilt, 0deg));
+    }
+}
+
+
+/* =========================
+   CRACKS & SHAKE
+========================= */
+
+.cracks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 45;
+    pointer-events: none;
+    opacity: 0;
+    overflow: visible;
+}
+
+.tank.cracked .cracks {
+    opacity: 1;
+}
+
+.cracks path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: crackDraw 0.55s linear forwards;
+}
+
+.cracks .crack-dark {
+    stroke: rgba(50, 82, 92, 0.55);
+    stroke-width: 1.6;
+    transform: translate(0.5px, 0.6px);
+}
+
+.cracks .crack-light {
+    stroke: rgba(255, 255, 255, 0.95);
+    stroke-width: 1.2;
+}
+
+@keyframes crackDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+.tank.shaking {
+    animation: tankShake 0.11s linear infinite;
+}
+
+@keyframes tankShake {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    20%  { transform: translate(-3px, 1px) rotate(-0.25deg); }
+    40%  { transform: translate(3px, -1px) rotate(0.25deg); }
+    60%  { transform: translate(-2px, 2px) rotate(-0.15deg); }
+    80%  { transform: translate(2px, -2px) rotate(0.15deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+
+/* =========================
+   CONTROLS
+========================= */
+
+.controls {
+    margin-top: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.plant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    background: #ffffff;
+    color: #111111;
+    border: 1px solid #1a1a1a;
+    border-radius: 0;
+    box-shadow: 1px 1px 0 #1a1a1a;
+
+    padding: 7px 13px 7px 9px;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.plant-btn img {
+    width: 20px;
+    height: auto;
+    display: block;
+    pointer-events: none;
+}
+
+.plant-btn:hover:not(:disabled) {
+    background: #f3f3f3;
+}
+
+.plant-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+}
+
+.plant-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
+}
+
+.counter {
+    font-size: 14px;
+    color: #111111;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.collapse-panel {
+    position: relative;
+    z-index: 10000;
+    margin-top: 22px;
+    padding: 14px 24px 16px;
+    text-align: center;
+    background: #ffffff;
+}
+
+.collapse-msg {
+    font-size: 16px;
+    color: #111111;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+}
+
+.reset-btn {
+    background: #ffffff;
+    color: #111111;
+    border: 1px solid #1a1a1a;
+    border-radius: 0;
+    box-shadow: 1px 1px 0 #1a1a1a;
+
+    padding: 8px 18px;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.reset-btn:hover {
+    background: #f3f3f3;
+}
+
+.reset-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+}
+
+
+/* =========================
+   FALLING PIECES (collapse)
+========================= */
+
+.fall-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.faller-shard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+
+    background: linear-gradient(135deg, rgba(232, 247, 251, 0.9) 0%, rgba(180, 220, 231, 0.62) 100%);
+    border: 1px solid rgba(91, 134, 145, 0.65);
+}
+
+.faller-shard.shard-a { clip-path: polygon(10% 0, 100% 22%, 72% 100%, 0 70%); }
+.faller-shard.shard-b { clip-path: polygon(0 18%, 86% 0, 100% 74%, 24% 100%); }
+.faller-shard.shard-c { clip-path: polygon(28% 0, 100% 40%, 60% 100%, 0 52%); }
+
+.faller-drop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+
+    border-radius: 50%;
+    background: rgba(188, 225, 236, 0.8);
+    border: 1px solid rgba(118, 162, 173, 0.35);
+}
+
+.faller-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform, opacity;
+
+    background: linear-gradient(180deg, rgba(214, 238, 245, 0.55) 0%, rgba(176, 216, 228, 0.7) 100%);
+    clip-path: polygon(0 12%, 12% 2%, 26% 10%, 41% 0, 56% 9%, 71% 1%, 86% 11%, 100% 4%, 97% 58%, 82% 100%, 64% 84%, 48% 100%, 30% 82%, 14% 100%, 3% 62%);
+    border-radius: 40% 40% 46% 46%;
+}
+
+.faller-piece {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 720px) {
+    .guppy-page {
+        padding: 20px 14px 36px;
+    }
+
+    .back-diary {
+        font-size: 14px;
+    }
+
+    .tank-wrap {
+        width: calc(100vw - 28px);
+    }
+
+    .controls {
+        margin-top: 16px;
+        gap: 12px;
+    }
+
+    .plant-btn {
+        padding: 6px 11px 6px 8px;
+        font-size: 14px;
+    }
+
+    .plant-btn img {
+        width: 17px;
+    }
+
+    .counter {
+        font-size: 13px;
+    }
+}

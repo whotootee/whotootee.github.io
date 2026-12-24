@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>whotootee</title>
+
+    <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
+
+    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy1">
+</head>
+
+<body>
+
+<div class="guppy-page">
+
+    <header class="guppy-header">
+        <a href="diary.html" class="back-diary">← 다이어리로…</a>
+    </header>
+
+    <main class="guppy-main">
+
+        <div class="tank-wrap" id="tankWrap">
+            <div class="tank" id="tank">
+                <div class="gravel" aria-hidden="true"></div>
+                <div class="layer fish-layer" id="fishLayer"></div>
+                <div class="layer plant-layer" id="plantLayer"></div>
+                <svg class="cracks" id="cracks" viewBox="0 0 100 64.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <div class="tank-glare" aria-hidden="true"></div>
+            </div>
+            <div class="tank-shadow" aria-hidden="true"></div>
+        </div>
+
+        <div class="controls" id="controls">
+            <button type="button" class="plant-btn" id="plantBtn">
+                <img src="./img/guppy/plant_3.webp" alt="" draggable="false">
+                <span>수초</span>
+            </button>
+            <span class="counter" id="counter">성체 1 · 새끼 0 / 80</span>
+        </div>
+
+        <div class="collapse-panel" id="collapsePanel" hidden>
+            <p class="collapse-msg">어항이 붕괴되었습니다.</p>
+            <button type="button" class="reset-btn" id="resetBtn">새 어항</button>
+        </div>
+
+    </main>
+
+</div>
+
+<div class="fall-layer" id="fallLayer" aria-hidden="true"></div>
+
+<script src="./js/guppy.js?v=20261224-guppy1"></script>
+
+</body>
+</html>
