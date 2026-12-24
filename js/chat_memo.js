@@ -3,13 +3,16 @@
    원본: chat_memo.py (채팅처럼 한 줄씩, Tab으로 화자 전환)
 
    Firestore 구조
-     chat_memo/{roomId}                     { name, labels, messageCount, folder, createdAt, updatedAt }
+     chat_memo/{roomId}                     { name, labels, messageCount, folder, private, createdAt, updatedAt }
      chat_memo/{roomId}/messages/{msgId}    { speaker, text, createdAt }
      chat_memo/_config/folders/index        { folders: [{ id, name }], updatedAt }  (폴더 등록표)
 
    - 로그인 사용자(auth.currentUser != null): 방 생성·이름 변경·삭제, 메모 작성·수정·삭제,
-     폴더 만들기·이름 변경·삭제, 메모를 폴더로 이동
-   - 방문자(비로그인): 방 목록(폴더 포함)과 메모 읽기만 가능
+     폴더 만들기·이름 변경·삭제, 메모를 폴더로 이동, 메모 비공개 잠금 토글
+   - 방문자(비로그인): 방 목록(폴더 포함)과 메모 읽기만 가능. private === true인 메모는
+     목록·폴더 개수에서 빼고, 직접 열려 해도 본문을 그리지 않는다.
+   - private 필드가 없거나 false면 공개 메모다. 방을 새로 만들면 항상 private: false로 저장하고,
+     잠금 토글은 이 필드만 true/false로 바꾼다.
    - 폴더는 문서의 folder 필드에 폴더 id를 적어 표시한다. folder가 없거나 ""이면 폴더 밖(미분류).
      폴더 등록표는 chat_memo 컬렉션 안의 하위 경로라 기존 chat_memo/{document=**} 보안 규칙을 그대로 쓴다.
    ========================================================= */
@@ -17,6 +20,8 @@
 import { db, auth } from "./firebase.js";
 import {
   collection,
+  query,
+  where,
   doc,
   onSnapshot,
   getDocs,
@@ -45,7 +50,27 @@ const SIDEBAR_KEY = "chatMemo.sidebarCollapsed";
 const ACTIVE_ROOM_KEY = "chatMemo.activeRoomId";
 const COLLAPSED_FOLDERS_KEY = "chatMemo.collapsedFolders";
 
-const RULE_TEXT = "match /chat_memo/{document=**} {\n  allow read: if true;\n  allow write: if request.auth != null;\n}";
+// 비공개 잠금 규칙 예시. 비로그인 목록 쿼리(where('private','==',false))와 짝을 이룬다.
+const RULE_TEXT = [
+  "rules_version = '2';",
+  "service cloud.firestore {",
+  "  match /databases/{database}/documents {",
+  "    match /chat_memo/_config/{document=**} {",
+  "      allow read: if true;",
+  "      allow write: if request.auth != null;",
+  "    }",
+  "    match /chat_memo/{roomId} {",
+  "      allow read: if request.auth != null || resource.data.private == false;",
+  "      allow write: if request.auth != null;",
+  "      match /messages/{msgId} {",
+  "        allow read: if request.auth != null ||",
+  "          get(/databases/$(database)/documents/chat_memo/$(roomId)).data.private == false;",
+  "        allow write: if request.auth != null;",
+  "      }",
+  "    }",
+  "  }",
+  "}"
+].join("\n");
 
 const ICONS = {
   panel: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#ffffff"/><path fill="#000" d="M1 2h14v1H1zM1 13h14v1H1zM1 2h1v12H1zM14 2h1v12h-1z"/><rect x="2" y="3" width="5" height="10" fill="#000080"/><rect x="8" y="4" width="6" height="1" fill="#000"/><rect x="8" y="7" width="6" height="1" fill="#000"/><rect x="8" y="10" width="4" height="1" fill="#000"/></svg>',
@@ -70,6 +95,9 @@ const state = {
   folders: [],
   loadError: null,
   activeRoomId: null,
+  requestedRoomId: null,
+  urlRoomId: null,
+  blockedRoomId: null,
   messagesByRoom: {},
   messagesReady: false,
   editor: false,
@@ -94,6 +122,10 @@ let unsubFolders = null;
 let subscribedRoomId = null;
 let collapsedFolders = new Set();
 let draggedRoomId = null;
+let privacyPending = false;
+let roomsMode = "full";
+let roomsFallbackUsed = false;
+const backfilledRoomIds = new Set();
 
 const isTouch = window.matchMedia ? window.matchMedia("(hover: none)").matches : false;
 
@@ -168,8 +200,8 @@ function labelsOf(room) {
   const other = typeof labels.other === "string" && labels.other.trim() ? labels.other.trim() : DEFAULT_LABELS.other;
   return { me, other };
 }
-function roomsSorted() {
-  return state.rooms.slice().sort((a, b) => {
+function roomsSorted(list) {
+  return (list || visibleRooms()).slice().sort((a, b) => {
     const ta = tsToDate(a.updatedAt) || tsToDate(a.createdAt);
     const tb = tsToDate(b.updatedAt) || tsToDate(b.createdAt);
     const va = ta ? ta.getTime() : Number.MAX_SAFE_INTEGER;
@@ -180,7 +212,10 @@ function roomsSorted() {
 }
 function activeRoom() {
   if (!state.activeRoomId) return null;
-  return state.rooms.find((r) => r.id === state.activeRoomId) || null;
+  const room = state.rooms.find((r) => r.id === state.activeRoomId) || null;
+  // 비로그인 상태에서는 실수로라도 비공개 메모가 본문에 그려지지 않게 막는다.
+  if (room && !canEdit() && isPrivateRoom(room)) return null;
+  return room;
 }
 function messagesFor(roomId) {
   return state.messagesByRoom[roomId] || [];
@@ -194,6 +229,11 @@ function roomCount(room) {
 }
 function isMobile() { return window.matchMedia("(max-width: 760px)").matches; }
 function canEdit() { return state.editor === true; }
+function isPrivateRoom(room) { return !!room && room.private === true; }
+// 비로그인 방문자에게는 공개 메모만 보인다.
+function visibleRooms() {
+  return canEdit() ? state.rooms : state.rooms.filter((r) => !isPrivateRoom(r));
+}
 
 /* ---------- 폴더 도우미 ---------- */
 function foldersDocRef() {
@@ -382,28 +422,85 @@ function armRoomsTimeout() {
   }, 12000);
 }
 
-function startRoomsListener() {
-  if (unsubRooms) return;
-  const roomsRef = collection(db, ROOMS_COLLECTION);
-  unsubRooms = onSnapshot(roomsRef, (snap) => {
+function roomsQuery(mode) {
+  const base = collection(db, ROOMS_COLLECTION);
+  if (mode === "public") {
+    // 비로그인 방문자용 쿼리. 보안 규칙이 resource.data.private을 검사하면
+    // 규칙과 같은 제약을 쿼리에 넣어야 목록이 통째로 거부되지 않는다.
+    return query(base, where("private", "==", false));
+  }
+  return base;
+}
+
+function stopRoomsListener() {
+  if (unsubRooms) { unsubRooms(); unsubRooms = null; }
+}
+
+function startRoomsListener(mode) {
+  stopRoomsListener();
+  const nextMode = mode || (canEdit() ? "full" : roomsMode);
+  roomsMode = nextMode;
+  unsubRooms = onSnapshot(roomsQuery(nextMode), (snap) => {
     clearRoomsTimeout();
     state.roomsLoaded = true;
     state.loadError = null;
     state.rooms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    backfillPrivateFlags();
     ensureActiveRoom();
     render();
     subscribeActiveMessages();
   }, (error) => {
     if (roomsTimeoutTimer) { clearTimeout(roomsTimeoutTimer); roomsTimeoutTimer = null; }
     timeoutNoticeShown = false;
+    // 지금 규칙이 allow read: if true면 전체 목록이 그대로 열린다.
+    // 나중에 비공개 규칙으로 바꿔 비로그인 전체 목록이 거부되면 공개 메모만 묻는 제한 쿼리로 한 번 갈아탄다.
+    if (nextMode === "full" && !canEdit() && isPermissionDenied(error) && !roomsFallbackUsed) {
+      roomsFallbackUsed = true;
+      armRoomsTimeout();
+      startRoomsListener("public");
+      return;
+    }
     state.roomsLoaded = true;
     handleLoadError(error);
     render();
   });
 }
 
+// private 필드가 없던 예전 메모 문서에는 공개(false)를 한 번만 적어 둔다.
+// (제한 쿼리 where('private','==',false)와 보안 규칙 resource.data.private == false를 만족시키기 위해서)
+function backfillPrivateFlags() {
+  if (!canEdit() || !state.roomsLoaded) return;
+  for (const room of state.rooms) {
+    if (typeof room.private === "boolean") continue;
+    if (backfilledRoomIds.has(room.id)) continue;
+    backfilledRoomIds.add(room.id);
+    updateDoc(doc(db, ROOMS_COLLECTION, room.id), { private: false }).catch((error) => {
+      console.warn("chat_memo 공개 상태 기본값 저장 실패:", error);
+    });
+  }
+}
+
 function ensureActiveRoom() {
-  const sorted = roomsSorted();
+  // 비로그인 방문자가 비공개 메모 링크를 연 상태는 그 화면을 유지한다.
+  if (state.blockedRoomId) return;
+  const sorted = roomsSorted(visibleRooms());
+  if (state.requestedRoomId) {
+    const reqId = state.requestedRoomId;
+    state.requestedRoomId = null;
+    const reqRoom = state.rooms.find((r) => r.id === reqId) || null;
+    if (!canEdit() && (!reqRoom || isPrivateRoom(reqRoom))) {
+      // 비로그인 방문자가 비공개 메모(또는 보이지 않는 메모)를 직접 열려 하면 안내만 보여 준다.
+      state.blockedRoomId = reqId;
+      state.activeRoomId = null;
+      return;
+    }
+    if (reqRoom) {
+      state.activeRoomId = reqId;
+      state.blockedRoomId = null;
+      writeStorage(ACTIVE_ROOM_KEY, reqId);
+      return;
+    }
+  }
   let candidate = state.activeRoomId || readStorage(ACTIVE_ROOM_KEY);
   if (candidate && sorted.some((r) => r.id === candidate)) {
     state.activeRoomId = candidate;
@@ -501,6 +598,8 @@ function setSidebarCollapsed(value, opts) {
 /* ---------- 인증 ---------- */
 function handleAuth(user) {
   const nextEditor = !!user;
+  const firstResolve = !state.authResolved;
+  const roleChanged = state.authResolved && state.editor !== nextEditor;
   state.authResolved = true;
   state.editor = nextEditor;
   document.body.classList.remove("auth-pending");
@@ -511,6 +610,20 @@ function handleAuth(user) {
     editingRoomId = null;
     editingTitle = false;
     if (!modalLayer.hidden) { modalCancel = null; closeModal(); }
+  }
+  if (firstResolve || roleChanged) {
+    // 인증 결과가 정해지면 방 목록을 그 역할에 맞는 쿼리로 다시 붙이고 URL ?id= 요청을 다시 적용한다.
+    roomsFallbackUsed = false;
+    roomsMode = "full";
+    state.blockedRoomId = null;
+    state.requestedRoomId = state.urlRoomId;
+    state.activeRoomId = null;
+    state.messagesReady = false;
+    if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+    subscribedRoomId = null;
+    armRoomsTimeout();
+    startRoomsListener("full");
+    backfillPrivateFlags();
   }
   render({ scroll: "bottom" });
   if (nextEditor && activeRoom() && !isMobile()) focusInput();
@@ -537,8 +650,8 @@ function renderSidebar() {
     appendRoomEmpty(list, "방 목록을 불러오지 못했어요");
     return;
   }
-  const rooms = roomsSorted();
-  const folders = state.folders.slice();
+  const rooms = roomsSorted(visibleRooms());
+  let folders = state.folders.slice();
   const folderIds = new Set(folders.map((f) => f.id));
   const roomsByFolder = new Map();
   const loose = [];
@@ -551,6 +664,10 @@ function renderSidebar() {
       // 폴더가 없거나, 없는 폴더를 가리키는 메모는 폴더 밖에 그대로 보여 준다.
       loose.push(room);
     }
+  }
+  if (!canEdit()) {
+    // 방문자 화면에서는 공개 메모가 하나도 없는 폴더(비공개 메모만 있는 경우 포함)는 숨긴다.
+    folders = folders.filter((f) => (roomsByFolder.get(f.id) || []).length > 0);
   }
   if (!rooms.length && !folders.length) {
     appendRoomEmpty(list, state.editor ? "아직 메모 방이 없어요.\n위쪽 툴바의 새 문서 아이콘으로 시작해 보세요." : "아직 메모 방이 없어요.");
@@ -694,8 +811,19 @@ function buildRoomItem(room, opts) {
   main.className = "room-item-main";
   const name = document.createElement("div");
   name.className = "room-name";
-  name.textContent = room.name;
   name.title = room.name;
+  if (room.private === true) {
+    const lock = document.createElement("span");
+    lock.className = "room-lock";
+    lock.textContent = "🔒";
+    lock.title = "비공개 메모";
+    lock.setAttribute("aria-label", "비공개 메모");
+    name.appendChild(lock);
+  }
+  const nameText = document.createElement("span");
+  nameText.className = "room-name-text";
+  nameText.textContent = room.name;
+  name.appendChild(nameText);
   const sub = document.createElement("div");
   sub.className = "room-sub";
   const d = tsToDate(room.updatedAt) || tsToDate(room.createdAt);
@@ -782,6 +910,7 @@ function renderHeader() {
   const titleEl = $("roomTitle");
   updateHwpTitle(room);
   titleEl.textContent = "";
+  updatePrivacyToggle(room);
   if (!room) {
     $("roomMeta").textContent = "";
     return;
@@ -808,6 +937,46 @@ function renderHeader() {
   }
   const labels = labelsOf(room);
   $("roomMeta").textContent = "메시지 " + roomCount(room) + "개 · 화자 " + labels.me + " / " + labels.other;
+}
+
+/* ---------- 메모 비공개 잠금 토글 ---------- */
+function updatePrivacyToggle(room) {
+  const btn = $("privacyToggle");
+  if (!btn) return;
+  const show = canEdit() && !!room;
+  btn.hidden = !show;
+  if (!show) return;
+  const priv = room.private === true;
+  btn.classList.toggle("is-private", priv);
+  btn.textContent = priv ? "🔒 비공개" : "🔓 공개";
+  btn.setAttribute("aria-pressed", String(priv));
+  btn.title = priv ? "공개 메모로 전환" : "비공개 메모로 전환";
+  btn.setAttribute("aria-label", priv ? "비공개 메모 — 누르면 공개로 전환" : "공개 메모 — 누르면 비공개로 전환");
+}
+
+async function togglePrivate() {
+  if (!canEdit() || privacyPending) return;
+  const room = activeRoom();
+  if (!room) return;
+  const next = room.private !== true;
+  const prev = room.private;
+  privacyPending = true;
+  // 화면에 먼저 반영하고, 실패하면 되돌린다.
+  room.private = next;
+  renderHeader();
+  renderSidebar();
+  try {
+    await updateDoc(doc(db, ROOMS_COLLECTION, room.id), { private: next });
+    showToast(next ? "비공개 메모로 바꿨어요" : "공개 메모로 바꿨어요");
+  } catch (error) {
+    if (prev === undefined) delete room.private;
+    else room.private = prev;
+    renderHeader();
+    renderSidebar();
+    showToast(describeWriteError(error, "잠금 상태를 바꾸지 못했어요"));
+  } finally {
+    privacyPending = false;
+  }
 }
 
 function appendEmpty(title, opts) {
@@ -848,6 +1017,11 @@ function renderMessages(opts) {
   const wrap = $("messagesInner");
   const prevTop = messagesEl.scrollTop;
   wrap.textContent = "";
+
+  if (state.blockedRoomId) {
+    appendEmpty("비공개 메모입니다.", { note: "로그인한 뒤에 볼 수 있어요." });
+    return;
+  }
 
   if (!room) {
     if (!state.roomsLoaded) { appendEmpty("불러오는 중…"); return; }
@@ -1126,6 +1300,7 @@ function switchToRoom(id, opts) {
   editingMsgId = null;
   editingTitle = false;
   editingRoomId = null;
+  state.blockedRoomId = null;
   state.activeRoomId = id || null;
   if (state.activeRoomId) writeStorage(ACTIVE_ROOM_KEY, state.activeRoomId);
   else removeStorage(ACTIVE_ROOM_KEY);
@@ -1149,7 +1324,7 @@ async function createRoom(folderId) {
   let n = 2;
   while (existing.has(name)) { name = "새 메모 " + n; n += 1; }
   const ref = doc(collection(db, ROOMS_COLLECTION));
-  const room = { id: ref.id, name, labels: { ...DEFAULT_LABELS }, messageCount: 0, folder: fid, createdAt: null, updatedAt: null };
+  const room = { id: ref.id, name, labels: { ...DEFAULT_LABELS }, messageCount: 0, folder: fid, private: false, createdAt: null, updatedAt: null };
   // 화면에 먼저 반영하고, 실패하면 되돌린다.
   state.rooms = [room, ...state.rooms];
   state.messagesByRoom[ref.id] = [];
@@ -1161,6 +1336,7 @@ async function createRoom(folderId) {
       labels: { ...DEFAULT_LABELS },
       messageCount: 0,
       folder: fid,
+      private: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     });
@@ -1840,6 +2016,7 @@ function bindEvents() {
   });
   on("sidebarToggle", "click", () => setSidebarCollapsed(!sidebarCollapsed));
   on("backdrop", "click", () => setSidebarCollapsed(true));
+  on("privacyToggle", "click", togglePrivate);
   on("themeBtn", "click", toggleTheme);
   on("labelsBtn", "click", openLabelsModal);
   on("copyBtn", "click", copyMarkdown);
@@ -1910,6 +2087,14 @@ function bindEvents() {
 
 /* ---------- 시작 ---------- */
 function init() {
+  try {
+    const urlId = new URLSearchParams(window.location.search).get("id");
+    state.urlRoomId = urlId && urlId.trim() ? urlId.trim() : null;
+  } catch (e) {
+    state.urlRoomId = null;
+  }
+  state.requestedRoomId = state.urlRoomId;
+
   const savedTheme = readStorage(THEME_KEY);
   if (savedTheme === "dark" || savedTheme === "light") {
     theme = savedTheme;
@@ -1928,9 +2113,9 @@ function init() {
   bindEvents();
   render();
   autoResizeInput();
-  startRoomsListener();
   startFoldersListener();
-  armRoomsTimeout();
+  // 방 목록 구독은 인증 결과(관리자/방문자)가 정해진 뒤 handleAuth에서 시작한다.
+  // 그래야 역할에 맞는 쿼리를 바로 쓰고, 방문자 화면이 관리자의 선택을 덮어쓰지 않는다.
 
   onAuthStateChanged(auth, handleAuth);
 
