@@ -112,7 +112,6 @@ let sidebarCollapsed = false;
 let currentSpeaker = "me";
 const speakerByRoom = {};
 let editingMsgId = null;
-let editingRoomId = null;
 let editingTitle = false;
 let editingTitleDraft = "";
 let sending = false;
@@ -635,7 +634,6 @@ function handleAuth(user) {
   document.body.classList.toggle("visitor", !nextEditor);
   if (!nextEditor) {
     editingMsgId = null;
-    editingRoomId = null;
     editingTitle = false;
     if (!modalLayer.hidden) { modalCancel = null; closeModal(); }
   }
@@ -714,7 +712,6 @@ function renderSidebar() {
 function appendBuiltRoom(container, room, indent) {
   const item = buildRoomItem(room, { indent: !!indent });
   container.appendChild(item);
-  if (item._focusRename) item._focusRename();
 }
 
 function buildFolderEl(folder, rooms) {
@@ -813,24 +810,6 @@ function buildRoomItem(room, opts) {
   item.dataset.id = room.id;
   item.setAttribute("role", "button");
   item.tabIndex = 0;
-  if (canEdit() && editingRoomId === room.id) {
-    const input = document.createElement("input");
-    input.className = "room-rename";
-    input.value = room.name;
-    input.maxLength = MAX_NAME_LEN;
-    input.setAttribute("aria-label", "방 이름");
-    input.addEventListener("click", (e) => e.stopPropagation());
-    input.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.isComposing || e.keyCode === 229) return;
-      if (e.key === "Enter") { e.preventDefault(); commitRoomRename(room.id, input.value); }
-      else if (e.key === "Escape") { e.preventDefault(); editingRoomId = null; renderSidebar(); }
-    });
-    input.addEventListener("blur", () => { if (editingRoomId === room.id) commitRoomRename(room.id, input.value); });
-    item.appendChild(input);
-    item._focusRename = () => { input.focus(); input.select(); };
-    return item;
-  }
   const main = document.createElement("div");
   main.className = "room-item-main";
   const name = document.createElement("div");
@@ -866,13 +845,6 @@ function buildRoomItem(room, opts) {
     moveBtn.setAttribute("aria-label", "메모를 폴더로 이동");
     moveBtn.innerHTML = ICONS.folderMove;
     moveBtn.addEventListener("click", (e) => { e.stopPropagation(); openMoveModal(room); });
-    const renameBtn = document.createElement("button");
-    renameBtn.type = "button";
-    renameBtn.className = "mini-btn";
-    renameBtn.title = "이름 바꾸기";
-    renameBtn.setAttribute("aria-label", "방 이름 바꾸기");
-    renameBtn.innerHTML = ICONS.edit;
-    renameBtn.addEventListener("click", (e) => { e.stopPropagation(); editingRoomId = room.id; renderSidebar(); });
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "mini-btn danger";
@@ -880,7 +852,7 @@ function buildRoomItem(room, opts) {
     delBtn.setAttribute("aria-label", "방 삭제");
     delBtn.innerHTML = ICONS.trash;
     delBtn.addEventListener("click", (e) => { e.stopPropagation(); askDeleteRoom(room); });
-    tools.append(moveBtn, renameBtn, delBtn);
+    tools.append(moveBtn, delBtn);
     item.append(tools);
 
     // 데스크톱: 메모를 폴더 머리글에 끌어다 놓아도 옮길 수 있다.
@@ -1047,13 +1019,13 @@ function renderMessages(opts) {
   wrap.textContent = "";
 
   if (state.blockedRoomId) {
-    appendEmpty("비공개 메모입니다.", { note: "로그인한 뒤에 볼 수 있어요." });
+    appendEmpty("비공개 메모입니다.");
     return;
   }
 
   // 방문자가 비공개 메모를 고른 경우: 제목만 보이고 본문 자리에는 안내만 띄운다.
   if (isLockedForViewer(room)) {
-    appendEmpty("비공개 메모입니다.", { note: "로그인한 뒤에 볼 수 있어요." });
+    appendEmpty("비공개 메모입니다.");
     return;
   }
 
@@ -1333,7 +1305,6 @@ function switchToRoom(id, opts) {
   opts = opts || {};
   editingMsgId = null;
   editingTitle = false;
-  editingRoomId = null;
   state.blockedRoomId = null;
   state.activeRoomId = id || null;
   if (state.activeRoomId) writeStorage(ACTIVE_ROOM_KEY, state.activeRoomId);
@@ -1394,22 +1365,6 @@ function selectRoom(id) {
   const prev = activeRoom();
   if (prev) speakerByRoom[prev.id] = currentSpeaker;
   switchToRoom(id, { closeDrawer: true });
-}
-
-async function commitRoomRename(id, value) {
-  if (editingRoomId !== id) return;
-  editingRoomId = null;
-  if (!canEdit()) { renderSidebar(); return; }
-  const name = (value || "").trim().slice(0, MAX_NAME_LEN);
-  const room = state.rooms.find((r) => r.id === id);
-  if (!name || !room || name === room.name) { renderSidebar(); return; }
-  renderSidebar();
-  try {
-    await updateDoc(doc(db, ROOMS_COLLECTION, id), { name, updatedAt: serverTimestamp() });
-  } catch (error) {
-    showToast(describeWriteError(error, "이름을 바꾸지 못했어요"));
-    renderSidebar();
-  }
 }
 
 function beginTitleEdit() {

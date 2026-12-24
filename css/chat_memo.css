@@ -60,6 +60,8 @@
   --danger: #8b0000;
   --ink-btn: #d4d0c8;
   --ink-btn-text: #111111;
+  --lock-private-bg: #b2afa5;
+  --lock-private-bg-hover: #a7a499;
 
   /* messages */
   --notice-bg: #ffffe1;
@@ -125,6 +127,8 @@
   --danger: #c94a4a;
   --ink-btn: #3a3a3a;
   --ink-btn-text: #f0f0f0;
+  --lock-private-bg: #262626;
+  --lock-private-bg-hover: #2d2d2d;
 
   --notice-bg: #2c2c2c;
   --notice-text: #f0f0f0;
@@ -893,12 +897,12 @@ body:not(.editor) .room-title:hover { background: transparent; }
   padding: 1px 0 0 1px;
 }
 .privacy-toggle.is-private {
-  background: var(--accent);
-  color: var(--accent-on);
+  background: var(--lock-private-bg);
+  color: var(--ink-btn-text);
   border-color: var(--bevel-dark) var(--bevel-hi) var(--bevel-hi) var(--bevel-dark);
-  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .35);
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .32);
 }
-.privacy-toggle.is-private:hover { background: var(--accent); filter: brightness(1.08); }
+.privacy-toggle.is-private:hover { background: var(--lock-private-bg-hover); filter: none; }
 .privacy-toggle[hidden] { display: none !important; }
 .ghost-btn, .solid-btn {
   min-height: 28px;
