@@ -1,11 +1,14 @@
 /* =========================
-   구피 어항 게임 (guppy.js) v4
+   구피 어항 게임 (guppy.js) v5
    - 방문자마다 새 어항 (완전 클라이언트 로컬)
    - 시작 전 안내 창 [확인] 후에만 시간이 흐름
    - 성체 노란 암컷 구피 1마리로 시작
-   - 10초마다 출산 / 60초면 새끼가 성체로 성장 / 성체 100마리에서 어항 붕괴
+   - 10초마다 출산 / 60초면 새끼가 성체로 성장
+   - 성체 150마리: 과밀로 인한 산소 부족 알림 창 (수초를 제거하세요)
+   - 성체 200마리: 모든 구피가 뒤집혀 수면에 둥둥 부유 (전멸)
    - 무테 실사 유리 어항(tank_rimless.webp) 안쪽 영역(자갈 앞쪽 표면 위까지)에서 헤엄
    - 수초는 자갈 뒷선~앞쪽 깊이(depth)에 골고루 심고, 앞쪽일수록 크게 + Y 깊이로 z-index 정렬
+   - 수초 제거: 가장 최근에 심은 수초 1개 제거, 그 수초에 숨던 새끼는 노출
    - 어미는 수초 밖 새끼를 어항 어디서든 찾아 쫓고 잡아먹음 (수초 0개면 개체수 유지 불가)
    - 새끼는 수초로 피신해 숨음 (수초 안에서는 먹히지 않음)
 ========================= */
@@ -16,12 +19,13 @@
     // ---- 게임 규칙 ----
     var BIRTH_INTERVAL_MS = 10000;   // 성체 암컷 1마리당 출산 간격
     var GROW_MS = 60000;             // 새끼가 성체로 자라는 시간
-    var ADULT_COLLAPSE = 100;        // 어항 붕괴 기준 성체 마릿수
+    var ADULT_WARN = 150;            // 과밀 산소 부족 알림 기준 성체 마릿수
+    var ADULT_FLOAT = 200;           // 전멸 부유 기준 성체 마릿수
     var MAX_PLANTS = 30;             // 심을 수 있는 수초 최대 개수
     var BIRTH_MIN = 1;               // 한 번에 낳는 새끼 수 (최소)
     var BIRTH_MAX = 2;               // 한 번에 낳는 새끼 수 (최대)
-    var SHAKE_MS = 1100;             // 붕괴 전 덜덜 떨림
-    var CRACK_MS = 900;              // 금 가는 시간
+    var FLOAT_RISE_MIN = 0.7;        // 전멸 부유 때 수면으로 떠오르는 시간 (최소, 초)
+    var FLOAT_RISE_MAX = 1.2;        // 전멸 부유 때 수면으로 떠오르는 시간 (최대, 초)
     var NEWBORN_GRACE_MS = 800;      // 갓 태어난 새끼가 잡아먹히지 않는 유예 시간 (0.8초)
     var POST_BIRTH_REST_MS = 450;    // 출산 직후 포식 재개까지의 짧은 휴식 (0.45초)
     var EAT_COOLDOWN_MIN = 0.25;     // 한 마리 먹은 뒤 다음 사냥까지
@@ -62,7 +66,7 @@
 
     // ---- 깊이 정렬(z-index) ----
     var Z_BASE = 10;                 // 물고기·수초 z-index 시작값 (어항 사진 z-index 1 위)
-    var Z_SPAN = 2000;               // Y가 클수록(앞쪽일수록) 커짐 (유리 5000 · 금 6000 아래)
+    var Z_SPAN = 2000;               // Y가 클수록(앞쪽일수록) 커짐 (유리 5000 아래)
 
     // ---- 에셋 비율 (원본 이미지 가로 / 세로) ----
     var ADULT_SRC = './img/guppy/guppy_female_yellow.webp';
@@ -80,29 +84,29 @@
     // ---- DOM ----
     var tankWrap = document.getElementById('tankWrap');
     var tank = document.getElementById('tank');
-    var tankPhoto = document.getElementById('tankPhoto');
-    var TANK_SRC = tankPhoto ? tankPhoto.getAttribute('src') : './img/guppy/tank_rimless.webp';
     var waterBox = document.getElementById('waterBox');
     var fishLayer = document.getElementById('fishLayer');
     var plantLayer = document.getElementById('plantLayer');
-    var cracksSvg = document.getElementById('cracks');
     var plantBtn = document.getElementById('plantBtn');
+    var removePlantBtn = document.getElementById('removePlantBtn');
     var counterEl = document.getElementById('counter');
     var controlsEl = document.getElementById('controls');
-    var collapsePanel = document.getElementById('collapsePanel');
+    var floatPanel = document.getElementById('floatPanel');
     var resetBtn = document.getElementById('resetBtn');
-    var fallLayer = document.getElementById('fallLayer');
     var introModal = document.getElementById('introModal');
     var introBtn = document.getElementById('introBtn');
+    var warnModal = document.getElementById('warnModal');
+    var warnBtn = document.getElementById('warnBtn');
 
     // ---- 상태 ----
-    var state = 'intro';             // intro | running | collapsing | collapsed
+    var state = 'intro';             // intro | running | warn | floated
     var W = 0, H = 0, waterTop = 0, waterBottom = 0;
     var adultW = 0, adultH = 0, fryW = 0, fryH = 0;
     var fishes = [];
     var plants = [];
     var adultCount = 0;
     var fryCount = 0;
+    var warned150 = false;           // 성체 150마리 경고를 이미 띄웠는지
     var rafId = 0;
     var lastFrame = 0;
     var plantBins = [];
@@ -271,7 +275,7 @@
         var bin = plantBins.pop();
         var span = 1 - PLANT_EDGE_L - PLANT_EDGE_R;
         var unit = (bin + 0.5 + rand(-0.32, 0.32)) / PLANT_BINS;
-        return clamp(PLANT_EDGE_L + unit * span, PLANT_EDGE_L, 1 - PLANT_EDGE_R);
+        return { v: clamp(PLANT_EDGE_L + unit * span, PLANT_EDGE_L, 1 - PLANT_EDGE_R), bin: bin };
     }
 
     // 깊이(depth): 0=자갈 뒷선 ~ 1=자갈 앞쪽. 6칸 섞은 순열에서 하나씩 뽑아 앞뒤로 고르게
@@ -282,7 +286,7 @@
             shuffle(plantDepthBins);
         }
         var bin = plantDepthBins.pop();
-        return clamp((bin + 0.5 + rand(-0.35, 0.35)) / PLANT_DEPTH_BINS, 0, 1);
+        return { v: clamp((bin + 0.5 + rand(-0.35, 0.35)) / PLANT_DEPTH_BINS, 0, 1), bin: bin };
     }
 
     function layoutPlant(p) {
@@ -319,11 +323,15 @@
         else if (type === 1) hFrac = rand(0.20, 0.32) * PLANT_H_BASE;
         else hFrac = rand(0.17, 0.29) * PLANT_H_BASE;
 
+        var nxSpec = nextPlantNx();
+        var depthSpec = nextPlantDepth();
         var spec = {
             type: type,
             hFrac: hFrac,
-            nx: nextPlantNx(),
-            depth: nextPlantDepth(),
+            nx: nxSpec.v,
+            nxBin: nxSpec.bin,
+            depth: depthSpec.v,
+            depthBin: depthSpec.bin,
             tilt: rand(-4, 4)
         };
 
@@ -346,11 +354,56 @@
         setTimeout(function () { el.classList.remove('dropping'); }, 520);
 
         plants.push(p);
+        syncControls();
+    }
 
-        if (plants.length >= MAX_PLANTS) {
-            plantBtn.disabled = true;
-            plantBtn.title = '수초가 가득 찼어요';
+    // 수초 1개 제거: 가장 최근에 심은 수초를 뽑고, 그 수초의 가로빈·깊이빈을 풀로 돌려줌
+    function removePlant() {
+        if (state !== 'running' || !plants.length) return;
+        var p = plants.pop();
+
+        // 18칸/6칸 배치 풀을 초기화하지 않고, 비워진 빈만 그대로 되돌려 다음 수초가 그 자리를 채우게 함
+        // (풀에 이미 들어 있는 빈이면 중복으로 넣지 않음)
+        if (plantBins.indexOf(p.spec.nxBin) === -1) plantBins.push(p.spec.nxBin);
+        if (plantDepthBins.indexOf(p.spec.depthBin) === -1) plantDepthBins.push(p.spec.depthBin);
+
+        p.el.classList.add('removing');
+        setTimeout(function () { p.el.remove(); }, 180);
+
+        refreshHiddenStates();
+        syncControls();
+    }
+
+    // 수초가 사라진 뒤 은신 상태를 즉시 다시 계산 (숨어 있던 새끼는 노출 상태로)
+    function refreshHiddenStates() {
+        for (var i = 0; i < fishes.length; i++) {
+            var f = fishes[i];
+            if (f.dead) continue;
+            if (f.kind === 'fry') {
+                if (f.plantRef && plants.indexOf(f.plantRef) === -1) f.plantRef = null;
+                var hid = isHidden(f);
+                if (hid !== f.hidden) {
+                    f.hidden = hid;
+                    f.el.classList.toggle('hidden', hid);
+                }
+                if (f.mode === 'hide' && !f.hidden) {
+                    f.mode = plants.length ? 'seek' : 'free';
+                    f.plantRef = null;
+                    f.plantTimer = 0;
+                }
+            } else if (f.prey && f.prey.dead) {
+                f.prey = null;
+            }
         }
+    }
+
+    // 버튼 상태(수초 가득 참 · 수초 0개 · 일시정지/전멸)를 한곳에서 관리
+    function syncControls() {
+        var running = state === 'running';
+        var full = plants.length >= MAX_PLANTS;
+        plantBtn.disabled = !running || full;
+        plantBtn.title = (running && full) ? '수초가 가득 찼어요' : '';
+        removePlantBtn.disabled = !running || plants.length === 0;
     }
 
     // 수초 은신 판정: 확장된 Y 좌표계에서 수초의 실제 위치·높이(top~뿌리 기준선) 기준
@@ -447,7 +500,12 @@
         adultCount++;
         updateCounter();
         placeFish(f);
-        if (adultCount >= ADULT_COLLAPSE && state === 'running') triggerCollapse();
+
+        if (state === 'running') {
+            if (adultCount < ADULT_WARN) warned150 = false;
+            if (adultCount >= ADULT_FLOAT) enterFloat();
+            else if (adultCount >= ADULT_WARN && !warned150) showWarn150();
+        }
     }
 
     function eat(adult, fry) {
@@ -732,7 +790,7 @@
                 if (f.graceMs > 0) f.graceMs -= dtMs;
                 if (f.age >= GROW_MS) {
                     growUp(f);
-                    if (state !== 'running') return;   // 성체 100마리 도달 → 붕괴 시작
+                    if (state !== 'running') return;   // 성체 150 경고 / 200 전멸 부유로 정지
                 }
             }
         }
@@ -772,265 +830,110 @@
     }
 
     // =========================
-    //  붕괴 연출
+    //  과밀 경고 (성체 150) · 전멸 부유 (성체 200)
     // =========================
 
-    function buildCracks() {
-        cracksSvg.innerHTML = '';
-        var NS = 'http://www.w3.org/2000/svg';
-        var impacts = [
-            [15, 16], [84, 24], [52, 63], [9, 49], [70, 56]
-        ];
-        for (var i = 0; i < impacts.length; i++) {
-            var ox = impacts[i][0], oy = impacts[i][1];
-            var branches = randInt(4, 6);
-            for (var b = 0; b < branches; b++) {
-                var ang = (Math.PI * 2 * b) / branches + rand(-0.4, 0.4);
-                var x = ox, y = oy;
-                var d = 'M ' + x.toFixed(1) + ' ' + y.toFixed(1);
-                var segs = randInt(3, 5);
-                var len = rand(8, 20);
-                for (var s = 0; s < segs; s++) {
-                    ang += rand(-0.6, 0.6);
-                    x += Math.cos(ang) * len;
-                    y += Math.sin(ang) * len;
-                    x = clamp(x, 0, 100);
-                    y = clamp(y, 0, 69.3);
-                    d += ' L ' + x.toFixed(1) + ' ' + y.toFixed(1);
-                    len *= rand(0.62, 0.9);
-                }
-                var delay = (Math.random() * 0.25).toFixed(2) + 's';
-                for (var c = 0; c < 2; c++) {
-                    var path = document.createElementNS(NS, 'path');
-                    path.setAttribute('d', d);
-                    path.setAttribute('pathLength', '100');
-                    path.setAttribute('class', c === 0 ? 'crack-dark' : 'crack-light');
-                    path.style.animationDelay = delay;
-                    cracksSvg.appendChild(path);
-                }
-            }
-        }
+    function showWarn150() {
+        if (state !== 'running' || warned150) return;
+        warned150 = true;
+        state = 'warn';
+        warnModal.hidden = false;
+        syncControls();
     }
 
-    var fallers = [];
-    var fallRaf = 0;
-    var fallLast = 0;
-
-    function startFall(o) {
-        fallers.push(o);
-        if (!fallRaf) {
-            fallLast = performance.now();
-            fallRaf = requestAnimationFrame(fallTick);
-        }
+    function resumeFromWarn() {
+        if (state !== 'warn') return;
+        warnModal.hidden = true;
+        state = 'running';
+        lastFrame = performance.now();
+        syncControls();
+        rafId = requestAnimationFrame(frame);
     }
 
-    function fallTick(now) {
-        var dt = Math.min(0.045, Math.max(0, (now - fallLast) / 1000));
-        fallLast = now;
-        var vh = window.innerHeight + 180;
-        var vw = window.innerWidth;
-
-        for (var i = fallers.length - 1; i >= 0; i--) {
-            var o = fallers[i];
-            o.vy += o.g * dt;
-            o.vx *= (1 - 0.35 * dt);
-            o.x += o.vx * dt;
-            o.y += o.vy * dt;
-            o.rot += o.vrot * dt;
-
-            if (o.life !== undefined) {
-                o.life -= dt;
-                if (o.life <= 0) {
-                    o.el.remove();
-                    fallers.splice(i, 1);
-                    continue;
-                }
-            }
-
-            o.el.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + o.rot.toFixed(1) + 'deg)' + (o.flip ? ' scaleX(-1)' : '');
-            if (o.kind === 'sheet') {
-                o.el.style.opacity = String(Math.max(0, Math.min(1, o.life / 0.9)));
-            }
-
-            if (o.y > vh || o.x < -320 || o.x > vw + 320) {
-                o.el.remove();
-                fallers.splice(i, 1);
-            }
-        }
-
-        if (fallers.length) fallRaf = requestAnimationFrame(fallTick);
-        else fallRaf = 0;
+    // 부유 시 수면 바로 아래 기준 Y (물 영역 로컬 px)
+    function surfaceFloatY(f) {
+        var h = f.kind === 'adult' ? adultH : fryH;
+        var band = f.kind === 'adult' ? H * 0.055 : H * 0.035;
+        return waterTop + h * 0.55 + (f.floatBand || 0) * band;
     }
 
-    // 어항 사진을 깨진 유리 조각처럼 쪼개어 떨어뜨림
-    function dropTankPieces(rect) {
-        var cols = 4, rows = 3;
-        var cw = rect.width / cols, ch = rect.height / rows;
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                var pad = 1.5;
-                var px = rect.left + c * cw - pad;
-                var py = rect.top + r * ch - pad;
-                var pw = cw + pad * 2, ph = ch + pad * 2;
-                var el = document.createElement('div');
-                el.className = 'faller-tank';
-                el.style.width = pw.toFixed(1) + 'px';
-                el.style.height = ph.toFixed(1) + 'px';
-                el.style.backgroundImage = 'url("' + TANK_SRC + '")';
-                el.style.backgroundSize = rect.width.toFixed(1) + 'px ' + rect.height.toFixed(1) + 'px';
-                el.style.backgroundPosition = (-(c * cw - pad)).toFixed(1) + 'px ' + (-(r * ch - pad)).toFixed(1) + 'px';
-                // 조각마다 울퉁불퉁한 깨진 단면
-                var j = function () { return (rand(-9, 9)).toFixed(1); };
-                el.style.clipPath = 'polygon(' +
-                    j() + '% ' + j() + '%, ' +
-                    (50 + rand(-15, 15)).toFixed(1) + '% ' + j() + '%, ' +
-                    (100 + rand(-6, 6)).toFixed(1) + '% ' + (50 + rand(-12, 12)).toFixed(1) + '%, ' +
-                    (55 + rand(-14, 14)).toFixed(1) + '% 100%, ' +
-                    j() + '% 100%, ' + j() + '% 50%)';
-                fallLayer.appendChild(el);
-                var cx = c * cw + cw / 2;
-                var out = (cx - rect.width / 2) / (rect.width / 2);
-                startFall({
-                    el: el, x: px, y: py, rot: 0, vrot: rand(-95, 95),
-                    vx: out * rand(90, 260) + rand(-60, 60), vy: rand(-180, 20),
-                    g: 1650
-                });
-            }
-        }
-    }
+    function enterFloat() {
+        if (state !== 'running' && state !== 'warn') return;
+        state = 'floated';
+        warnModal.hidden = true;
 
-    function burst() {
-        var rect = tank.getBoundingClientRect();
-        tank.style.visibility = 'hidden';
-        tankWrap.classList.add('is-collapsed');
-
-        // 어항 유리(실사 어항 사진) 조각
-        dropTankPieces(rect);
-
-        // 쏟아지는 물 한 덩어리 (구피·수초 아래에 깔리도록 먼저 추가)
-        var sheet = document.createElement('div');
-        sheet.className = 'faller-sheet';
-        var sheetW = rect.width * 0.96, sheetH = rect.height * 0.62;
-        sheet.style.width = sheetW.toFixed(0) + 'px';
-        sheet.style.height = sheetH.toFixed(0) + 'px';
-        fallLayer.appendChild(sheet);
-        startFall({
-            el: sheet, x: rect.left + rect.width * 0.02, y: rect.top + rect.height * 0.30,
-            rot: 0, vrot: rand(-6, 6), vx: rand(-30, 30), vy: rand(-120, -40),
-            g: 1500, kind: 'sheet', life: 1.15
-        });
-
-        // 구피들
         for (var i = 0; i < fishes.length; i++) {
             var f = fishes[i];
             if (f.dead) continue;
-            var r = f.el.getBoundingClientRect();
-            var img = document.createElement('img');
-            img.src = f.kind === 'adult' ? ADULT_SRC : FRY_SRC;
-            img.className = 'faller-piece';
-            img.draggable = false;
-            img.style.width = r.width.toFixed(1) + 'px';
-            img.style.height = r.height.toFixed(1) + 'px';
-            if (f.kind === 'fry') img.style.filter = 'contrast(1.22) saturate(1.45) brightness(0.93)';
-            fallLayer.appendChild(img);
-            var fcx = r.left + r.width / 2;
-            var outF = (fcx - (rect.left + rect.width / 2)) / (rect.width / 2);
-            startFall({
-                el: img, x: r.left, y: r.top, rot: 0, vrot: rand(-280, 280),
-                vx: outF * rand(130, 380) + rand(-90, 90), vy: rand(-340, -40),
-                g: 1950, flip: f.dir === -1
-            });
+            f.prey = null;
+            f.predator = null;
+            f.restMs = 0;
+            f.hidden = false;
+            f.plantRef = null;
+            f.el.classList.remove('hidden');
+            f.el.classList.add('floated');
+            f.floatBand = Math.random();
+            f.floatStartY = f.y;
+            f.floatBaseY = surfaceFloatY(f);
+            f.floatT = rand(0, 10);
+            f.floatTilt = rand(-16, 16);
+            f.floatPhase = rand(0, Math.PI * 2);
+            f.floatSpeed = rand(0.9, 1.9);
+            f.floatAmp = rand(1.6, 4.2);
+            f.floatDrift = rand(-0.007, 0.007) * W;
+            f.floatRise = 0;
+            f.floatRiseDur = rand(FLOAT_RISE_MIN, FLOAT_RISE_MAX);
         }
-
-        // 수초
-        for (var j = 0; j < plants.length; j++) {
-            var p = plants[j];
-            var pr = p.el.getBoundingClientRect();
-            var pimg = document.createElement('img');
-            pimg.src = './img/guppy/plant_' + p.spec.type + '.webp';
-            pimg.className = 'faller-piece';
-            pimg.draggable = false;
-            pimg.style.width = pr.width.toFixed(1) + 'px';
-            pimg.style.height = pr.height.toFixed(1) + 'px';
-            fallLayer.appendChild(pimg);
-            var pcx = pr.left + pr.width / 2;
-            var outP = (pcx - (rect.left + rect.width / 2)) / (rect.width / 2);
-            startFall({
-                el: pimg, x: pr.left, y: pr.top, rot: p.spec.tilt, vrot: rand(-130, 130),
-                vx: outP * rand(80, 270) + rand(-70, 70), vy: rand(-190, 0),
-                g: 1700
-            });
-        }
-
-        // 유리 조각
-        var kinds = ['a', 'b', 'c'];
-        for (var k = 0; k < 20; k++) {
-            var el = document.createElement('div');
-            el.className = 'faller-shard shard-' + kinds[k % 3];
-            var sw = rand(16, 54), sh = rand(12, 40);
-            el.style.width = sw.toFixed(0) + 'px';
-            el.style.height = sh.toFixed(0) + 'px';
-            var px, py, ox, oy;
-            var side = k % 4;
-            if (side === 0) { px = rand(rect.left, rect.right); py = rect.top; ox = 0; oy = -1; }
-            else if (side === 1) { px = rect.right - sw * 0.3; py = rand(rect.top, rect.bottom); ox = 1; oy = 0; }
-            else if (side === 2) { px = rand(rect.left, rect.right); py = rect.bottom - sh * 0.4; ox = 0; oy = 1; }
-            else { px = rect.left - sw * 0.6; py = rand(rect.top, rect.bottom); ox = -1; oy = 0; }
-            fallLayer.appendChild(el);
-            startFall({
-                el: el, x: px, y: py, rot: rand(0, 360), vrot: rand(-430, 430),
-                vx: ox * rand(120, 390) + rand(-110, 110),
-                vy: oy * rand(60, 240) + rand(-310, -60),
-                g: 1900
-            });
-        }
-
-        // 물방울
-        for (var m = 0; m < 34; m++) {
-            var drop = document.createElement('div');
-            drop.className = 'faller-drop';
-            var dd = rand(5, 17);
-            drop.style.width = dd.toFixed(1) + 'px';
-            drop.style.height = (dd * rand(0.9, 1.5)).toFixed(1) + 'px';
-            fallLayer.appendChild(drop);
-            startFall({
-                el: drop,
-                x: rand(rect.left, rect.right - dd),
-                y: rand(rect.top + rect.height * 0.08, rect.bottom - rect.height * 0.1),
-                rot: 0, vrot: rand(-180, 180),
-                vx: rand(-170, 170), vy: rand(-330, -40), g: 1850
-            });
-        }
-
-        // 어항 안 정리
-        for (var n = 0; n < fishes.length; n++) fishes[n].el.remove();
-        fishes = [];
-        plants = [];
-        plantLayer.innerHTML = '';
-        adultCount = 0;
-        fryCount = 0;
 
         controlsEl.hidden = true;
-        collapsePanel.hidden = false;
-        state = 'collapsed';
+        floatPanel.hidden = false;
+        lastFrame = performance.now();
+        rafId = requestAnimationFrame(floatFrame);
     }
 
-    function triggerCollapse() {
-        if (state !== 'running') return;
-        state = 'collapsing';
-        plantBtn.disabled = true;
+    // 전멸 부유 틱: 뒤집힌 구피들이 수면 근처에서 살짝 위아래로 흔들리며 미세하게 표류
+    function updateFloats(dt) {
+        for (var i = 0; i < fishes.length; i++) {
+            var f = fishes[i];
+            if (f.dead) continue;
+            var isAdult = f.kind === 'adult';
+            var w = isAdult ? adultW : fryW;
+            var h = isAdult ? adultH : fryH;
+            var padX = Math.max(6, w * 0.4);
 
-        tank.classList.add('shaking');
+            f.floatT += dt;
+            f.x += f.floatDrift * dt;
+            if (f.x < padX) {
+                f.x = padX;
+                f.floatDrift = Math.abs(f.floatDrift);
+            } else if (f.x > W - padX) {
+                f.x = W - padX;
+                f.floatDrift = -Math.abs(f.floatDrift);
+            }
 
-        setTimeout(function () {
-            tank.classList.remove('shaking');
-            buildCracks();
-            tank.classList.add('cracked');
+            if (f.floatRise < 1) f.floatRise = Math.min(1, f.floatRise + dt / f.floatRiseDur);
+            var ease = 1 - Math.pow(1 - f.floatRise, 3);
+            var bob = Math.sin(f.floatT * f.floatSpeed + f.floatPhase) * f.floatAmp;
+            var y = f.floatStartY + (f.floatBaseY - f.floatStartY) * ease + bob * ease;
+            var tilt = f.floatTilt + Math.sin(f.floatT * 0.7 + f.floatPhase) * 1.6;
 
-            setTimeout(function () {
-                if (state === 'collapsing') burst();
-            }, CRACK_MS);
-        }, SHAKE_MS);
+            f.el.style.transform = 'translate3d(' + (f.x - w / 2).toFixed(1) + 'px,' + (y - h / 2).toFixed(1) + 'px,0) rotate(' + tilt.toFixed(1) + 'deg) scaleY(-1)';
+
+            var z = depthZ(y);
+            if (z !== f.z) {
+                f.z = z;
+                f.el.style.zIndex = String(z);
+            }
+        }
+    }
+
+    function floatFrame(now) {
+        rafId = 0;
+        if (state !== 'floated') return;
+        var dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
+        lastFrame = now;
+        updateFloats(dt);
+        if (state === 'floated') rafId = requestAnimationFrame(floatFrame);
     }
 
     // =========================
@@ -1039,18 +942,10 @@
 
     function clearTankContents() {
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-        if (fallRaf) { cancelAnimationFrame(fallRaf); fallRaf = 0; }
-        fallers = [];
-        fallLayer.innerHTML = '';
-        cracksSvg.innerHTML = '';
 
-        tank.classList.remove('cracked', 'shaking');
-        tankWrap.classList.remove('is-collapsed');
-        tank.style.visibility = '';
-        collapsePanel.hidden = true;
+        floatPanel.hidden = true;
+        warnModal.hidden = true;
         controlsEl.hidden = false;
-        plantBtn.disabled = false;
-        plantBtn.title = '';
 
         for (var i = 0; i < fishes.length; i++) fishes[i].el.remove();
         fishes = [];
@@ -1058,6 +953,7 @@
         plantLayer.innerHTML = '';
         adultCount = 0;
         fryCount = 0;
+        warned150 = false;
         plantBins = [];
         plantDepthBins = [];
     }
@@ -1071,8 +967,8 @@
 
     function startRunning() {
         state = 'running';
-        plantBtn.disabled = false;
         lastFrame = performance.now();
+        syncControls();
         rafId = requestAnimationFrame(frame);
     }
 
@@ -1086,8 +982,8 @@
         clearTankContents();
         setupTank();
         state = 'intro';
-        plantBtn.disabled = true;
         introModal.hidden = false;
+        syncControls();
     }
 
     // =========================
@@ -1095,13 +991,23 @@
     // =========================
 
     function onResize() {
-        if (state === 'collapsed') {
-            measure();
-            return;
-        }
         var oldW = W, oldH = H, oldWT = waterTop, oldWB = waterBottom;
         measure();
         if (!oldW || !oldH) return;
+
+        if (state === 'floated') {
+            var rw = W / oldW;
+            var rh = H / oldH;
+            for (var a = 0; a < fishes.length; a++) {
+                var fa = fishes[a];
+                fa.el.style.width = (fa.kind === 'adult' ? adultW : fryW).toFixed(1) + 'px';
+                fa.x = clamp(fa.x * rw, 0, W);
+                fa.floatBaseY = surfaceFloatY(fa);
+                fa.floatStartY = fa.floatStartY * rh;
+            }
+            for (var b = 0; b < plants.length; b++) layoutPlant(plants[b]);
+            return;
+        }
 
         var rx = W / oldW;
         var ry = (waterBottom - waterTop) / Math.max(1, oldWB - oldWT);
@@ -1121,14 +1027,16 @@
     // =========================
 
     plantBtn.addEventListener('click', addPlant);
+    removePlantBtn.addEventListener('click', removePlant);
     resetBtn.addEventListener('click', function () {
-        if (state === 'collapsed') resetTank();
+        if (state === 'floated') resetTank();
     });
     introBtn.addEventListener('click', function () {
         if (state !== 'intro') return;
         introModal.hidden = true;
         startRunning();
     });
+    warnBtn.addEventListener('click', resumeFromWarn);
     window.addEventListener('resize', onResize);
 
     bootIntro();

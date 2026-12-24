@@ -1,7 +1,8 @@
 /* =========================
-   구피 어항 게임 (guppy.html) v4
+   구피 어항 게임 (guppy.html) v5
    순백 + 무테 실사 유리 어항 (tank_rimless.webp)
    - 물고기·수초가 자갈 바닥 앞~뒤 깊이까지 이동·배치됨
+   - 수초 제거 버튼 / 성체 150 경고 창 / 성체 200 전멸 부유
 ========================= */
 
 html {
@@ -240,6 +241,12 @@ button {
     animation: none;
 }
 
+/* 성체 200마리 전멸 부유: 뒤집혀 수면에 둥둥 (JS가 transform으로 표류·상승) */
+.fish.floated .fish-wig {
+    animation: none;
+    transform: none;
+}
+
 @keyframes fishWig {
     from { transform: rotate(-2.6deg) translateY(-0.5px); }
     to   { transform: rotate(2.6deg) translateY(0.5px); }
@@ -311,6 +318,21 @@ button {
     }
 }
 
+.plant.removing {
+    animation: plantRemove 0.18s ease-in forwards;
+}
+
+@keyframes plantRemove {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, 0) rotate(var(--tilt, 0deg));
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, 16px) rotate(var(--tilt, 0deg));
+    }
+}
+
 
 /* =========================
    INTRO MODAL
@@ -344,6 +366,11 @@ button {
     white-space: nowrap;
 }
 
+.warn-modal .intro-msg {
+    white-space: normal;
+    word-break: keep-all;
+}
+
 .intro-btn {
     background: #ffffff;
     color: #111111;
@@ -364,64 +391,6 @@ button {
 .intro-btn:active {
     transform: translate(1px, 1px);
     box-shadow: none;
-}
-
-
-/* =========================
-   CRACKS & SHAKE
-========================= */
-
-.cracks {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 6000;
-    pointer-events: none;
-    opacity: 0;
-    overflow: visible;
-}
-
-.tank.cracked .cracks {
-    opacity: 1;
-}
-
-.cracks path {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 100;
-    stroke-dashoffset: 100;
-    animation: crackDraw 0.55s linear forwards;
-}
-
-.cracks .crack-dark {
-    stroke: rgba(50, 82, 92, 0.55);
-    stroke-width: 1.6;
-    transform: translate(0.5px, 0.6px);
-}
-
-.cracks .crack-light {
-    stroke: rgba(255, 255, 255, 0.95);
-    stroke-width: 1.2;
-}
-
-@keyframes crackDraw {
-    to { stroke-dashoffset: 0; }
-}
-
-.tank.shaking {
-    animation: tankShake 0.11s linear infinite;
-}
-
-@keyframes tankShake {
-    0%   { transform: translate(0, 0) rotate(0deg); }
-    20%  { transform: translate(-3px, 1px) rotate(-0.25deg); }
-    40%  { transform: translate(3px, -1px) rotate(0.25deg); }
-    60%  { transform: translate(-2px, 2px) rotate(-0.15deg); }
-    80%  { transform: translate(2px, -2px) rotate(0.15deg); }
-    100% { transform: translate(0, 0) rotate(0deg); }
 }
 
 
@@ -477,6 +446,10 @@ button {
     box-shadow: none;
 }
 
+.remove-btn {
+    padding: 7px 13px;
+}
+
 .counter {
     font-size: 14px;
     color: #111111;
@@ -485,7 +458,7 @@ button {
     white-space: nowrap;
 }
 
-.collapse-panel {
+.float-panel {
     position: relative;
     z-index: 10000;
     margin-top: 22px;
@@ -494,7 +467,7 @@ button {
     background: #ffffff;
 }
 
-.collapse-msg {
+.float-msg {
     font-size: 16px;
     color: #111111;
     letter-spacing: -0.01em;
@@ -521,73 +494,6 @@ button {
 .reset-btn:active {
     transform: translate(1px, 1px);
     box-shadow: none;
-}
-
-
-/* =========================
-   FALLING PIECES (collapse)
-========================= */
-
-.fall-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.faller-tank {
-    position: absolute;
-    left: 0;
-    top: 0;
-    will-change: transform;
-    background-repeat: no-repeat;
-    pointer-events: none;
-}
-
-.faller-shard {
-    position: absolute;
-    left: 0;
-    top: 0;
-    will-change: transform;
-
-    background: linear-gradient(135deg, rgba(232, 247, 251, 0.9) 0%, rgba(180, 220, 231, 0.62) 100%);
-    border: 1px solid rgba(91, 134, 145, 0.65);
-}
-
-.faller-shard.shard-a { clip-path: polygon(10% 0, 100% 22%, 72% 100%, 0 70%); }
-.faller-shard.shard-b { clip-path: polygon(0 18%, 86% 0, 100% 74%, 24% 100%); }
-.faller-shard.shard-c { clip-path: polygon(28% 0, 100% 40%, 60% 100%, 0 52%); }
-
-.faller-drop {
-    position: absolute;
-    left: 0;
-    top: 0;
-    will-change: transform;
-
-    border-radius: 50%;
-    background: rgba(188, 225, 236, 0.8);
-    border: 1px solid rgba(118, 162, 173, 0.35);
-}
-
-.faller-sheet {
-    position: absolute;
-    left: 0;
-    top: 0;
-    will-change: transform, opacity;
-
-    background: linear-gradient(180deg, rgba(214, 238, 245, 0.55) 0%, rgba(176, 216, 228, 0.7) 100%);
-    clip-path: polygon(0 12%, 12% 2%, 26% 10%, 41% 0, 56% 9%, 71% 1%, 86% 11%, 100% 4%, 97% 58%, 82% 100%, 64% 84%, 48% 100%, 30% 82%, 14% 100%, 3% 62%);
-    border-radius: 40% 40% 46% 46%;
-}
-
-.faller-piece {
-    position: absolute;
-    left: 0;
-    top: 0;
-    will-change: transform;
-    user-select: none;
-    -webkit-user-drag: none;
 }
 
 
@@ -620,6 +526,10 @@ button {
 
     .plant-btn img {
         width: 17px;
+    }
+
+    .remove-btn {
+        padding: 6px 10px;
     }
 
     .counter {

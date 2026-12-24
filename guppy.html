@@ -8,7 +8,7 @@
 
     <link rel="icon" type="image/webp" href="./img/bordercollie.webp">
 
-    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy4">
+    <link rel="stylesheet" href="./css/guppy.css?v=20261224-guppy5">
 </head>
 
 <body>
@@ -37,13 +37,16 @@
 
                 <!-- 전면 유리 미세 반사 -->
                 <div class="tank-glass" aria-hidden="true"></div>
-
-                <svg class="cracks" id="cracks" viewBox="0 0 100 69.3" preserveAspectRatio="none" aria-hidden="true"></svg>
             </div>
 
             <div class="intro-modal" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introMsg">
                 <p class="intro-msg" id="introMsg">수초를 심어 새끼를 보호하세요.</p>
                 <button type="button" class="intro-btn" id="introBtn">확인</button>
+            </div>
+
+            <div class="intro-modal warn-modal" id="warnModal" role="dialog" aria-modal="true" aria-labelledby="warnMsg" hidden>
+                <p class="intro-msg" id="warnMsg">과밀로 인한 산소 부족. 수초를 제거하세요.</p>
+                <button type="button" class="intro-btn" id="warnBtn">확인</button>
             </div>
         </div>
 
@@ -52,11 +55,14 @@
                 <img src="./img/guppy/plant_3.webp" alt="" draggable="false">
                 <span>수초</span>
             </button>
+            <button type="button" class="plant-btn remove-btn" id="removePlantBtn">
+                <span>수초 제거</span>
+            </button>
             <span class="counter" id="counter">성체 1 · 새끼 0</span>
         </div>
 
-        <div class="collapse-panel" id="collapsePanel" hidden>
-            <p class="collapse-msg">어항이 붕괴되었습니다.</p>
+        <div class="float-panel" id="floatPanel" hidden>
+            <p class="float-msg">과밀로 전멸했습니다.</p>
             <button type="button" class="reset-btn" id="resetBtn">새 어항</button>
         </div>
 
@@ -64,9 +70,7 @@
 
 </div>
 
-<div class="fall-layer" id="fallLayer" aria-hidden="true"></div>
-
-<script src="./js/guppy.js?v=20261224-guppy4"></script>
+<script src="./js/guppy.js?v=20261224-guppy5"></script>
 
 </body>
 </html>
